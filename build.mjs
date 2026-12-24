@@ -1,10 +1,4 @@
-import {
-  mkdirSync,
-  writeFileSync,
-  readFileSync,
-  cpSync,
-  rmSync,
-} from "node:fs";
+import { mkdirSync, existsSync, writeFileSync, cpSync, rmSync } from "node:fs";
 const site = (
   process.env.SITE_URL || "https://aprogrammingenthusiast.github.io/xdecocoon/"
 ).replace(/\/*$/, "/");
@@ -16,9 +10,7 @@ if (
   !/^https:\/\/[a-zA-Z0-9.-]+$/.test(app)
 )
   throw Error("Invalid site URL");
-const bootstrap = process.argv.includes("--initial");
 async function load() {
-  if (bootstrap) return JSON.parse(readFileSync("initial.json"));
   const res = await fetch(app + "/api/articles", {
     signal: AbortSignal.timeout(30000),
     redirect: "error",
@@ -36,6 +28,13 @@ if (
       !a.summary ||
       !/^\w{1,15}$/.test(a.handle) ||
       !Array.isArray(a.tags) ||
+      a.tags.some(
+        (t) =>
+          typeof t !== "string" ||
+          !t.trim() ||
+          /[\/\\\x00-\x1f]/.test(t) ||
+          /^\.{1,2}$/.test(t),
+      ) ||
       !Number.isSafeInteger(a.sampled),
   )
 )
@@ -71,11 +70,11 @@ const brand =
   'assets/xdeCocoon.svg" alt=""><span><svg aria-hidden="true" viewBox="1.254 2.25 21.573 19.5" fill="currentColor"><path fill-rule="evenodd" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zM17.083 19.77h1.833L7.084 4.126H5.117z"/></svg>deCocoon</span>';
 const cover = (a) =>
   /^media\/[a-zA-Z0-9._-]+$/.test(a.cover)
-    ? (bootstrap ? site : app + "/") + a.cover
+    ? (existsSync(a.cover) ? site : app + "/") + a.cover
     : /^https:\/\/pbs\.twimg\.com\//.test(a.cover)
       ? a.cover
       : null;
-if (bootstrap) cpSync("media", out + "media", { recursive: true });
+cpSync("media", out + "media", { recursive: true });
 function emit(file, data) {
   mkdirSync(out + file.slice(0, file.lastIndexOf("/") + 1), {
     recursive: true,
@@ -91,13 +90,12 @@ for (const en of [false, true]) {
   const summary = (a) => (en && a.summaryEn ? a.summaryEn : a.summary);
   const idName = t("X破茧", "xdeCocoon"),
     archive = t("长文索引", "Article archive");
-  const appLink = bootstrap
-    ? ""
-    : '<a class="cta" href="' +
-      app +
-      '/">' +
-      t("探索首页 ↗", "Explore ↗") +
-      "</a>";
+  const appLink =
+    '<a class="cta" href="' +
+    app +
+    '/">' +
+    t("探索首页 ↗", "Explore ↗") +
+    "</a>";
   const logo =
     '<a class="brand" href="' +
     base +
@@ -367,15 +365,13 @@ for (const en of [false, true]) {
       '">' +
       t("去 X 阅读原文 ↗", "Read on X ↗") +
       "</a>" +
-      (bootstrap
-        ? ""
-        : '<a href="' +
-          app +
-          "/#q=" +
-          encodeURIComponent("@" + a.handle) +
-          '">' +
-          t("查看作者长文与趋势", "More from this author") +
-          "</a>") +
+      ('<a href="' +
+        app +
+        "/#q=" +
+        encodeURIComponent("@" + a.handle) +
+        '">' +
+        t("查看作者长文与趋势", "More from this author") +
+        "</a>") +
       "</div></div></article>";
     page(
       post(a),
@@ -398,7 +394,7 @@ for (const en of [false, true]) {
           name: a.name,
           url: "https://x.com/" + a.handle,
         },
-        datePublished: a.date,
+        datePublished: iso(a.created),
         articleSection: a.tags.map(industry),
         ...(img ? { image: img } : {}),
       },
