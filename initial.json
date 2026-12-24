@@ -1,0 +1,636 @@
+{
+  "items": [
+    {
+      "id": "2135043503075835908",
+      "title": "How to Make Actual F*CK YOU Money With Claude in 2027 (Full Guide)",
+      "summary": "作者回顾从四月起把 Claude 引入业务的过程，讲述如何挑选适合自动化的工作，以及怎样把一次性的交付变成可重复的服务。",
+      "summaryEn": "How the author brought Claude into a business, chose which tasks to automate, and turned one-off projects into repeatable services.",
+      "bookmarks": 76852,
+      "views": 17008748,
+      "handle": "densancar",
+      "name": "Deniz Sancar",
+      "date": "2026-12-22",
+      "sampled": 1798120742,
+      "tags": [
+        "人工智能",
+        "独立创业"
+      ],
+      "cover": "media/cover0.jpg"
+    },
+    {
+      "id": "2135763894199050439",
+      "title": "70 of our most helpful tips and prompts of 2026",
+      "summary": "Google 把一整年发布的 70 个实用技巧和提示词整理在一起，覆盖学习、资料检索、内容创作和日常办公。",
+      "summaryEn": "Google rounds up 70 tips and prompts for learning, research, creative work and everyday office tasks.",
+      "bookmarks": 72174,
+      "views": 6888412,
+      "handle": "NewsFromGoogle",
+      "name": "News from Google",
+      "date": "2026-12-23",
+      "sampled": 1798120741,
+      "tags": [
+        "人工智能",
+        "效率工具"
+      ],
+      "cover": "media/cover1.jpg"
+    },
+    {
+      "id": "2134341479715713151",
+      "title": "How to unfuck your life in 2027",
+      "summary": "当不满意的生活慢慢变成习惯，改变可以从哪里开始？作者从下班后的日常选择谈起，讨论如何重新安排注意力和时间。",
+      "summaryEn": "What happens when an unsatisfying routine becomes normal? The author looks at small ways to reclaim time and attention after work.",
+      "bookmarks": 12999,
+      "views": 11899190,
+      "handle": "IAmPascio",
+      "name": "Pascio",
+      "date": "2026-12-20",
+      "sampled": 1798120743,
+      "tags": [
+        "个人成长",
+        "心理学"
+      ],
+      "cover": "media/cover2.jpg"
+    },
+    {
+      "id": "2135545420210466955",
+      "title": "2027年普通人的新蓝海：抖音小站全面拆解，独立开发零成本获客",
+      "summary": "从一款把解压玩具搬到屏幕上的小作品出发，梳理抖音小站的入驻、投稿流程和独立开发者获得首批用户的方式。",
+      "summaryEn": "An indie developer shares how a digital stress toy found its first users on Douyin, from signing up to submitting the project.",
+      "bookmarks": 10566,
+      "views": 894387,
+      "handle": "Re7_AI",
+      "name": "睿奇Re7",
+      "date": "2026-12-23",
+      "sampled": 1798120743,
+      "tags": [
+        "独立创业",
+        "增长营销"
+      ],
+      "cover": "media/cover3.jpg"
+    },
+    {
+      "id": "2131304769964966392",
+      "title": "如何领取谷歌云的永久免费VPS服务器，去搭建VPN机场？",
+      "summary": "梳理 Google Cloud 免费计算资源的适用范围，从选择地区和实例到部署，提醒读者留意可能产生费用的配置。",
+      "summaryEn": "A walkthrough of Google Cloud’s free compute tier, with advice on regions, instances, deployment and settings that can incur charges.",
+      "bookmarks": 9449,
+      "views": 1129129,
+      "handle": "xiping_ai",
+      "name": "希平",
+      "date": "2026-12-11",
+      "sampled": 1798120744,
+      "tags": [
+        "软件开发",
+        "云计算"
+      ],
+      "cover": "media/cover4.jpg"
+    },
+    {
+      "id": "2135420433373761861",
+      "title": "How to Articulate Your Thoughts Like the Top 0.01%",
+      "summary": "为什么脑海里有想法，说出口却差了一截？作者分享整理观点、选择例子和练习表达的方法。",
+      "summaryEn": "Why do ideas sound better in our heads? The author shares ways to organize a point, choose an example and practice saying it aloud.",
+      "bookmarks": 7083,
+      "views": 379980,
+      "handle": "MichaelHewitt23",
+      "name": "Michael Hewitt | Command a Room",
+      "date": "2026-12-23",
+      "sampled": 1798120745,
+      "tags": [
+        "个人成长",
+        "写作表达"
+      ],
+      "cover": "media/cover5.jpg"
+    },
+    {
+      "id": "2135271682311168394",
+      "title": "Getting the most out of Opus 5.6",
+      "summary": "结合编程任务介绍如何使用 Opus 5.6，讨论任务描述、上下文准备和结果检查对代码质量的影响。",
+      "summaryEn": "Coding examples show how task descriptions, context and review affect the quality of code written with Opus 5.6.",
+      "bookmarks": 6113,
+      "views": 734667,
+      "handle": "addyosmani",
+      "name": "Addy Osmani",
+      "date": "2026-12-22",
+      "sampled": 1798120746,
+      "tags": [
+        "人工智能",
+        "软件开发"
+      ],
+      "cover": "media/cover6.jpg"
+    },
+    {
+      "id": "2134667281716453413",
+      "title": "我发现了Muse一个极其变态的自动化赚钱玩法，正在拿自己的4份生意做实验（教程和提示词全部公开）",
+      "summary": "作者用四项实际业务测试 Muse，拆解从识别重复工作到安排自动执行的过程，并给出提示词和案例。",
+      "summaryEn": "Four real business experiments with Muse, including how to spot repetitive work and automate it with a set of prompts.",
+      "bookmarks": 5136,
+      "views": 1094429,
+      "handle": "gelen5_young",
+      "name": "Gelen",
+      "date": "2026-12-20",
+      "sampled": 1798120747,
+      "tags": [
+        "人工智能",
+        "独立创业"
+      ],
+      "cover": "media/cover7.jpg"
+    },
+    {
+      "id": "2128488283781116005",
+      "title": "万字长文，Orca保姆级从 0 到 1 教程",
+      "summary": "结合自己的使用经验，从安装和配置开始，演示如何用 Orca 编排多个编程助手，管理项目与并行任务。",
+      "summaryEn": "A practical guide to installing Orca, coordinating coding assistants and running project tasks in parallel.",
+      "bookmarks": 4820,
+      "views": 713253,
+      "handle": "Pluvio9yte",
+      "name": "雪踏乌云",
+      "date": "2026-12-03",
+      "sampled": 1798120748,
+      "tags": [
+        "效率工具",
+        "软件开发"
+      ],
+      "cover": "media/cover8.jpg"
+    },
+    {
+      "id": "2131528568395997514",
+      "title": "The 28 Best Articles I've Ever Read",
+      "summary": "作者将自己反复阅读的 28 篇文章按主题重新编排，并解释这些作品为什么值得回头再读。",
+      "summaryEn": "The author groups 28 favorite essays by theme and explains why each rewards a second read.",
+      "bookmarks": 4769,
+      "views": 368780,
+      "handle": "MoritzW42",
+      "name": "Moritz Wallawitsch",
+      "date": "2026-12-12",
+      "sampled": 1798120749,
+      "tags": [
+        "阅读",
+        "个人成长"
+      ],
+      "cover": "media/cover9.jpg"
+    },
+    {
+      "id": "2134137317681946712",
+      "title": "保姆级教程：用 GPT-6.3 Astra + Muse 做换人物视频（Skill已开源）",
+      "summary": "围绕 Muse 视频工作流，从准备参考图、拆解镜头到检查成片，记录如何保持多个片段中的人物一致。",
+      "summaryEn": "A Muse video workflow for keeping characters consistent across shots, from preparing reference images to reviewing the final cut.",
+      "bookmarks": 4088,
+      "views": 837565,
+      "handle": "SUOHA_AI",
+      "name": "梭哈.AI",
+      "date": "2026-12-19",
+      "sampled": 1798120749,
+      "tags": [
+        "人工智能",
+        "视频制作"
+      ],
+      "cover": "media/cover10.jpg"
+    },
+    {
+      "id": "2135322580060131817",
+      "title": "不会Blender，也能做3D科普视频？我把整个AI制作工作流拆解了一遍",
+      "summary": "以不露脸的海外科普视频为例，介绍如何拆解脚本、设计画面，并把分散的素材组织成一条完整的动画。",
+      "summaryEn": "How to break down a script, design visuals and assemble an animated science video without appearing on camera.",
+      "bookmarks": 4066,
+      "views": 369286,
+      "handle": "momo_peggy",
+      "name": "夏林果的出海日记",
+      "date": "2026-12-22",
+      "sampled": 1798120750,
+      "tags": [
+        "视频制作",
+        "设计"
+      ],
+      "cover": "media/cover11.jpg"
+    },
+    {
+      "id": "2133909340041928951",
+      "title": "我们可能要习惯一个越来越强大，却让普通人越来越难赚钱的中国",
+      "summary": "从一段经济学访谈出发，作者讨论产业竞争力的增长与个人收入感受之间的差异，以及两者为什么可能同时出现。",
+      "summaryEn": "Drawing on an economics interview, the author explores why stronger industries and stagnant personal incomes can coexist.",
+      "bookmarks": 3685,
+      "views": 430222,
+      "handle": "a1pha1nthefog",
+      "name": "WhosCalvin",
+      "date": "2026-12-18",
+      "sampled": 1798120751,
+      "tags": [
+        "经济观察"
+      ],
+      "cover": "media/cover12.jpg"
+    },
+    {
+      "id": "2131992017899303320",
+      "title": "开源 Nano Banana 3 纯 2D 像素角色 Skill：12 套母版 + CC0 八向/四向白模",
+      "summary": "介绍一个开源的像素角色制作流程，围绕角色比例、动作和画风一致性，展示复古游戏素材的生成方式。",
+      "summaryEn": "An open-source workflow for retro game characters that keeps pixel art, proportions and movement consistent.",
+      "bookmarks": 3301,
+      "views": 429214,
+      "handle": "Cayden970207",
+      "name": "Cayden 凯登",
+      "date": "2026-12-13",
+      "sampled": 1798120752,
+      "tags": [
+        "游戏开发",
+        "设计"
+      ],
+      "cover": "media/cover13.png"
+    },
+    {
+      "id": "2123030650559299611",
+      "title": "原生美国卡bin | Infini lite卡申请全攻略 | 实测Claude付款秒过",
+      "summary": "作者记录 Infini Lite 卡的申请与使用体验，介绍服务订阅中的支付环节、限制和实际遇到的问题。",
+      "summaryEn": "A firsthand account of applying for an Infini Lite card and paying for subscriptions, including limits and issues encountered.",
+      "bookmarks": 3229,
+      "views": 282368,
+      "handle": "Pluvio9yte",
+      "name": "雪踏乌云",
+      "date": "2026-11-18",
+      "sampled": 1798120753,
+      "tags": [
+        "金融科技",
+        "效率工具"
+      ],
+      "cover": "media/cover14.jpg"
+    },
+    {
+      "id": "2135563695250092493",
+      "title": "分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。",
+      "summary": "作者分享连续使用 20 天的提示词，让 AI 从不同角度提出问题，主动寻找日常信息中被忽略的观点。",
+      "summaryEn": "A prompt tested over 20 days asks AI to question familiar information from several angles and surface overlooked perspectives.",
+      "bookmarks": 2929,
+      "views": 398205,
+      "handle": "Khazix0918",
+      "name": "数字生命卡兹克",
+      "date": "2026-12-23",
+      "sampled": 1798120754,
+      "tags": [
+        "人工智能",
+        "个人成长"
+      ],
+      "cover": "media/cover15.jpg"
+    },
+    {
+      "id": "2129450720747466978",
+      "title": "怎么让 Gemini 4 Neon 做出设计师级别的 UI 动效",
+      "summary": "用开关和按钮的交互动效演示如何向 Gemini 描述运动节奏、材质与反馈，摆脱千篇一律的默认效果。",
+      "summaryEn": "Examples of switches and buttons show how to describe timing, materials and feedback to Gemini for more distinctive interactions.",
+      "bookmarks": 2784,
+      "views": 336442,
+      "handle": "VaneAILab",
+      "name": "不叫韦恩",
+      "date": "2026-12-06",
+      "sampled": 1798120754,
+      "tags": [
+        "设计",
+        "人工智能"
+      ],
+      "cover": "media/cover16.jpg"
+    },
+    {
+      "id": "2133579634331844633",
+      "title": "搞钱了！用 Muse 零成本制作数字人，闲鱼接单指南",
+      "summary": "从尝试制作数字人到整理交付流程，作者记录如何选择工具、准备素材和与客户确认需求。",
+      "summaryEn": "From the first digital avatar to client delivery, the author covers tool selection, asset preparation and clarifying requirements.",
+      "bookmarks": 2557,
+      "views": 332510,
+      "handle": "samdychan",
+      "name": "起风",
+      "date": "2026-12-17",
+      "sampled": 1798120756,
+      "tags": [
+        "视频制作",
+        "独立创业"
+      ],
+      "cover": "media/cover17.jpg"
+    },
+    {
+      "id": "2135760592040349739",
+      "title": "My tiny one person business made over $1M (feel free to copy how I did it)",
+      "summary": "回顾一人业务的早期阶段，讨论作者如何分配时间、验证需求，并逐步形成可持续的产品与销售流程。",
+      "summaryEn": "A solo founder reflects on managing time, testing demand and building a sustainable process for product development and sales.",
+      "bookmarks": 2455,
+      "views": 421770,
+      "handle": "IAmPascio",
+      "name": "Pascio",
+      "date": "2026-12-23",
+      "sampled": 1798120756,
+      "tags": [
+        "独立创业",
+        "增长营销"
+      ],
+      "cover": "media/cover18.jpg"
+    },
+    {
+      "id": "2135582193573679614",
+      "title": "微信小游戏开发变现保姆级教程：GPT-6.3 Astra 手搓 3D 赚钱指南（附全套提示词）",
+      "summary": "从挑选玩法、制作 3D 资源到微信小游戏上线，拆解个人开发者尝试广告变现的一套实践流程。",
+      "summaryEn": "How an indie developer chose a game mechanic, built 3D assets, launched a WeChat mini game and tried monetizing it with ads.",
+      "bookmarks": 2097,
+      "views": 393569,
+      "handle": "AYi_AInotes",
+      "name": "AYi",
+      "date": "2026-12-23",
+      "sampled": 1798120760,
+      "tags": [
+        "游戏开发",
+        "独立创业"
+      ],
+      "cover": "media/cover21.jpg"
+    },
+    {
+      "id": "2130329068696731656",
+      "title": "I Made 8 Figures at 24. Here's How I'd Do It Again in 2027 (practical advice)",
+      "summary": "作者复盘年轻时的创业与职业选择，谈及怎样发现机会、积累技能，以及成功经验中容易忽略的偶然性。",
+      "summaryEn": "The author revisits early career and business decisions, looking at how skills, opportunities and luck shaped the outcome.",
+      "bookmarks": 2094,
+      "views": 354911,
+      "handle": "milesdeutscher",
+      "name": "Miles Deutscher",
+      "date": "2026-12-08",
+      "sampled": 1798120758,
+      "tags": [
+        "个人成长",
+        "独立创业"
+      ],
+      "cover": "media/cover20.jpg"
+    },
+    {
+      "id": "2134858025735500233",
+      "title": "Super Input：下一代 AI 超级应用的机会",
+      "summary": "从聊天、网页生成到智能助理，戴雨森探讨下一代 AI 应用怎样更好地接收和理解用户的输入。",
+      "summaryEn": "From chat and website generation to assistants, Dai Yusen explores how future AI applications could better understand user input.",
+      "bookmarks": 2093,
+      "views": 344806,
+      "handle": "yusen",
+      "name": "Yusen DAI | 戴雨森",
+      "date": "2026-12-21",
+      "sampled": 1798120758,
+      "tags": [
+        "人工智能",
+        "产品设计"
+      ],
+      "cover": null
+    },
+    {
+      "id": "2134976432480944478",
+      "title": "从 CLI 回到 MCP：今天我们该如何为 Agent 设计工具",
+      "summary": "从命令行和 MCP 的不同使用场景切入，讨论怎样为智能体设计清晰、可组合、易验证的工具接口。",
+      "summaryEn": "A comparison of command-line tools and MCP explores how to design clear, composable and testable interfaces for AI agents.",
+      "bookmarks": 1988,
+      "views": 134919,
+      "handle": "yan5xu",
+      "name": "yan5xu",
+      "date": "2026-12-21",
+      "sampled": 1798120760,
+      "tags": [
+        "软件开发",
+        "人工智能"
+      ],
+      "cover": "media/cover22.jpg"
+    },
+    {
+      "id": "2133765101400601028",
+      "title": "一个人在家做自媒体的标准化流程（SOP 全教程）：从 0 跑通「一人公司」到 AI 超级个体",
+      "summary": "为独立内容创作者梳理选题、素材收集、创作、分发和复盘的日常流程，说明每个环节如何衔接。",
+      "summaryEn": "A daily workflow for independent creators, linking topic selection, research, production, distribution and review.",
+      "bookmarks": 1957,
+      "views": 121516,
+      "handle": "EeAkkzdtv",
+      "name": "薛猫",
+      "date": "2026-12-18",
+      "sampled": 1798120762,
+      "tags": [
+        "内容创作",
+        "独立创业"
+      ],
+      "cover": "media/cover23.jpg"
+    },
+    {
+      "id": "2130228591401251178",
+      "title": "怎么让 Gemini 4 Neon 做出苹果风的 UI 动效",
+      "summary": "通过多个版本的实作对比，解释如何把苹果风格的界面动效拆成 Gemini 能理解的镜头与交互指令。",
+      "summaryEn": "Several iterations show how to describe Apple-style motion to Gemini using concrete visual and interaction instructions.",
+      "bookmarks": 1924,
+      "views": 499643,
+      "handle": "VaneAILab",
+      "name": "不叫韦恩",
+      "date": "2026-12-08",
+      "sampled": 1798120762,
+      "tags": [
+        "设计",
+        "人工智能"
+      ],
+      "cover": "media/cover24.jpg"
+    },
+    {
+      "id": "2127833882036961399",
+      "title": "413.94 元拿下 Google AI Ultra 20x！土区开通保姆级实操 + 榨干每月 100 刀赠金、免费 VPS 与算力玩法",
+      "summary": "对比不同 Google AI 订阅方案与权益，记录作者自己的开通经历和使用成本。",
+      "summaryEn": "The author compares Google AI subscription plans and benefits, sharing the signup process and actual costs.",
+      "bookmarks": 1201,
+      "views": 117836,
+      "handle": "liangzhu_AI",
+      "name": "良竹",
+      "date": "2026-12-02",
+      "sampled": 1798120763,
+      "tags": [
+        "效率工具",
+        "人工智能"
+      ],
+      "cover": "media/cover25.jpg"
+    },
+    {
+      "id": "2135847207958106128",
+      "title": "How I got to 5,000 followers on X in 5 weeks using Grok Bot",
+      "summary": "作者从只有几十位关注者时的记录讲起，复盘选题、发布和互动方式的改变，以及它们与账号增长的关系。",
+      "summaryEn": "Starting with only a few dozen followers, the author traces how changes to topics, publishing and engagement helped the account grow.",
+      "bookmarks": 1127,
+      "views": 205690,
+      "handle": "miguelrodrov",
+      "name": "Miguel Rovira",
+      "date": "2026-12-24",
+      "sampled": 1798120763,
+      "tags": [
+        "增长营销",
+        "内容创作"
+      ],
+      "cover": "media/cover26.jpg"
+    },
+    {
+      "id": "2135728087769989421",
+      "title": "两万粉复盘：长文少写一半，两周又涨 7000 粉，我只多做了一件事👆",
+      "summary": "从 1.3 万到 2 万关注者，作者对比长文发布频率、选题与互动策略的变化，复盘哪些投入更有效。",
+      "summaryEn": "What helped an account grow from 13,000 to 20,000 followers? The author compares publishing frequency, topics and engagement strategies.",
+      "bookmarks": 1002,
+      "views": 109866,
+      "handle": "leaf_sanren",
+      "name": "Leaf Yeah!",
+      "date": "2026-12-23",
+      "sampled": 1798120765,
+      "tags": [
+        "内容创作",
+        "增长营销"
+      ],
+      "cover": "media/cover28.png"
+    },
+    {
+      "id": "2115020088701223297",
+      "title": "Neuroplasticity will make you a millionaire",
+      "summary": "从神经可塑性谈到日常习惯，作者讨论反复练习如何影响行为和看待机会的方式。",
+      "summaryEn": "An exploration of neuroplasticity, daily habits and how repeated practice shapes behavior and the way we see opportunities.",
+      "bookmarks": 956,
+      "views": 50057,
+      "handle": "Tim_Denning",
+      "name": "Tim Denning",
+      "date": "2026-10-27",
+      "sampled": 1798120765,
+      "tags": [
+        "心理学",
+        "个人成长"
+      ],
+      "cover": "media/cover27.jpg"
+    },
+    {
+      "id": "2129199357215793307",
+      "title": "让Muse学会主动性学习",
+      "summary": "从 Muse 遇到陌生任务时的反应出发，作者记录如何让它主动补充所需技能，并把经验留给后续任务。",
+      "summaryEn": "How the author taught Muse to acquire missing skills when facing unfamiliar tasks and reuse what it learned.",
+      "bookmarks": 877,
+      "views": 185692,
+      "handle": "HoneyBiu",
+      "name": "HoneyBiu",
+      "date": "2026-12-05",
+      "sampled": 1798120767,
+      "tags": [
+        "人工智能",
+        "效率工具"
+      ],
+      "cover": "media/cover29.jpg"
+    },
+    {
+      "id": "2134287726900072742",
+      "title": "I Open-Sourced an Isometric Pixel Scene Skill: Build a Playable Pixel Worlds with Nano Banana 3",
+      "summary": "以等距视角的复古游戏为灵感，介绍开源像素素材工具的设计思路与场景搭建流程。",
+      "summaryEn": "Inspired by isometric retro games, the author explains the design of an open-source pixel art tool and how to build scenes with it.",
+      "bookmarks": 867,
+      "views": 135489,
+      "handle": "Cayden970207",
+      "name": "Cayden 凯登",
+      "date": "2026-12-19",
+      "sampled": 1798120767,
+      "tags": [
+        "游戏开发",
+        "设计"
+      ],
+      "cover": "media/cover30.jpg"
+    },
+    {
+      "id": "2135699273698464196",
+      "title": "7 年抖音操盘手：AI 带货 0→1 测 ROI 保姆级教程（附开源 Skill）",
+      "summary": "从选品到投放，作者用抖音电商的实际经验梳理 AI 带货的测试方法和投入产出核算。",
+      "summaryEn": "Drawing on experience with Douyin commerce, the author explains how to test AI-assisted sales and measure returns on ad spending.",
+      "bookmarks": 811,
+      "views": 75248,
+      "handle": "AllenZhanai",
+      "name": "AllenZhan",
+      "date": "2026-12-23",
+      "sampled": 1798120769,
+      "tags": [
+        "增长营销",
+        "电子商务"
+      ],
+      "cover": "media/cover33.jpg"
+    },
+    {
+      "id": "2127075246658425341",
+      "title": "Reloc 上手指南：从签名安装到苹果地图实测",
+      "summary": "从安装签名到苹果地图实测，逐步说明 Reloc 的设置过程，以及安装后常见的问题。",
+      "summaryEn": "A step-by-step guide to setting up Reloc, from signing and installation to testing Apple Maps and resolving common issues.",
+      "bookmarks": 807,
+      "views": 103569,
+      "handle": "tutuMochi",
+      "name": "tutu",
+      "date": "2026-11-30",
+      "sampled": 1798120769,
+      "tags": [
+        "效率工具",
+        "软件开发"
+      ],
+      "cover": "media/cover31.jpg"
+    },
+    {
+      "id": "2135616499138298175",
+      "title": "凌晨3点，我在睡觉，Muse替我卖货。从0到1打造48小时闲鱼全自动化赚钱实操，（完整教程及提示词全部公开）",
+      "summary": "记录用 Muse 搭建自动售货流程的 48 小时实验，涵盖商品准备、客户沟通和异常处理。",
+      "summaryEn": "A 48-hour Muse experiment in automating sales, covering product setup, customer communication and exceptions.",
+      "bookmarks": 635,
+      "views": 93894,
+      "handle": "gelen5_young",
+      "name": "Gelen",
+      "date": "2026-12-23",
+      "sampled": 1798120770,
+      "tags": [
+        "电子商务",
+        "人工智能"
+      ],
+      "cover": "media/cover34.jpg"
+    },
+    {
+      "id": "2133404645955674319",
+      "title": "GPT-6.3 Astra +Blender 制作高质量大片（零基础小白保姆级教程实操附截图篇）",
+      "summary": "用 GPT 与 Blender 配合制作 3D 画面，从零基础的场景描述开始，演示模型、灯光和渲染之间的衔接。",
+      "summaryEn": "A beginner’s guide to using GPT with Blender to build a 3D scene, from the initial description through modeling, lighting and rendering.",
+      "bookmarks": 581,
+      "views": 106702,
+      "handle": "cheery9998",
+      "name": "Cheery",
+      "date": "2026-12-17",
+      "sampled": 1798120770,
+      "tags": [
+        "视频制作",
+        "设计"
+      ],
+      "cover": "media/cover35.jpg"
+    },
+    {
+      "id": "2134865018617532562",
+      "title": "AI正在校园里，制造一种新的不公平。",
+      "summary": "从大学生的 AI 订阅支出谈起，探讨不同学生在工具、资源与学习机会上的差距。",
+      "summaryEn": "Using student spending on AI subscriptions as a starting point, the author explores unequal access to tools, resources and learning opportunities.",
+      "bookmarks": 545,
+      "views": 425532,
+      "handle": "Khazix0918",
+      "name": "数字生命卡兹克",
+      "date": "2026-12-21",
+      "sampled": 1798120772,
+      "tags": [
+        "教育",
+        "人工智能"
+      ],
+      "cover": "media/cover36.jpg"
+    }
+  ],
+  "industryNames": {
+    "人工智能": "AI",
+    "独立创业": "Solo business",
+    "效率工具": "Productivity",
+    "个人成长": "Personal growth",
+    "心理学": "Psychology",
+    "增长营销": "Growth marketing",
+    "软件开发": "Software",
+    "云计算": "Cloud computing",
+    "写作表达": "Writing",
+    "阅读": "Reading",
+    "视频制作": "Video production",
+    "设计": "Design",
+    "经济观察": "Economics",
+    "游戏开发": "Game development",
+    "金融科技": "Fintech",
+    "产品设计": "Product design",
+    "内容创作": "Content creation",
+    "电子商务": "E-commerce",
+    "教育": "Education"
+  }
+}
