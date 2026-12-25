@@ -109,7 +109,10 @@ for (const en of [false, true]) {
   const idName = t("X破茧", "xdeCocoon"),
     archive = t("长文索引", "Article archive");
   const live = app + t("/", "/en/");
-  const method = t("收录与数据说明", "Selection and data");
+  const method = t(
+    "文章收录与作者晋级",
+    "Article selection and author tracking",
+  );
   const appLink =
     '<a class="cta" href="' +
     live +
@@ -474,8 +477,8 @@ for (const en of [false, true]) {
     );
   }
   const methodDesc = t(
-    "X破茧如何发现 X 长文、筛选文章、记录收藏与曝光、生成摘要和处理更正。",
-    "How xdeCocoon selects X Articles, measures bookmarks and views, prepares summaries and handles corrections.",
+    "X破茧如何发现 X 长文、筛选文章、跟踪作者、记录收藏与曝光、生成摘要和处理更正。",
+    "How xdeCocoon selects X Articles, tracks authors, measures bookmarks and views, prepares summaries and handles corrections.",
   );
   const sections = [
     [
@@ -492,12 +495,26 @@ for (const en of [false, true]) {
           num(rules.bookmarks) +
           " 次收藏，同时曝光量至少为 " +
           num(rules.views) +
-          " 次。未达标的文章从原帖发布日起观察 30 天，期间每日复查。手动收录的文章可以低于门槛。",
+          " 次。首次发现就达标的历史长文也可收录。未达标的文章从原帖发布日起观察 30 天，每日复查，到期停止。手动精选可免两项门槛。达标并完成摘要和分类后公开，再逐篇检查文内引用。",
         "The original post must have at least " +
           num(rules.bookmarks) +
           " bookmarks and " +
           num(rules.views) +
-          " views. We recheck candidates daily for up to 30 days from publication. Manual selections can fall below these thresholds.",
+          " views. Older articles can qualify at discovery. We recheck posts below either threshold daily until 30 days after publication. Manual picks can bypass both thresholds. After preparing a summary and category, we publish the entry and check its references individually.",
+      ),
+    ],
+    [
+      t("作者怎样晋级为跟踪博主？", "When does automatic tracking begin?"),
+      t(
+        "同一位原作者公开收录 1–2 篇长文时进入建议名单，累计 3 篇后自动跟踪。手动精选也计入，同一篇被多次引用或分入多个行业只算 1 篇。观察中、待处理和已下架的文章不计。作者合集从 2 篇开始展示，合集本身不代表已跟踪。",
+        "Authors with one or two public entries are suggested for tracking. The third starts automatic tracking. Manual picks count. We count each article once for its original author regardless of categories or references. Monitored, pending and hidden entries do not count. An archive page appears at two articles and does not indicate tracking status.",
+      ),
+    ],
+    [
+      t("何时停止跟踪，怎样重新晋级？", "When does tracking stop or resume?"),
+      t(
+        "超过 3 个月没有发布新长文，经采集确认后，作者退回建议名单。再次自动晋级需至少有 3 篇公开收录，其中至少一篇是退回后发布的新长文。管理员可以手动跟踪，或暂停、移除和忽略账号。",
+        "After more than three months without a new X Article, an author returns to suggestions once the gap is confirmed. Automatic tracking resumes with at least three public entries, including an article published on X after the return. Editors can manually track, pause, remove or ignore an account.",
       ),
     ],
     [
@@ -692,7 +709,7 @@ emit(
     "## Browse",
     "- [中文长文索引](" + site + ")",
     "- [English archive](" + site + "en/)",
-    "- [收录与数据说明](" + site + "method/)",
+    "- [文章收录与作者晋级](" + site + "method/)",
     "- [Selection and methodology](" + site + "en/method/)",
     "- [All archive URLs](" + site + "sitemap.xml)",
     "- [Latest rankings](" + app + "/en/)",
