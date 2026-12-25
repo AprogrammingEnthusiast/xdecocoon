@@ -1,36 +1,70 @@
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, readdirSync } from "node:fs";
-const urls = new Set(
-  [
-    ...readFileSync("_dist/sitemap.xml", "utf8").matchAll(
-      /<loc>([^<]+)<\/loc>/g,
-    ),
-  ].map((m) => m[1]),
-);
+import { readFileSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 const root = (
   process.env.SITE_URL || "https://aprogrammingenthusiast.github.io/xdecocoon/"
 ).replace(/\/*$/, "/");
+const read = (path) => readFileSync("_dist/" + path, "utf8");
+const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  (m) => m[1],
+);
+const urls = new Set(sitemap);
 const files = readdirSync("_dist", { recursive: true }).filter((f) =>
   f.endsWith("index.html"),
 );
+assert(urls.size > 0);
+assert.equal(sitemap.length, urls.size, "Duplicate sitemap entry");
 assert.equal(files.length, urls.size);
+const nav = new Map(),
+  titles = new Map(),
+  descriptions = new Map();
+const warnings = [];
+function checkText(values, text, url) {
+  assert(text?.trim(), url);
+  const key = text.trim().replace(/\s+/g, " ").toLowerCase();
+  if (values.has(key)) warnings.push([url, values.get(key)]);
+  values.set(key, url);
+}
 for (const file of files) {
-  const html = readFileSync("_dist/" + file, "utf8");
-  const schema = JSON.parse(
-    html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
+  const html = read(file);
+  const single = (regex) => {
+    const found = [...html.matchAll(regex)];
+    assert.equal(found.length, 1, file + " " + regex);
+    return found[0][1];
+  };
+  const url = single(/<link rel="canonical" href="([^"]+)"/g);
+  assert(url.startsWith(root) && urls.has(url) && !nav.has(url), url);
+  assert.equal(decodeURIComponent(url.slice(root.length)) + "index.html", file);
+  const key = url.slice(root.length).replace(/^en\//, "");
+  const en = file.startsWith("en/");
+  for (const [lang, prefix] of [
+    ["zh-CN", ""],
+    ["en", "en/"],
+    ["x-default", ""],
+  ]) {
+    const alt = root + prefix + key;
+    assert(
+      urls.has(alt) &&
+        html.includes(
+          '<link rel="alternate" hreflang="' + lang + '" href="' + alt + '">',
+        ),
+      url,
+    );
+  }
+  assert(single(/<h1>([^<]+)<\/h1>/g).trim());
+  checkText(titles, single(/<title>([^<]+)<\/title>/g), url);
+  checkText(
+    descriptions,
+    single(/<meta name="description" content="([^"]+)"/g),
+    url,
   );
-  const url = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
-  assert(
-    urls.has(url) &&
-      schema.url === url &&
-      decodeURIComponent(url.slice(root.length)) + "index.html" === file,
+  const data = JSON.parse(
+    single(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
   );
-  assert(
-    html.includes('name="description"') &&
-      html.includes("<h1>") &&
-      html.includes('hreflang="en"') &&
-      html.includes('hreflang="zh-CN"'),
-  );
+  assert.equal(data.url, url);
+  assert.equal(data.inLanguage, en ? "en" : "zh-CN");
+  assert.equal(data.inLanguage, single(/<html lang="([^"]+)"/g));
+  assert(!html.includes(".up.railway.app/"), url);
+  const dests = new Set();
   for (const [, dest] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (!dest.startsWith(root)) continue;
     const path = decodeURIComponent(dest.slice(root.length));
@@ -39,9 +73,72 @@ for (const file of files) {
       dest,
     );
   }
+  for (const [, dest] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+    if (dest.startsWith(root) && dest.endsWith("/")) {
+      assert(urls.has(dest), dest);
+      dests.add(dest);
+    }
+  }
+  nav.set(url, dests);
+  const entity = data.mainEntity;
+  if (key.startsWith("articles/")) {
+    assert.equal(entity["@type"], "Article");
+    assert.equal(data.isBasedOn, entity.url);
+    assert.equal(
+      entity.url,
+      entity.author.url + "/status/" + key.split("/")[1],
+    );
+    assert(
+      entity.url.startsWith("https://x.com/") &&
+        html.includes('href="' + entity.url + '"'),
+      url,
+    );
+    assert(
+      html.includes(" UTC+8") &&
+        Number.isFinite(Date.parse(entity.datePublished)),
+      url,
+    );
+    assert.equal(data.breadcrumb.itemListElement.at(-1).item, url);
+  } else if (key === "method/") {
+    assert.equal(data["@type"], "AboutPage");
+  } else {
+    assert.equal(entity["@type"], "ItemList");
+    assert.equal(entity.numberOfItems, entity.itemListElement.length);
+    assert.equal(
+      entity.numberOfItems,
+      [...html.matchAll(/<article class="card">/g)].length,
+    );
+    for (const row of entity.itemListElement)
+      assert(dests.has(row.url), row.url);
+  }
 }
-console.log(
-  "Verified canonical links, navigation, assets and schema for " +
-    files.length +
-    " pages",
-);
+// Traverse actual hyperlinks from each index. Sitemap, canonical and language
+// alternates cannot conceal an orphaned page.
+const visited = new Set();
+for (const prefix of ["", "en/"]) {
+  const pending = new Set([root + prefix]);
+  for (const url of pending) {
+    visited.add(url);
+    for (const next of nav.get(url))
+      if (next.startsWith(root + "en/") === Boolean(prefix)) pending.add(next);
+  }
+}
+for (const url of urls) assert(visited.has(url), "Orphan page: " + url);
+const guide = read("llms.txt");
+for (const path of ["method/", "en/method/", "sitemap.xml"])
+  assert(guide.includes(root + path));
+for (const [, dest] of guide.matchAll(/\]\((https:[^)]+)\)/g))
+  if (dest.startsWith(root))
+    assert(urls.has(dest) || dest === root + "sitemap.xml", dest);
+const report = [
+  "Verified " + urls.size + " bilingual archive pages.",
+  "All pages reachable via HTML links. Canonicals, language pairs, structured data, sitemap and internal assets verified.",
+  "Repeated titles or descriptions: " + warnings.length,
+  ...warnings.slice(0, 20).map(([a, b]) => "- " + a + " and " + b),
+].join("\n");
+console.log(report);
+if (process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    "## Archive audit\n\n" + report + "\n",
+  );

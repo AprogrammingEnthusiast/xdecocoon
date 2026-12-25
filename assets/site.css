@@ -356,3 +356,33 @@ hr {
     filter: brightness(1.48);
   }
 }
+
+.by a {
+  overflow-wrap: anywhere;
+  color: var(--sub);
+}
+.pager {
+  margin-top: 32px;
+  justify-content: center;
+  gap: 8px;
+}
+.pager a,
+.pager strong {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.pager strong {
+  background: var(--accent);
+  color: var(--paper);
+}
+.detail section h2 {
+  margin-bottom: 6px;
+}
+.hero h1 {
+  overflow-wrap: anywhere;
+}
