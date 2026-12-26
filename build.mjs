@@ -8,7 +8,7 @@ import {
   rmSync,
 } from "node:fs";
 const site = (
-  process.env.SITE_URL || "https://aprogrammingenthusiast.github.io/xdecocoon/"
+  process.env.SITE_URL || "https://articles.xdecocoon.com/"
 ).replace(/\/*$/, "/");
 const app = (process.env.APP_URL || "https://xdecocoon.com").replace(
   /\/+$/,
@@ -249,7 +249,7 @@ for (const en of [false, true]) {
       lang +
       '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
       (path === "" && !en
-        ? '<meta name="google-site-verification" content="fGJ1lLD5YXn6pnaRqWQ3TIGWa8YZrOKuS_yiaqdOHVw" /><meta name="msvalidate.01" content="99C1337491468209804A4CEFF71ED81D" />'
+        ? '<meta name="google-site-verification" content="TSbTX3NFe_Z4vlLvS2Z-nI-rHNLL2FcC7E3zgCd3qOg" /><meta name="msvalidate.01" content="99C1337491468209804A4CEFF71ED81D" />'
         : "") +
       "<title>" +
       e(title) +

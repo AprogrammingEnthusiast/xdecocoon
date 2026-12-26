@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 const root = (
-  process.env.SITE_URL || "https://aprogrammingenthusiast.github.io/xdecocoon/"
+  process.env.SITE_URL || "https://articles.xdecocoon.com/"
 ).replace(/\/*$/, "/");
 const read = (path) => readFileSync("_dist/" + path, "utf8");
 const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (m) => m[1],
 );
 const urls = new Set(sitemap);
+assert(read("robots.txt").includes("Sitemap: " + root + "sitemap.xml"));
+assert(read("llms.txt").includes(root + "sitemap.xml"));
 const files = readdirSync("_dist", { recursive: true }).filter((f) =>
   f.endsWith("index.html"),
 );
@@ -46,6 +48,8 @@ function checkText(values, text, url) {
 }
 for (const file of files) {
   const html = read(file);
+  if (root === "https://articles.xdecocoon.com/")
+    assert(!html.includes("https://aprogrammingenthusiast.github.io/xdecocoon/"), file);
   const single = (regex) => {
     const found = [...html.matchAll(regex)];
     assert.equal(found.length, 1, file + " " + regex);
