@@ -1,4 +1,5 @@
 import { guidePath, publishGuide } from "./guide.mjs";
+import { articleFeed } from "./feed.mjs";
 import { publishReports } from "./reports.mjs";
 import {
   digest,
@@ -389,6 +390,7 @@ ${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe
 <title>${e(title)}</title><meta name="description" content="${e(description)}">
 <link rel="canonical" href="${url}">${alternates}
 <link rel="sitemap" type="application/xml" href="${site}sitemap.xml">
+<link rel="alternate" type="application/atom+xml" title="${t("最新收录 · X破茧", "New articles · xdeCocoon")}" href="${base}feed.xml">
 <meta name="robots" content="max-image-preview:large">
 <link rel="icon" href="${site}assets/favicon.svg"><link rel="stylesheet" href="${site}assets/site.css">
 ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="https://pbs.twimg.com">' : ""}
@@ -408,7 +410,7 @@ ${isCard ? '<meta property="og:image:width" content="1200"><meta property="og:im
 <nav class="section-nav" aria-label="${t("索引导航", "Browse archive")}">${top}${siteLinks}</nav>
 ${main}
 </main>
-<footer class="wrap"><nav>${top}${siteLinks}<a href="${site}sitemap.xml">${t("站点地图", "Sitemap")}</a></nav>
+<footer class="wrap"><nav>${top}${siteLinks}<a href="${base}feed.xml">${t("订阅新文章 · Atom", "Subscribe · Atom")}</a><a href="${site}sitemap.xml">${t("站点地图", "Sitemap")}</a></nav>
 <span>${t("摘要和译文可能由 AI 辅助生成，原文与图片归原作者所有。", "Summaries and translations may be AI-assisted. Original posts and images belong to their authors.")}</span></footer>
 </body></html>`;
     emit(t("", "en/") + decodeURIComponent(path) + "index.html", head + body);
@@ -961,6 +963,10 @@ ${main}
       [label, summary(a), a.sampled, a.bookmarks, a.views, samples(a)],
     );
   }
+  emit(
+    t("", "en/") + "feed.xml",
+    articleFeed({ items, base, app, pages, lang, topic: topicName }),
+  );
 }
 emit(
   "sitemap.xml",

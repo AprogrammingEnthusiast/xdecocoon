@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { feedLimit } from "./feed.mjs";
 import { readFileSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 const root = (
   process.env.SITE_URL || "https://articles.xdecocoon.com/"
@@ -236,6 +237,40 @@ for (const prefix of ["", "en/"]) {
   }
 }
 for (const url of urls) assert(visited.has(url), "Orphan page: " + url);
+const feeds = [];
+for (const prefix of ["", "en/"]) {
+  const base = root + prefix;
+  const feed = read(prefix + "feed.xml");
+  assert(read(prefix + "index.html").includes('href="' + base + 'feed.xml"'));
+  assert(
+    feed.includes(
+      '<link rel="self" type="application/atom+xml" href="' +
+        base +
+        'feed.xml"/>',
+    ),
+  );
+  const rows = Array.from(
+    feed.matchAll(/<entry>([\s\S]+?)<\/entry>/g),
+    (m) => m[1],
+  );
+  assert.equal(rows.length, Math.min(feedLimit, ids.length));
+  const canonical = rows.map((row) => row.match(/<id>([^<]+)<\/id>/)[1]);
+  for (const url of canonical)
+    assert(url.startsWith(base + "articles/") && urls.has(url));
+  assert.equal(new Set(canonical).size, rows.length);
+  feeds.push(canonical.map((url) => url.slice(base.length)));
+  let prev = Infinity;
+  for (const row of rows) {
+    const date = (tag) =>
+      Date.parse(
+        row.match(new RegExp("<" + tag + ">([^<]+)</" + tag + ">"))[1],
+      );
+    assert(date("updated") >= date("published") && date("published") <= prev);
+    prev = date("published");
+    assert(row.includes('rel="related" type="text/html" href="https://x.com/'));
+  }
+}
+assert.deepEqual(feeds[0], feeds[1]);
 const guide = read("llms.txt");
 for (const path of ["method/", "en/method/", "sitemap.xml"])
   assert(guide.includes(root + path));

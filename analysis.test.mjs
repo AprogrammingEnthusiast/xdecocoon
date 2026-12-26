@@ -157,3 +157,42 @@ test("Sitemap dates follow significant content and handle a missing prior build"
   );
   assert.equal(excerpt("甲乙👋丙丁", 4), "甲乙👋…");
 });
+
+import { articleFeed } from "./feed.mjs";
+test("Atom uses inclusion order, local canonicals, original links and safely escaped summaries", () => {
+  const app = "https://app.example",
+    base = "https://site.example/en/";
+  const items = Array.from({ length: 52 }, (_, i) => ({
+    id: String(i + 1),
+    handle: "test",
+    title: 'A < B & "quotes" 🚀',
+    summary: "正文\x02",
+    summaryEn: i === 51 ? null : "A & B </summary>",
+    added: i + 10,
+    sampled: 1000 - i,
+    tags: ['"topic"'],
+  }));
+  const pages = Object.fromEntries(
+    items.map((a) => [base + "articles/" + a.id + "/", ["", null]]),
+  );
+  pages[base + "articles/52/"][1] = "2026-01-01T00:00:00Z";
+  const xml = articleFeed({
+    items,
+    base,
+    app,
+    pages,
+    lang: "en",
+    topic: (k) => k,
+  });
+  assert.equal((xml.match(/<entry>/g) || []).length, 50);
+  assert(xml.includes("<updated>2026-01-01T00:00:00Z</updated>"));
+  assert(xml.indexOf("/articles/52/") < xml.indexOf("/articles/51/"));
+  assert(!xml.includes("/articles/2/"));
+  assert(xml.includes('href="https://x.com/test/status/52"'));
+  assert(xml.includes("A &lt; B &amp; &quot;quotes&quot; 🚀"));
+  assert(xml.includes('xml:lang="zh-CN">@test · 正文</summary>'));
+  assert(xml.includes("A &amp; B &lt;/summary&gt;"));
+  assert.throws(() =>
+    articleFeed({ items, base, app, pages: {}, lang: "en", topic: (k) => k }),
+  );
+});

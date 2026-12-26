@@ -20,6 +20,10 @@ Run `node verify.mjs` after generation. The hourly workflow skips unchanged snap
 
 ## 数据与引用
 
+[订阅最新收录](https://articles.xdecocoon.com/feed.xml) · [New additions in English](https://articles.xdecocoon.com/en/feed.xml)
+
+两份 Atom 订阅源都按本站收录时间展示最近 50 篇公开长文。每条的固定标识是对应语言的摘要页地址，另附原帖链接。完整索引仍以站点地图为准。
+
 - [怎么找到高收藏的 X 长文](https://articles.xdecocoon.com/guides/find-x-articles/)包括行业搜索、收录时间和净增读数的实际示例。
 - [作者索引](https://articles.xdecocoon.com/authors/)和[行业索引](https://articles.xdecocoon.com/industries/)都能直接到达文章。只有一篇收录的作者链接到该篇文章。行业可重叠。
 - [每日收藏变化](https://articles.xdecocoon.com/trends/)使用最近可配对的北京时间相邻两天，有全量更新记录时不计入尚在更新的新一天。负数保留，漏采不当作零。
