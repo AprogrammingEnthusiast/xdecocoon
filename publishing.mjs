@@ -62,10 +62,17 @@ export function coverThumbnail(source) {
 // Compare image identity, preserving content changes and actual replacements.
 export function editorialContent(value) {
   if (typeof value !== "string") return value;
-  return value.replace(
-    /(src="https:\/\/pbs\.twimg\.com\/media\/[\w-]+)\?format=(jpg|png)&amp;name=small"/g,
-    '$1.$2"',
-  );
+  // Our generated link labels restate the adjacent title and destination.
+  // Both are already hashed; do not redate an entire catalog for this change.
+  return value
+    .replace(
+      /<img alt="(?:查看《[^"]*》的摘要与趋势|View the summary and trends for “[^"]*”)" width="640"/g,
+      '<img alt="" width="640"',
+    )
+    .replace(
+      /(src="https:\/\/pbs\.twimg\.com\/media\/[\w-]+)\?format=(jpg|png)&amp;name=small"/g,
+      '$1.$2"',
+    );
 }
 export function excerpt(value, max) {
   const s = String(value).trim().replace(/\s+/gu, " ");

@@ -138,6 +138,20 @@ test("Use a smaller X card image while preserving custom sources", () => {
   ])
     assert.equal(coverThumbnail(other), other);
 });
+test("Localized cover actions do not redate pages or mask title changes", () => {
+  const old = '<img alt="" width="640"><h3>Title</h3>';
+  for (const action of [
+    "查看《Title》的摘要与趋势",
+    "View the summary and trends for “Title”",
+  ]) {
+    const markup = old.replace('alt=""', 'alt="' + action + '"');
+    assert.equal(editorialContent(markup), old);
+    assert.notEqual(
+      editorialContent(markup.replace("Title</h3>", "New</h3>")),
+      old,
+    );
+  }
+});
 test("Sitemap dates follow significant content and handle a missing prior build", () => {
   const a = "2026-01-02T10:00:00Z",
     b = "2026-02-15T11:00:00Z";

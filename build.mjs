@@ -295,7 +295,12 @@ for (const en of [false, true]) {
       : e(summary(a));
   const coverMedia = (a, priority = false, immediate = false) => {
     const img = coverThumbnail(cover(a));
-    return `<img alt="" width="640" height="360" decoding="async" ${priority ? 'fetchpriority="high"' : immediate ? "" : 'loading="lazy"'} ${img ? "" : 'class="placeholder"'} src="${e(img || site + "assets/xdeCocoon.svg")}">`;
+    // The image-only link opens our archive page, not the post on X.
+    const purpose = t(
+      `查看《${a.title}》的摘要与趋势`,
+      `View the summary and trends for “${a.title}”`,
+    );
+    return `<img alt="${e(purpose)}" width="640" height="360" decoding="async" ${priority ? 'fetchpriority="high"' : immediate ? "" : 'loading="lazy"'} ${img ? "" : 'class="placeholder"'} src="${e(img || site + "assets/xdeCocoon.svg")}">`;
   };
   const cards = (rows, firstRow = false) =>
     `<div class="grid">${rows
@@ -893,10 +898,19 @@ ${main}
         : `<a href="https://x.com/${a.handle}">${t("作者主页", "Author on X")} ↗</a>`;
     const source = `<a class="cta" rel="noopener noreferrer" href="${xurl(a)}">${sourceLabel}</a>`;
     const byline = `<div class="by"><a href="https://x.com/${a.handle}">${e(a.name)} · @${a.handle}</a><span>${dateLabel} <time datetime="${iso(a.created)}">${e(a.date)}</time></span></div>`;
+    const artworkLabel = a.cover?.startsWith("/covers/")
+      ? t(
+          `X破茧为 @${a.handle} 的长文制作的标题卡`,
+          `Title card by xdeCocoon for @${a.handle}’s article`,
+        )
+      : t(
+          `@${a.handle} 的 X 长文封面`,
+          `Cover of the X Article by @${a.handle}`,
+        );
     const detail =
       crumbFor(excerpt(a.title, 60)) +
       `<article class="detail">
-      ${img ? `<img alt="" src="${e(img)}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}
+      ${img ? `<img alt="${e(artworkLabel)}" src="${e(img)}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}
       <div class="copy">${badges(a)}<h1>${e(a.title)}</h1>${byline}
       <div class="buttons">${source}${group}</div><hr>
       <section id="summary"><h2>${label} · xdeCocoon</h2><p>${textOf(a)}</p></section>

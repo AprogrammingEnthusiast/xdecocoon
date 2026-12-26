@@ -130,11 +130,21 @@ for (const file of files) {
   assert(html.includes('name="robots" content="max-image-preview:large"'));
   assert.notEqual(data.name, "undefined", url);
   assert.notEqual(data.description, "[object Object]", url);
-  for (const [tag] of html.matchAll(/<img\s[^>]+>/g))
+  for (const [tag] of html.matchAll(/<img\s[^>]+>/g)) {
+    if (tag.includes('width="640"'))
+      assert(
+        tag.includes(
+          en ? 'alt="View the summary and trends for “' : 'alt="查看《',
+        ),
+        url,
+      );
+    if (tag.includes('width="800"'))
+      assert(/alt="[^"]+@\w+/.test(tag) || /alt="@\w+/.test(tag), url);
     assert(
       /width="\d+"/.test(tag) && /height="\d+"/.test(tag) && /alt="/.test(tag),
       url,
     );
+  }
   assert.equal(data.inLanguage, en ? "en" : "zh-CN");
   assert.equal(data.inLanguage, single(/<html lang="([^"]+)"/g));
   assert(!html.includes(".up.railway.app/"), url);
@@ -163,7 +173,7 @@ for (const file of files) {
     assert(html.includes('id="summary"') && html.includes('id="metrics"'));
     assert(
       html.includes('fetchpriority="high"') ||
-        !html.includes('<img alt="" src='),
+        !html.includes('width="800" height="450"'),
     );
     assert(!data.author && !data.datePublished);
     assert.equal(
