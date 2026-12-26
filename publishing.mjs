@@ -48,6 +48,25 @@ export function pageRecord(previous, url, content, now) {
   if (prev?.[0] === hash) return [hash, valid(prev[1]) ? prev[1] : null];
   return [hash, now];
 }
+export function coverThumbnail(source) {
+  const parts = /^https:\/\/pbs\.twimg\.com\/media\/([\w-]+)\.(jpg|png)$/.exec(
+    source,
+  );
+  if (!parts) return source;
+  const [, id, format] = parts;
+  return (
+    "https://pbs.twimg.com/media/" + id + "?format=" + format + "&name=small"
+  );
+}
+// A change to the delivery size of the same cover isn't an editorial update.
+// Compare image identity, preserving content changes and actual replacements.
+export function editorialContent(value) {
+  if (typeof value !== "string") return value;
+  return value.replace(
+    /(src="https:\/\/pbs\.twimg\.com\/media\/[\w-]+)\?format=(jpg|png)&amp;name=small"/g,
+    '$1.$2"',
+  );
+}
 export function excerpt(value, max) {
   const s = String(value).trim().replace(/\s+/gu, " ");
   const chars = Array.from(s);

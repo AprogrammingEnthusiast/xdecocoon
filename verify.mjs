@@ -41,9 +41,11 @@ assert.equal(history.revision, revision);
 assert.equal(Object.keys(history.pages).length, urls.size);
 assert(read("404.html").includes('name="robots" content="noindex"'));
 for (const locale of ["zh", "en"]) {
-  const pic = readFileSync("_dist/assets/share-" + locale + ".png");
-  assert.equal(pic.readUInt32BE(16), 1200);
-  assert.equal(pic.readUInt32BE(20), 630);
+  for (const name of ["share-", "study-20261226-"]) {
+    const pic = readFileSync("_dist/assets/" + name + locale + ".png");
+    assert.equal(pic.readUInt32BE(16), 1200);
+    assert.equal(pic.readUInt32BE(20), 630);
+  }
 }
 const proof = process.env.XDE_INDEXNOW_KEY;
 if (proof)
@@ -178,7 +180,20 @@ for (const file of files) {
       url,
     );
     assert.equal(data.breadcrumb.itemListElement.at(-1).item, url);
+  } else if (key === "guides/find-x-articles/") {
+    assert.equal(entity["@type"], "Article");
+    assert.equal(entity.author.name, "xdeCocoon");
+    assert.equal(entity.mainEntityOfPage["@id"], data["@id"]);
+    assert(dests.has(entity.citation));
+    assert(html.includes("#sort=new&amp;range=7"));
+    assert.equal(entity.inLanguage, data.inLanguage);
   } else if (key.startsWith("research/")) {
+    assert.equal(
+      entity.image,
+      root + "assets/study-20261226-" + (en ? "en" : "zh") + ".png",
+    );
+    assert(html.includes('href="' + entity.image + '" download'));
+    assert.equal(entity.image, data.primaryImageOfPage.url);
     assert.equal(entity["@type"], "Dataset");
     const file = entity.distribution.contentUrl;
     assert(

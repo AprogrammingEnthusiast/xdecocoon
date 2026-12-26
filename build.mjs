@@ -1,8 +1,11 @@
+import { guidePath, publishGuide } from "./guide.mjs";
 import { publishReports } from "./reports.mjs";
 import {
   digest,
   readPrevious,
   pageRecord,
+  coverThumbnail,
+  editorialContent,
   timestamp,
   excerpt,
 } from "./publishing.mjs";
@@ -264,6 +267,11 @@ for (const en of [false, true]) {
   const researchLabel = t("收藏榜研究", "Research");
   const homeImage = site + "assets/share-" + t("zh", "en") + ".png";
   const sectionLink = (path, text) => `<a href="${base}${path}">${e(text)}</a>`;
+  const studyImage = site + "assets/study-20261226-" + t("zh", "en") + ".png";
+  const guideLink = sectionLink(
+    guidePath,
+    t("怎么找高收藏长文？", "How to find the most saved articles"),
+  );
   const siteLinks = [
     sectionLink("industries/", topicLabel),
     sectionLink("authors/", authorsLabel),
@@ -285,7 +293,7 @@ for (const en of [false, true]) {
       ? `<span class="original-note">English translation pending · Chinese summary</span> <span lang="zh-CN">${e(a.summary)}</span>`
       : e(summary(a));
   const coverMedia = (a, priority = false, immediate = false) => {
-    const img = cover(a);
+    const img = coverThumbnail(cover(a));
     return `<img alt="" width="640" height="360" decoding="async" ${priority ? 'fetchpriority="high"' : immediate ? "" : 'loading="lazy"'} ${img ? "" : 'class="placeholder"'} src="${e(img || site + "assets/xdeCocoon.svg")}">`;
   };
   const cards = (rows, firstRow = false) =>
@@ -309,14 +317,25 @@ for (const en of [false, true]) {
   ) {
     const url = base + path;
     const translated = other + path;
-    const image = photo && !photo.endsWith(".svg") ? photo : homeImage;
+    const image =
+      path === researchPath
+        ? studyImage
+        : photo && !photo.endsWith(".svg")
+          ? photo
+          : homeImage;
+    const isCard = image === homeImage || image === studyImage;
     const imageLabel =
-      image === homeImage
+      image === studyImage
         ? t(
-            "X破茧 · X 长文索引与收藏趋势",
-            "xdeCocoon · X Articles, in context.",
+            "478 篇 X 长文中，只有 CSV 第 3 和第 7 行同时进入累计收藏和收藏净增前十。",
+            "Only entries 3 and 7 in a sample of 478 X Articles made both top tens by total bookmarks and net gain.",
           )
-        : t("X 原文封面 · ", "Cover of the original X Article · ") + crumb;
+        : image === homeImage
+          ? t(
+              "X破茧 · X 长文索引与收藏趋势",
+              "xdeCocoon · X Articles, in context.",
+            )
+          : t("X 原文封面 · ", "Cover of the original X Article · ") + crumb;
     const description = excerpt(desc, en ? 162 : 95);
     const alternates = [
       ["zh-CN", site + path],
@@ -349,7 +368,7 @@ for (const en of [false, true]) {
       primaryImageOfPage: {
         "@type": "ImageObject",
         url: image,
-        ...(image === homeImage ? { width: 1200, height: 630 } : {}),
+        ...(isCard ? { width: 1200, height: 630 } : {}),
       },
       ...(crumb
         ? {
@@ -377,7 +396,7 @@ ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="h
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
 <meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${e(image)}"><meta property="og:image:alt" content="${e(imageLabel)}">
-${image === homeImage ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png">' : ""}
+${isCard ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png">' : ""}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}">
 <meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(image)}"><meta name="twitter:image:alt" content="${e(imageLabel)}">
 <script type="application/ld+json">${JSON.stringify(structure).replaceAll("<", "\\u003c")}</script></head>`;
@@ -396,7 +415,13 @@ ${main}
     pages[url] = pageRecord(
       previous,
       url,
-      JSON.stringify([title, description, significant, data, image]),
+      JSON.stringify([
+        title,
+        description,
+        editorialContent(significant),
+        data,
+        image,
+      ]),
       publishedAt,
     );
     links.push(url);
@@ -522,8 +547,8 @@ ${main}
           `${report.to} · ${report.total} 篇有连续两天的记录，${report.rising} 篇收藏增加。`,
           `${report.to} · ${report.rising} of ${report.total} articles sampled on consecutive days gained bookmarks.`,
         ),
-      )}</span></aside>`
-    : "";
+      )}</span>${guideLink}</aside>`
+    : '<aside class="callout">' + guideLink + "</aside>";
   const title = t(
     "X 长文行业与作者索引 · X破茧 | xdeCocoon",
     "X Article Archive by Author and Industry | xdeCocoon",
@@ -751,12 +776,32 @@ ${main}
         .join("") +
       '<div class="buttons">' +
       appLink +
+      guideLink +
       '<a href="https://github.com/FxEmbed/FxEmbed">FxEmbed ↗</a></div></div></article>',
     { "@type": "AboutPage" },
     null,
     method,
   );
+  publishGuide({
+    app,
+    base,
+    live,
+    t,
+    e,
+    page,
+    hero,
+    sectionLink,
+    crumbFor,
+    researchPath,
+    idName,
+    homeImage,
+    groups,
+    topic,
+    historical,
+    num,
+  });
   publishReports({
+    studyImage,
     base,
     site,
     app,
@@ -948,6 +993,12 @@ emit(
     "- [English archive](" + site + "en/)",
     "- [文章收录与作者晋级](" + site + "method/)",
     "- [Selection and methodology](" + site + "en/method/)",
+    "- [How to find X Articles by topic and bookmark growth](" +
+      site +
+      "en/" +
+      guidePath +
+      ")",
+    "- [按行业和收藏量找 X 长文](" + site + guidePath + ")",
     "- [English authors](" + site + "en/authors/)",
     "- [中文作者索引](" + site + "authors/)",
     "- [All industries](" + site + "en/industries/)",

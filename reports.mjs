@@ -3,6 +3,7 @@
 export function publishReports({
   base,
   site,
+  studyImage,
   app,
   t,
   e,
@@ -201,7 +202,7 @@ export function publishReports({
       true,
     ) +
     `<section id="data" class="reading"><h2>${csvTitle}</h2><p>${csvDescription}</p>
-      <a class="cta" download href="${site}${csvPath}">${t("下载 CSV · 478 行", "Download CSV · 478 rows")}</a>
+      <div class="buttons"><a class="cta" download href="${site}${csvPath}">${t("下载 CSV · 478 行", "Download CSV · 478 rows")}</a><a href="${studyImage}" download>${t("下载榜单对比图 · PNG", "Download comparison chart · PNG")}</a></div>
       <p class="hint">${t("引用时请注明 X破茧、两个采样日和本页链接。表格使用当时的读数，点开文章看到的最新读数可能已变化。", "Cite xdeCocoon, the two observation dates and this page. Counts here are fixed. Linked article summaries may show newer readings.")}</p></section>` +
     notes(true);
   page(
@@ -218,6 +219,7 @@ export function publishReports({
         "@type": "Dataset",
         "@id": base + researchPath + "#data",
         url: base + researchPath + "#data",
+        image: studyImage,
         name: csvTitle,
         description: csvDescription,
         temporalCoverage: study.from + "/" + study.to,

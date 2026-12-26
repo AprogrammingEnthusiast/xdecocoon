@@ -93,10 +93,51 @@ test("The published study can be independently reconstructed", () => {
     [478, 179, 163, 136, 0, 66584, 2],
   );
   assert.equal(summary.change[0].delta, 51972);
+  // Row IDs, in order, as drawn in the published comparison image.
+  assert.deepEqual(
+    summary.top.map((r) => Number(r.id)),
+    [3, 51, 12, 126, 77, 136, 129, 254, 125, 7],
+  );
+  assert.deepEqual(
+    summary.cumulative.slice(0, 10).map((r) => Number(r.id)),
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  );
+  assert.equal(summary.cumulative[0].delta, -249);
   for (const row of [...summary.top, ...summary.cumulative.slice(0, 10)])
     assert.match(data.examples[row.id], /^\d+$/);
 });
-import { excerpt, pageRecord } from "./publishing.mjs";
+import {
+  editorialContent,
+  excerpt,
+  pageRecord,
+  coverThumbnail,
+} from "./publishing.mjs";
+test("Use a smaller X card image while preserving custom sources", () => {
+  const source = "https://pbs.twimg.com/media/X_1-P.jpg";
+  assert.equal(
+    coverThumbnail(source),
+    "https://pbs.twimg.com/media/X_1-P?format=jpg&name=small",
+  );
+  assert.equal(
+    editorialContent(
+      '<img src="https://pbs.twimg.com/media/X_1-P?format=jpg&amp;name=small">',
+    ),
+    '<img src="' + source + '">',
+  );
+  assert.notEqual(
+    editorialContent(
+      '<img src="https://pbs.twimg.com/media/other?format=jpg&amp;name=small">',
+    ),
+    '<img src="' + source + '">',
+  );
+  for (const other of [
+    null,
+    "https://site.example/cover.jpg",
+    source + "?other",
+    "media/a.jpg",
+  ])
+    assert.equal(coverThumbnail(other), other);
+});
 test("Sitemap dates follow significant content and handle a missing prior build", () => {
   const a = "2026-01-02T10:00:00Z",
     b = "2026-02-15T11:00:00Z";
