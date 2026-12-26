@@ -386,3 +386,506 @@ hr {
 .hero h1 {
   overflow-wrap: anywhere;
 }
+
+/* The public directory stays usable with scripts disabled. */
+.brand img {
+  height: auto;
+}
+.section-nav {
+  margin-top: 18px;
+  border-bottom: 1px solid var(--edge);
+  gap: 8px 24px;
+  padding: 0 0 14px;
+}
+.section-nav a {
+  color: var(--sub);
+  font-size: 14px;
+}
+.section-nav a:hover {
+  color: var(--accent);
+}
+.section-nav + .hero {
+  padding-top: 36px;
+}
+.crumb {
+  margin: 0;
+  padding: 20px 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.crumb + .hero {
+  padding: 6px 0 20px;
+}
+.hero p {
+  max-width: 52em;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.hero h1,
+.detail h1,
+.reading h2 {
+  text-wrap: balance;
+}
+.hero,
+.reading,
+.context,
+.copy,
+.directory,
+.callout,
+.hint {
+  overflow-wrap: anywhere;
+}
+.detail img {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+section[id],
+.reading[id] {
+  scroll-margin-top: 18px;
+}
+.card,
+.copy,
+.by,
+.detail > * {
+  min-width: 0;
+}
+.original-note {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  margin-bottom: 6px;
+  font-weight: 560;
+}
+.detail .copy section + small,
+.detail .copy small {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.detail .copy section p + p {
+  margin-top: 9px;
+}
+.detail .copy section h2 {
+  margin-bottom: 8px;
+}
+.detail .copy p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.detail .copy .buttons {
+  row-gap: 8px;
+}
+.callout,
+.context,
+.reading {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  padding: 21px 24px;
+  margin: 24px 0;
+  border-radius: 16px;
+}
+.callout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  color: var(--sub);
+  font-size: 15px;
+  background: var(--tint);
+  padding: 15px 22px;
+}
+.callout a {
+  font-weight: 670;
+  color: var(--accent);
+}
+.reading,
+.notes {
+  padding: clamp(22px, 4vw, 40px);
+}
+.reading p,
+.notes p {
+  max-width: 52em;
+  margin: 10px 0 0;
+  line-height: 1.86;
+}
+.reading h2,
+.notes h2 {
+  font-size: clamp(20px, 2.6vw, 26px);
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+.reading h2:not(:first-child) {
+  margin-top: 25px;
+}
+.reading .cta {
+  margin: 18px 0 6px;
+}
+.context:not(.notes),
+.hint,
+.adjacent,
+.reading .hint {
+  color: var(--sub);
+  font-size: 15px;
+}
+.context:not(.notes) > * + * {
+  margin-top: 12px;
+}
+.context .tags strong {
+  color: var(--ink);
+  font-size: 14px;
+  margin-right: 4px;
+}
+.adjacent summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.directory,
+.metrics {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 18px 0 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.directory li,
+.metrics div {
+  background: var(--paper);
+  border-radius: 15px;
+  border: 1px solid var(--edge);
+}
+.directory a {
+  padding: 17px 20px;
+  display: block;
+  color: var(--ink);
+}
+.directory small {
+  display: block;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.directory li:hover {
+  border-color: var(--accent);
+}
+.directory a:hover {
+  text-decoration: none;
+  color: var(--accent);
+}
+.metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 0;
+}
+.metrics div {
+  padding: 16px 20px;
+}
+.metrics dt {
+  font-size: 14px;
+  color: var(--sub);
+  font-weight: 520;
+}
+.metrics dd {
+  margin: 2px 0 0;
+  font-size: clamp(25px, 3.4vw, 36px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.metrics div:first-child dd {
+  color: var(--accent);
+}
+.scroll-table {
+  overflow-x: auto;
+  max-width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  margin-top: 22px;
+}
+.scroll-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+}
+caption {
+  font-weight: 680;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  text-align: left;
+  padding: 21px 22px;
+}
+th,
+td {
+  vertical-align: middle;
+  padding: 14px 22px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+thead {
+  background: var(--bg);
+}
+thead th {
+  font-weight: 580;
+  font-size: 13px;
+  color: var(--sub);
+}
+tbody tr + tr {
+  border-top: 1px solid var(--edge);
+}
+tbody tr:hover {
+  background: var(--tint);
+}
+tbody th {
+  font-weight: 620;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+th:first-child {
+  text-align: left;
+}
+td,
+thead th {
+  white-space: nowrap;
+}
+tbody th a {
+  color: var(--ink);
+}
+tbody th small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 460;
+}
+tbody th small a {
+  color: var(--accent);
+}
+td.primary {
+  font-weight: 670;
+  color: var(--accent);
+}
+.history {
+  margin-top: 0;
+  border-radius: 12px;
+}
+.history caption {
+  font-size: 16px;
+  padding: 14px 16px;
+}
+.history th,
+.history td {
+  font-size: 14px;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+.history thead th {
+  font-size: 13px;
+}
+.jump {
+  margin: 20px 0;
+}
+.pager {
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics {
+    gap: 8px;
+  }
+  .metrics div {
+    padding: 13px;
+  }
+  .section-nav {
+    column-gap: 18px;
+  }
+  th,
+  td {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 650px) {
+  .section-nav {
+    gap: 7px 15px;
+    margin-top: 13px;
+    padding-bottom: 12px;
+  }
+  .section-nav a {
+    font-size: 13px;
+  }
+  .section-nav + .hero {
+    padding-top: 26px;
+  }
+  .hero h1 {
+    font-size: 28px;
+  }
+  .crumb {
+    padding: 15px 0;
+    font-size: 12px;
+  }
+  .crumb + .hero {
+    padding: 7px 0 18px;
+  }
+  .callout,
+  .context,
+  .reading {
+    padding: 16px 18px;
+    margin: 18px 0;
+  }
+  .context:not(.notes),
+  .hint,
+  .adjacent,
+  .reading .hint,
+  .callout {
+    font-size: 14px;
+  }
+  .reading p,
+  .notes p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .metrics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .metrics div {
+    grid-column: span 2;
+    padding: 12px;
+  }
+  .metrics div:first-child,
+  .metrics div:last-child {
+    grid-column: span 3;
+  }
+  .metrics div:last-child {
+    grid-row: 1;
+    grid-column: 4 / span 3;
+  }
+  .metrics dt {
+    font-size: 12px;
+  }
+  .directory {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .directory a {
+    padding: 13px 17px;
+  }
+  .detail .copy {
+    padding: 17px;
+    gap: 15px;
+  }
+  .detail h1 {
+    font-size: 24px;
+  }
+  .detail .copy section + small,
+  .detail .copy small {
+    font-size: 13px;
+  }
+  .pager {
+    gap: 5px;
+  }
+  .pager a,
+  .pager strong {
+    min-width: 34px;
+    min-height: 36px;
+  }
+  .scroll-table:not(.history) table,
+  .scroll-table:not(.history) tbody,
+  .scroll-table:not(.history) caption {
+    display: block;
+    width: 100%;
+  }
+  .scroll-table:not(.history) caption {
+    padding: 15px 14px;
+    font-size: 18px;
+  }
+  .scroll-table:not(.history) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .scroll-table:not(.history) tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px 14px;
+    gap: 10px 4px;
+    border-top: 1px solid var(--edge);
+  }
+  .scroll-table:not(.history) tbody th {
+    grid-column: 1/-1;
+    padding: 0;
+  }
+  .scroll-table:not(.history) tbody td {
+    text-align: left;
+    font-size: 14px;
+    padding: 0;
+  }
+  .scroll-table:not(.history) td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--sub);
+  }
+  .history th,
+  .history td {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .history th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--paper);
+    border-right: 1px solid var(--edge);
+  }
+  .history caption {
+    padding: 12px 10px;
+    font-size: 14px;
+  }
+}
+/* On compact displays dates stay with all four numbers. */
+@media (max-width: 620px) {
+  .history table,
+  .history tbody,
+  .history caption {
+    display: block;
+    width: 100%;
+  }
+  .history thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .history tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--edge);
+  }
+  .history tbody th:first-child {
+    position: static;
+    grid-column: 1/-1;
+    padding: 0;
+    color: var(--accent);
+    background: none;
+    border-right: 0;
+  }
+  .history tbody td {
+    padding: 0;
+    text-align: left;
+    font-size: 14px;
+  }
+  .history td::before {
+    display: block;
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--sub);
+  }
+}

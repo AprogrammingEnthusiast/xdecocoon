@@ -1,0 +1,61 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+export const digest = (value) =>
+  createHash("sha256").update(value).digest("hex");
+export const timestamp = (date) => date.toISOString().replace(/\.\d{3}Z$/, "Z");
+export async function readPrevious(site) {
+  if (process.env.ARCHIVE_PREVIOUS && !process.env.GITHUB_ACTIONS)
+    return JSON.parse(readFileSync(process.env.ARCHIVE_PREVIOUS, "utf8"));
+  if (!process.env.GITHUB_ACTIONS) return {};
+  const read = async (file) => {
+    const response = await fetch(site + file, {
+      signal: AbortSignal.timeout(15000),
+      redirect: "error",
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!response.ok) throw Error("Archive returned " + response.status);
+    return response.json();
+  };
+  try {
+    const prior = await read("archive-index.json");
+    if (!prior.pageHistory) return {};
+    const record = await read("page-history.json");
+    if (record.revision !== prior.revision || !record.pages)
+      throw Error("Archive versions differ");
+    return record;
+  } catch {
+    // Do not present a failed metadata fetch as an edit to every page.
+    // Prefer the latest public entries even if some timestamps must be omitted.
+    console.warn(
+      "Previous archive history unavailable. Suppressing unverified dates.",
+    );
+    return { unavailable: true };
+  }
+}
+export function pageRecord(previous, url, content, now) {
+  const hash = digest(content);
+  const prev = previous.pages?.[url];
+  const valid = (t) =>
+    typeof t === "string" &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(t) &&
+    Number.isFinite(Date.parse(t)) &&
+    timestamp(new Date(t)) === t &&
+    t <= now;
+  // Compare the reader-facing text, links, metadata and numbers. Header,
+  // deployment, translation of other pages and stylesheet changes are ignored.
+  if (previous.unavailable) return [hash, null];
+  if (prev?.[0] === hash) return [hash, valid(prev[1]) ? prev[1] : null];
+  return [hash, now];
+}
+export function excerpt(value, max) {
+  const s = String(value).trim().replace(/\s+/gu, " ");
+  const chars = Array.from(s);
+  if (chars.length <= max) return s;
+  let piece = chars.slice(0, max - 1).join("");
+  const sentence = piece.match(/^([\s\S]*?[。！？]|[\s\S]*?[.!?](?=\s))/u)?.[1];
+  if (sentence && Array.from(sentence).length > max * 0.64) return sentence;
+  const cut = piece.replace(/\s+[^\s]*$/u, "");
+  if (cut.length >= max * 0.78) piece = cut;
+  return piece.replace(/[,，、:：;；\s-]+$/u, "") + "…";
+}

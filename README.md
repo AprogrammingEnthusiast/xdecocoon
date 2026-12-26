@@ -17,3 +17,18 @@ Run `node build.mjs` with Node.js 22 or newer. Generated HTML and the sitemap ar
 Listings contain up to 24 articles per page. Authors with at least two public articles get an archive page. This grouping does not change the live collection rules. Each entry links to its original X post and shows the time of the measurement. The archive does not republish full articles.
 
 Run `node verify.mjs` after generation. The hourly workflow skips unchanged snapshots. The live site links only to articles in the published bilingual archive index. The workflow checks internal links, language pairs, structured data and sitemap coverage before deployment. Duplicate titles and descriptions are reported in the workflow summary for review. GitHub Pages serves the archive at the root of articles.xdecocoon.com. Its robots.txt and sitemap.xml cover the article subdomain. Keep the custom domain configured in Pages settings so existing github.io links redirect to their matching pages.
+
+## 数据与引用
+
+- [作者索引](https://articles.xdecocoon.com/authors/)和[行业索引](https://articles.xdecocoon.com/industries/)都能直接到达文章。只有一篇收录的作者链接到该篇文章。行业可重叠。
+- [每日收藏变化](https://articles.xdecocoon.com/trends/)使用最近可配对的北京时间相邻两天，有全量更新记录时不计入尚在更新的新一天。负数保留，漏采不当作零。
+- [固定样本研究](https://articles.xdecocoon.com/research/2026-12-26/)使用 2026 年 12 月 25 日至 26 日的两次观测。CSV 只有行号和计数。用期末减期初并按结果降序，比较前十条记录的行号和原始 1–10 行，即可复核榜单交集。
+- 文章摘要为本站导读，作者和发布时间归属于 X 原文。引用观点请链接到原作者。引用数据请注明本站页面、采样日期和样本范围。
+
+## Reproducibility
+
+[Daily comparison](https://articles.xdecocoon.com/en/trends/) · [Fixed cohort study](https://articles.xdecocoon.com/en/research/2026-12-26/) · [Source counts](https://articles.xdecocoon.com/data/2026-12-26.csv)
+
+Run `node --test analysis.test.mjs`, then `node build.mjs` and `node verify.mjs`. For a local reproducibility check, set `ARCHIVE_FEED` to a saved public feed and `ARCHIVE_PREVIOUS` to a saved page-history file. These local inputs are ignored in GitHub Actions. The public build uses only the live public collection.
+
+Modification dates reflect substantive changes to each page. The build compares individual fingerprints with the last deployed page history. If the history cannot be verified, it omits uncertain dates. It keeps the article directory separate from the original X publications. The optional IndexNow ownership file is generated from a repository secret and kept out of the URL index.

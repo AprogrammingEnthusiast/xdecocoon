@@ -36,6 +36,31 @@ for (const key of ["google-site-verification", "msvalidate.01"])
     read("index.html").split('name="' + key + '" content="').length === 2,
     key,
   );
+const history = JSON.parse(read("page-history.json"));
+assert.equal(history.revision, revision);
+assert.equal(Object.keys(history.pages).length, urls.size);
+assert(read("404.html").includes('name="robots" content="noindex"'));
+for (const locale of ["zh", "en"]) {
+  const pic = readFileSync("_dist/assets/share-" + locale + ".png");
+  assert.equal(pic.readUInt32BE(16), 1200);
+  assert.equal(pic.readUInt32BE(20), 630);
+}
+const proof = process.env.XDE_INDEXNOW_KEY;
+if (proof)
+  assert(read(proof + ".txt").trim() === proof, "Invalid ownership resource");
+const xmlRows = read("sitemap.xml").trim().split("\n").slice(2, -1);
+assert.equal(xmlRows.length, urls.size);
+for (const line of xmlRows) {
+  const match = line.match(
+    /^<url><loc>([^<]+)<\/loc>(?:<lastmod>(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)<\/lastmod>)?<\/url>$/,
+  );
+  assert(match, "Unexpected sitemap line");
+  const [, url, date] = match;
+  assert(urls.has(url));
+  assert.equal(date || null, history.pages[url]?.[1]);
+  assert.match(history.pages[url][0], /^[a-f0-9]{64}$/);
+  if (date) assert(Date.parse(date) <= Date.now() + 300000, "Future lastmod");
+}
 const nav = new Map(),
   titles = new Map(),
   descriptions = new Map();
@@ -49,7 +74,10 @@ function checkText(values, text, url) {
 for (const file of files) {
   const html = read(file);
   if (root === "https://articles.xdecocoon.com/")
-    assert(!html.includes("https://aprogrammingenthusiast.github.io/xdecocoon/"), file);
+    assert(
+      !html.includes("https://aprogrammingenthusiast.github.io/xdecocoon/"),
+      file,
+    );
   const single = (regex) => {
     const found = [...html.matchAll(regex)];
     assert.equal(found.length, 1, file + " " + regex);
@@ -85,6 +113,25 @@ for (const file of files) {
     single(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
   );
   assert.equal(data.url, url);
+  assert.equal(data["@id"], url + "#webpage");
+  assert.equal(data.isPartOf["@id"], root + "#website");
+  assert.equal(single(/<meta property="og:url" content="([^"]+)"/g), url);
+  assert.equal(
+    single(/<meta name="twitter:image" content="([^"]+)"/g),
+    single(/<meta property="og:image" content="([^"]+)"/g),
+  );
+  assert.equal(
+    single(/<meta name="twitter:card" content="([^"]+)"/g),
+    "summary_large_image",
+  );
+  assert(html.includes('name="robots" content="max-image-preview:large"'));
+  assert.notEqual(data.name, "undefined", url);
+  assert.notEqual(data.description, "[object Object]", url);
+  for (const [tag] of html.matchAll(/<img\s[^>]+>/g))
+    assert(
+      /width="\d+"/.test(tag) && /height="\d+"/.test(tag) && /alt="/.test(tag),
+      url,
+    );
   assert.equal(data.inLanguage, en ? "en" : "zh-CN");
   assert.equal(data.inLanguage, single(/<html lang="([^"]+)"/g));
   assert(!html.includes(".up.railway.app/"), url);
@@ -106,23 +153,45 @@ for (const file of files) {
   nav.set(url, dests);
   const entity = data.mainEntity;
   if (key.startsWith("articles/")) {
-    assert.equal(entity["@type"], "Article");
-    assert.equal(data.isBasedOn, entity.url);
+    const source = data.isBasedOn;
+    assert.equal(data["@type"], "WebPage");
+    assert.equal(source["@type"], "CreativeWork");
+    assert.equal(data.citation["@id"], source.url);
+    assert(html.includes('id="summary"') && html.includes('id="metrics"'));
+    assert(
+      html.includes('fetchpriority="high"') ||
+        !html.includes('<img alt="" src='),
+    );
+    assert(!data.author && !data.datePublished);
     assert.equal(
-      entity.url,
-      entity.author.url + "/status/" + key.split("/")[1],
+      source.url,
+      source.creator.url + "/status/" + key.split("/")[1],
     );
     assert(
-      entity.url.startsWith("https://x.com/") &&
-        html.includes('href="' + entity.url + '"'),
+      source.url.startsWith("https://x.com/") &&
+        html.includes('href="' + source.url + '"'),
       url,
     );
     assert(
       html.includes(" UTC+8") &&
-        Number.isFinite(Date.parse(entity.datePublished)),
+        Number.isFinite(Date.parse(source.datePublished)),
       url,
     );
     assert.equal(data.breadcrumb.itemListElement.at(-1).item, url);
+  } else if (key.startsWith("research/")) {
+    assert.equal(entity["@type"], "Dataset");
+    const file = entity.distribution.contentUrl;
+    assert(
+      file.startsWith(root + "data/") && html.includes('href="' + file + '"'),
+    );
+    const csv = read(file.slice(root.length)).trim().split(/\r?\n/);
+    assert.equal(csv.length, 479);
+    assert(csv.slice(1).every((r) => /^\d+(,\d+){4}$/.test(r)));
+    assert(html.includes("66,584") && html.includes("51,972"));
+  } else if (key === "trends/" && !entity) {
+    assert.equal(data["@type"], "WebPage");
+    assert(html.includes("research/2026-12-26/"));
+    assert(!html.includes('class="metrics"'));
   } else if (key === "method/") {
     assert.equal(data["@type"], "AboutPage");
   } else {
@@ -130,7 +199,11 @@ for (const file of files) {
     assert.equal(entity.numberOfItems, entity.itemListElement.length);
     assert.equal(
       entity.numberOfItems,
-      [...html.matchAll(/<article class="card">/g)].length,
+      key === "trends/"
+        ? [...html.matchAll(/<th scope="row">/g)].length
+        : ["authors/", "industries/"].includes(key)
+          ? [...html.matchAll(/<li>/g)].length
+          : [...html.matchAll(/<article class="card">/g)].length,
     );
     for (const row of entity.itemListElement)
       assert(dests.has(row.url), row.url);

@@ -26,8 +26,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+      - name: Check sampling and publication rules
+        run: node --test analysis.test.mjs
       - name: Generate bilingual HTML if changed
         id: archive
+        env:
+          XDE_INDEXNOW_KEY: ${{ secrets.XDE_INDEXNOW_KEY }}
         run: node build.mjs
       - name: Verify archive and bilingual links
         if: steps.archive.outputs.built == 'true'

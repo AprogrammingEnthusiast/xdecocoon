@@ -1,0 +1,238 @@
+// Two different resources: the latest comparable pair of days and a fixed
+// research sample whose figures and downloadable data never roll forward.
+export function publishReports({
+  base,
+  site,
+  app,
+  t,
+  e,
+  page,
+  crumbFor,
+  hero,
+  idName,
+  sectionLink,
+  post,
+  report,
+  study,
+  historical,
+  researchPath,
+  csvPath,
+  num,
+  method,
+}) {
+  const signed = (n) => (n > 0 ? "+" : "") + num(n);
+  const topic = t("X 长文收藏变化", "X Article bookmark changes");
+  const methodLink = sectionLink("method/", method);
+  const table = (rows, caption, mode, fixed = false) => {
+    const cols = [
+      t("长文与作者", "Article and author"),
+      t("前日收藏", "Previous"),
+      t("当日收藏", "Latest"),
+      t("净变化", "Net change"),
+    ];
+    return `<div class="scroll-table" tabindex="0" role="region" aria-label="${e(caption)}"><table>
+    <caption>${e(caption)}</caption><thead><tr>${cols.map((label) => `<th scope="col">${e(label)}</th>`).join("")}</tr></thead>
+    <tbody>${rows
+      .map((row, i) => {
+        const a = row.article;
+        const label = a
+          ? sectionLink(post(a), a.title)
+          : e(t("匿名样本", "Anonymous entry"));
+        const source = a
+          ? `<a href="https://x.com/${a.handle}/status/${a.id}">@${e(a.handle)} ↗</a>`
+          : "";
+        return `<tr><th scope="row">${label}<small>${source}${fixed ? " · CSV #" + row.id : ""}</small></th>
+      <td data-label="${cols[1]}">${num(row.before)}</td><td data-label="${cols[2]}"${mode === "total" ? ' class="primary"' : ""}>${num(row.after)}</td>
+      <td data-label="${cols[3]}"${mode === "delta" ? ' class="primary"' : ""}>${signed(row.delta)}</td></tr>`;
+      })
+      .join("")}</tbody></table></div>`;
+  };
+  const summary = (r) =>
+    `<dl class="metrics">${[
+      [t("可比文章", "Matched articles"), r.total],
+      [t("收藏上升", "Gained"), r.rising],
+      [t("持平", "Unchanged"), r.flat],
+      [t("收藏减少", "Declined"), r.falling],
+      [t("变化中位数", "Median change"), signed(r.median)],
+    ]
+      .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
+      .join("")}</dl>`;
+  const methodology = t(
+    "样本只包含 X破茧公开收录、连续两个北京时间自然日都取得收藏和曝光读数的 X 原生长文。每篇按原帖 ID 计算一次。净变化等于后一天读数减前一天读数，保留负值。采样时刻因文章而异，间隔不一定正好 24 小时。",
+    "The sample includes public X Articles in xdeCocoon with both bookmark and view counts on consecutive calendar days in UTC+8. We count each original post once. Net change is the later count minus the earlier count, including declines. Observation times vary and may be less or more than 24 hours apart.",
+  );
+  const limitations = t(
+    "读数来自 FxEmbed 转述的 X 公开数据。净变化不能区分新增收藏、取消收藏与平台校正，也无法判断独立读者人数。收录门槛和发现渠道影响样本，结果只适用于这些文章。",
+    "We obtain public X counts via FxEmbed. A net change cannot distinguish new saves, removals or platform corrections, or tell us how many people read a post. Discovery channels and inclusion thresholds shape the sample. These results only describe the entries shown.",
+  );
+  const tie = t(
+    "按收藏数或净变化降序，变化相同时先按期末收藏数排序，再用原帖编号确定顺序。",
+    "Lists sort in descending order. Ties in net change are resolved by the later bookmark total, then by post ID.",
+  );
+  const notes = (
+    fixed = false,
+  ) => `<section class="context notes" id="method"><h2>${t("如何比较两天的读数", "How the comparison works")}</h2><p>${methodology}</p>
+    <p>${fixed ? t("两份榜单使用相同的 478 篇长文。两张榜的第十名都没有并列。", "Both rankings use the same 478 articles. Neither had a tie at the tenth position.") : tie}</p><p>${limitations}</p><p>${methodLink} · <a href="https://github.com/FxEmbed/FxEmbed">FxEmbed ↗</a></p></section>`;
+  if (report) {
+    const title = t(
+      "X 长文每日收藏变化",
+      "Daily bookmark changes on X Articles",
+    );
+    const intro = t(
+      `从 ${report.from} 到 ${report.to}，X破茧有 ${report.total} 篇长文可以比较。其中 ${report.rising} 篇收藏增加，${report.falling} 篇减少，${report.flat} 篇持平，净变化中位数为 ${signed(report.median)} 次。`,
+      `From ${report.from} to ${report.to}, ${report.rising} of ${report.total} matched X Articles gained bookmarks. ${report.falling} declined, ${report.flat} were unchanged and the median change was ${signed(report.median)}.`,
+    );
+    const overlap =
+      report.intersection === null
+        ? ""
+        : `<p>${e(
+            t(
+              `在相同样本里，累计收藏前十和净增前十有 ${report.intersection} 篇重合。`,
+              `In the same sample, ${report.intersection} of the ten most bookmarked articles were also in the top ten by net change.`,
+            ),
+          )}</p>`;
+    const body =
+      crumbFor(title) +
+      hero(t("每日对比 · 北京时间", "Daily comparison · UTC+8"), title, intro) +
+      summary(report) +
+      `<section class="reading"><h2>${t("哪些文章的收藏增加最多？", "Which articles gained the most bookmarks?")}</h2>${overlap}
+      <p>${t("榜单使用最近可比的两个采样日。首日采样和漏采的文章不会按零补齐。", "This table uses the latest comparable pair of days. Newly observed posts and missing values are excluded.")}</p></section>` +
+      table(
+        report.top,
+        report.from +
+          " → " +
+          report.to +
+          " · " +
+          t("按净变化排序", "Ranked by net change"),
+        "delta",
+      ) +
+      `<section class="callout">${sectionLink(researchPath, t("查看固定样本研究 ↗", "Read the fixed sample study ↗"))}<span>${t("累计收藏和近期增长会选出同一批长文吗？", "Do bookmark totals and recent gains surface the same articles?")}</span></section>` +
+      notes();
+    page(
+      "trends/",
+      title + " | " + idName,
+      intro,
+      body,
+      {
+        "@type": "CollectionPage",
+        mainEntity: {
+          "@type": "ItemList",
+          name: title,
+          numberOfItems: report.top.length,
+          itemListOrder: "https://schema.org/ItemListOrderDescending",
+          itemListElement: report.top.map((r, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: r.article.title,
+            url: base + post(r.article),
+          })),
+        },
+      },
+      null,
+      title,
+    );
+  } else {
+    const explanation = t(
+      "最近没有可配对的相邻两日采样，暂不计算收藏增减。下面的固定样本研究说明如何比较两份榜单。",
+      "There are no comparable observations on consecutive days in the current window. The fixed study below explains how the two rankings are compared.",
+    );
+    page(
+      "trends/",
+      topic + " | " + idName,
+      explanation,
+      crumbFor(topic) +
+        hero(idName, topic, explanation) +
+        sectionLink(researchPath, t("查看样本研究", "Read the study")) +
+        notes(),
+      { "@type": "WebPage" },
+      null,
+      topic,
+    );
+  }
+  const r = historical;
+  const shared = r.top.filter((a) => r.cumulative.slice(0, 10).includes(a));
+  const share = ((100 * r.top[0].delta) / r.positiveSum).toFixed(1);
+  const title = t(
+    "累计收藏和净增前十，为什么只有两篇重合？",
+    "Do the most bookmarked X Articles still gain the most saves?",
+  );
+  const desc = t(
+    `X破茧比较了 ${study.from} 和 ${study.to} 的 ${r.total} 篇 X 长文。累计收藏前十和收藏净增前十仅 ${r.intersection} 篇重合，净变化中位数为 ${r.median} 次。`,
+    `Among ${r.total} X Articles sampled on ${study.from} and ${study.to}, only ${r.intersection} made the top 10 for both total bookmarks and net gains. Median change was ${r.median}.`,
+  );
+  const featured = (row) =>
+    row.article
+      ? sectionLink(post(row.article), "@" + row.article.handle)
+      : "CSV #" + row.id;
+  const otherLeader = r.cumulative[0];
+  const first = r.top[0];
+  const comparison = t(
+    `${featured(otherLeader)} 的文章在后一天有 ${num(otherLeader.after)} 次收藏，位居累计榜首，但比前一天少了 ${num(-otherLeader.delta)} 次。${featured(first)} 的文章从 ${num(first.before)} 次增至 ${num(first.after)} 次，累计排第三，净增排第一。`,
+    `The post by ${featured(otherLeader)} led the sample with ${num(otherLeader.after)} bookmarks, down ${num(-otherLeader.delta)} from the previous sample. The article by ${featured(first)} rose from ${num(first.before)} to ${num(first.after)} bookmarks, ranking third by total and first by net gain.`,
+  );
+  const takeaway = t(
+    `想找已经被许多人保存的长文，可以先看累计榜。想找最近正在获得关注的文章，可以比较相邻两次采样。这两份榜单只有 ${shared.map(featured).join(" 和 ")} 的两篇文章同时入围。一次比较无法判断哪篇更好，也无法预测下次变化。`,
+    `Totals highlight widely saved writing. Changes can surface work attracting attention more recently. Only the posts by ${shared.map(featured).join(" and ")} appeared in both lists. One comparison cannot establish quality or predict future gains.`,
+  );
+  const concentration = t(
+    `${r.rising} 篇收藏上升的文章合计净增 ${num(r.positiveSum)} 次。仅排第一的文章就增加了 ${num(first.delta)} 次，占正向变化之和的 ${share}%。这里的分母只包括上升的文章。把持平和下降的文章也算入，全部 ${r.total} 篇的变化中位数为 ${r.median}。`,
+    `Among the ${r.rising} articles that gained bookmarks, the gains added up to ${num(r.positiveSum)}. One post gained ${num(first.delta)}, or ${share}% of those positive changes. That percentage excludes declines. Across all ${r.total} posts, including declines and unchanged counts, the median change was ${r.median}.`,
+  );
+  const csvTitle = t(
+    "两日 X 长文收藏和曝光数据",
+    "Two-day bookmark and view counts for X Articles",
+  );
+  const csvDescription = t(
+    `在 2026 年 12 月 26 日 23:00（北京时间）的 ${study.publicArticles} 篇公开长文中，${r.total} 篇在两天都有完整读数，另 ${study.publicArticles - r.total} 篇缺少配对数据。CSV 按期末收藏数排序，提供行号及两天的收藏数和曝光量。用 bookmarks_after 减去 bookmarks_before，按差值降序排列，比较前十行编号即可复核。`,
+    `Of ${study.publicArticles} public articles at 23:00 UTC+8 on December 26, 2026, ${r.total} had paired counts and ${study.publicArticles - r.total} did not. The CSV lists row numbers, bookmarks and views on both days in descending order of final bookmarks. Subtract bookmarks_before from bookmarks_after, sort the differences from largest to smallest and compare the top ten row numbers with entries 1–10.`,
+  );
+  const body =
+    crumbFor(t("样本研究", "Research")) +
+    hero("xdeCocoon · 2026-12-26", title, desc) +
+    summary(r) +
+    `<section class="reading"><h2>${t("两种排名回答了不同的问题", "What the two rankings tell us")}</h2><p>${comparison}</p><p>${takeaway}</p>
+    <h2>${t("为什么要看中位数？", "Why look at the median?")}</h2><p>${concentration}</p></section>
+    <nav class="jump">${report ? sectionLink("trends/", t("查看最新变化", "Latest comparison")) : ""}<a href="#data">${t("获取对比数据", "Get the data")}</a><a href="#method">${t("研究方法", "Method")}</a></nav>` +
+    table(r.top, t("收藏净增前十", "Top ten by net change"), "delta", true) +
+    table(
+      r.cumulative.slice(0, 10),
+      t("累计收藏前十", "Top ten by total bookmarks"),
+      "total",
+      true,
+    ) +
+    `<section id="data" class="reading"><h2>${csvTitle}</h2><p>${csvDescription}</p>
+      <a class="cta" download href="${site}${csvPath}">${t("下载 CSV · 478 行", "Download CSV · 478 rows")}</a>
+      <p class="hint">${t("引用时请注明 X破茧、两个采样日和本页链接。表格使用当时的读数，点开文章看到的最新读数可能已变化。", "Cite xdeCocoon, the two observation dates and this page. Counts here are fixed. Linked article summaries may show newer readings.")}</p></section>` +
+    notes(true);
+  page(
+    researchPath,
+    t(
+      "478 篇 X 长文的累计收藏与净增对比 | X破茧",
+      "Total vs. Net Bookmark Gains on 478 X Articles | xdeCocoon",
+    ),
+    desc,
+    body,
+    {
+      "@type": "WebPage",
+      mainEntity: {
+        "@type": "Dataset",
+        "@id": base + researchPath + "#data",
+        url: base + researchPath + "#data",
+        name: csvTitle,
+        description: csvDescription,
+        temporalCoverage: study.from + "/" + study.to,
+        creator: { "@type": "Organization", name: "xdeCocoon", url: app + "/" },
+        isAccessibleForFree: true,
+        measurementTechnique: methodology,
+        variableMeasured: study.columns,
+        distribution: {
+          "@type": "DataDownload",
+          contentUrl: site + csvPath,
+          encodingFormat: "text/csv",
+        },
+      },
+    },
+    null,
+    topic,
+  );
+}

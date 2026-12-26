@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  daily,
+  compare,
+  ranks,
+  groupStats,
+  median,
+  relatedIndex,
+  previousDay,
+  dayAt,
+  samples,
+} from "./analysis.mjs";
+import { readFileSync } from "node:fs";
+const at = (s) => Date.parse(s + "T17:00:00Z") / 1000;
+const demo = {
+  id: "123",
+  handle: "demo",
+  created: at("2024-02-27"),
+  sampled: at("2024-02-29"),
+  mini: [
+    ["2024-02-29", 10, 100],
+    ["2024-03-01", 8, 120],
+  ],
+  bookmarks: 8,
+  views: 120,
+  title: "Writing about conversations",
+  tags: ["A"],
+};
+test("UTC+8 calendar boundaries, gaps, missing data and valid zeros", () => {
+  assert.equal(dayAt(at("2024-02-29")), "2024-03-01");
+  assert.equal(previousDay("2024-03-01"), "2024-02-29");
+  assert.equal(previousDay("2023-02-29"), null);
+  const report = daily([demo], demo.sampled);
+  assert.equal(report.median, -2);
+  assert.equal(report.falling, 1);
+  assert.equal(report.intersection, null);
+  assert.equal(daily([demo], at("2024-02-28")), null);
+  for (const prev of [
+    ["2024-02-28", 10, 100],
+    ["2024-02-29", null, 100],
+    ["2024-02-29", 10, -1],
+  ]) {
+    assert.equal(daily([{ ...demo, mini: [prev, demo.mini[1]] }]), null);
+  }
+  assert.equal(samples({ ...demo, bookmarks: 800 }).length, 1);
+  assert.equal(
+    daily([{ ...demo, mini: [["2024-02-29", 0, 0], demo.mini[1]] }]).median,
+    8,
+  );
+});
+test("Median, shared ranks and distinct comparisons", () => {
+  assert.equal(median([2, 0, 7, 1]), 1.5);
+  assert.equal(median([]), null);
+  const other = { ...demo, id: "2", handle: "writer", title: "Other material" };
+  assert.deepEqual(
+    [...ranks([demo, other, { ...demo, id: "3", bookmarks: 4 }]).values()],
+    [1, 1, 3],
+  );
+  assert.equal(groupStats([demo, other]).authors, 2);
+  assert.throws(() =>
+    compare([demo, demo].map((a) => ({ id: a.id, values: [1, 2, 3, 4] }))),
+  );
+  assert.throws(() => compare([{ id: "q", values: [null, 1, 2, 3] }]));
+  const exact = { ...demo, id: "4", handle: "other", tags: ["A", "B"] };
+  const rows = [demo, other, exact];
+  const related = relatedIndex(rows, [
+    ["A", rows],
+    ["B", [exact]],
+  ]);
+  assert.deepEqual(
+    related(demo).map((a) => a.id),
+    ["4", "2"],
+  );
+});
+test("The published study can be independently reconstructed", () => {
+  const data = JSON.parse(
+    readFileSync(new URL("./research/2026-12-26.json", import.meta.url)),
+  );
+  const summary = compare(
+    data.pairs.map((values, i) => ({ values, id: String(i + 1) })),
+  );
+  assert.deepEqual(
+    [
+      summary.total,
+      summary.rising,
+      summary.flat,
+      summary.falling,
+      summary.median,
+      summary.positiveSum,
+      summary.intersection,
+    ],
+    [478, 179, 163, 136, 0, 66584, 2],
+  );
+  assert.equal(summary.change[0].delta, 51972);
+  for (const row of [...summary.top, ...summary.cumulative.slice(0, 10)])
+    assert.match(data.examples[row.id], /^\d+$/);
+});
+import { excerpt, pageRecord } from "./publishing.mjs";
+test("Sitemap dates follow significant content and handle a missing prior build", () => {
+  const a = "2026-01-02T10:00:00Z",
+    b = "2026-02-15T11:00:00Z";
+  const old = pageRecord({}, "article", "ABC", a);
+  const previous = { pages: { article: old } };
+  assert.equal(pageRecord(previous, "article", "ABC", b)[1], a);
+  assert.equal(pageRecord(previous, "article", "new text", b)[1], b);
+  assert.equal(pageRecord({ unavailable: true }, "article", "ABC", b)[1], null);
+  assert.equal(
+    pageRecord(
+      { pages: { article: [old[0], "<script>"] } },
+      "article",
+      "ABC",
+      b,
+    )[1],
+    null,
+  );
+  assert.equal(excerpt("甲乙👋丙丁", 4), "甲乙👋…");
+});

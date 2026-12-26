@@ -1,6 +1,24 @@
-import { createHash } from "node:crypto";
+import { publishReports } from "./reports.mjs";
+import {
+  digest,
+  readPrevious,
+  pageRecord,
+  timestamp,
+  excerpt,
+} from "./publishing.mjs";
+import {
+  compare,
+  daily,
+  groupStats,
+  ranks,
+  relatedIndex,
+  samples,
+  dayAt,
+  previousDay,
+} from "./analysis.mjs";
 import {
   appendFileSync,
+  readFileSync,
   mkdirSync,
   existsSync,
   writeFileSync,
@@ -20,6 +38,8 @@ if (
 )
   throw Error("Invalid site URL");
 async function load() {
+  if (process.env.ARCHIVE_FEED && !process.env.GITHUB_ACTIONS)
+    return JSON.parse(readFileSync(process.env.ARCHIVE_FEED, "utf8"));
   const res = await fetch(app + "/api/articles", {
     signal: AbortSignal.timeout(30000),
     redirect: "error",
@@ -27,7 +47,10 @@ async function load() {
   if (!res.ok) throw Error("Article feed returned " + res.status);
   return res.json();
 }
-const { items, industryNames = {}, rules } = await load();
+const { items, industryNames = {}, rules, full, partial } = await load();
+const study = JSON.parse(
+  readFileSync(new URL("./research/2026-12-26.json", import.meta.url), "utf8"),
+);
 if (
   !Array.isArray(items) ||
   !items.length ||
@@ -47,7 +70,9 @@ if (
           /[\/\\\x00-\x1f]/.test(t) ||
           /^\.{1,2}$/.test(t),
       ) ||
-      !Number.isSafeInteger(a.sampled),
+      ![a.sampled, a.created, a.bookmarks, a.views].every(
+        (n) => Number.isSafeInteger(n) && n >= 0,
+      ),
   )
 )
   throw Error("Invalid article feed");
@@ -60,37 +85,43 @@ items.sort(
     Number(BigInt(b.id) - BigInt(a.id)),
 );
 // Only hash source data. Link availability is published by this archive itself.
-const revision = createHash("sha256")
-  .update(
-    JSON.stringify({
-      site,
-      app,
-      generator: process.env.GITHUB_SHA,
-      items: items.map(({ archived, mini, ...article }) => article),
-      industryNames,
-      rules,
-    }),
-  )
-  .digest("hex");
-if (process.env.GITHUB_EVENT_NAME === "schedule" && process.env.GITHUB_OUTPUT) {
-  let published;
-  try {
-    const response = await fetch(site + "archive-index.json", {
-      signal: AbortSignal.timeout(10000),
-      redirect: "error",
-    });
-    if (response.ok) published = await response.json();
-  } catch {
-    console.warn("Cannot confirm published revision. Rebuilding.");
-  }
-  if (
-    published?.revision === revision &&
-    published.ids?.length === items.length
-  ) {
-    console.log("Archive is up to date.");
-    process.exit(0);
-  }
+const revision = digest(
+  JSON.stringify({
+    site,
+    app,
+    generator: process.env.GITHUB_SHA,
+    items: items.map(({ archived, ...a }) => a),
+    industryNames,
+    rules,
+    full,
+    partial,
+    study,
+  }),
+);
+const previous = await readPrevious(site);
+if (
+  process.env.GITHUB_EVENT_NAME === "schedule" &&
+  process.env.GITHUB_OUTPUT &&
+  previous.revision === revision
+) {
+  console.log("Archive is up to date.");
+  process.exit(0);
 }
+const pages = {},
+  publishedAt = timestamp(new Date());
+const report = daily(items, full);
+const sectionsAvailable = ["industries", "authors", "trends"];
+const archiveStats = groupStats(items);
+const researchPath = "research/2026-12-26/";
+const csvPath = "data/2026-12-26.csv";
+const byId = new Map(items.map((a) => [a.id, a]));
+const historical = compare(
+  study.pairs.map((values, i) => ({
+    id: String(i + 1),
+    values,
+    article: byId.get(study.examples[i + 1]),
+  })),
+);
 const out = "_dist/";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
@@ -107,7 +138,8 @@ const stamp = (n) =>
   new Date((n + 28800) * 1000).toISOString().slice(0, 16).replace("T", " ");
 const num = (n) => (n == null ? "—" : n.toLocaleString("en-US"));
 const post = (a) => "articles/" + a.id + "/";
-const topic = (t) => "industries/" + encodeURIComponent(t) + "/";
+const topic = (t) =>
+  "industries/" + encodeURIComponent(t).replaceAll("'", "%27") + "/";
 const xurl = (a) => "https://x.com/" + a.handle + "/status/" + a.id;
 const groups = [...new Set(items.flatMap((a) => a.tags))]
   .map((t) => [t, items.filter((a) => a.tags.includes(t))])
@@ -120,10 +152,22 @@ for (const a of items) {
 }
 const author = (a) => "authors/" + a.handle.toLowerCase() + "/";
 const links = [];
+const globalRanks = ranks(items);
+const relatedTo = relatedIndex(items, groups);
+const groupInfo = new Map(
+  groups.map(([key, rows]) => [
+    key,
+    { ...groupStats(rows), ranks: ranks(rows) },
+  ]),
+);
+const profiles = [...byAuthor.values()].sort(
+  (a, b) => b.length - a.length || b[0].bookmarks - a[0].bookmarks,
+);
+const profileCount = profiles.filter((g) => g.length > 1).length;
 const brand =
   '<img src="' +
   site +
-  'assets/xdeCocoon.svg" alt=""><span><svg aria-hidden="true" viewBox="1.254 2.25 21.573 19.5" fill="currentColor"><path fill-rule="evenodd" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zM17.083 19.77h1.833L7.084 4.126H5.117z"/></svg>deCocoon</span>';
+  'assets/xdeCocoon.svg" alt="" width="36" height="29"><span><svg aria-hidden="true" viewBox="1.254 2.25 21.573 19.5" fill="currentColor"><path fill-rule="evenodd" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zM17.083 19.77h1.833L7.084 4.126H5.117z"/></svg>deCocoon</span>';
 const cover = (a) =>
   a.cover === "/covers/" + a.id + ".svg"
     ? app + a.cover
@@ -139,6 +183,19 @@ function emit(file, data) {
   });
   writeFileSync(out + file, data);
 }
+const proof = process.env.XDE_INDEXNOW_KEY;
+if (proof) {
+  if (!/^[a-f0-9]{32}$/.test(proof))
+    throw Error("Invalid IndexNow configuration");
+  emit(proof + ".txt", proof);
+}
+emit(
+  csvPath,
+  [
+    "entry," + study.columns.join(","),
+    ...study.pairs.map((row, i) => [i + 1, ...row].join(",")),
+  ].join("\r\n") + "\r\n",
+);
 for (const en of [false, true]) {
   const t = (zh, eng) => (en ? eng : zh),
     lang = t("zh-CN", "en"),
@@ -170,7 +227,7 @@ for (const en of [false, true]) {
     '<div class="tags">' +
     a.tags
       .map(
-        (k) => '<a href="' + base + topic(k) + '">' + e(industry(k)) + "</a>",
+        (k) => '<a href="' + base + topic(k) + '">' + e(topicName(k)) + "</a>",
       )
       .join("") +
     "</div>";
@@ -201,162 +258,191 @@ for (const en of [false, true]) {
     t("曝光 ", "Views ") +
     num(a.views) +
     "</span></div>";
-  const cards = (rows) =>
-    '<div class="grid">' +
-    rows
+  const dailyLabel = t("每日收藏变化", "Daily changes");
+  const authorsLabel = t("作者索引", "Authors"),
+    topicLabel = t("行业索引", "Industries");
+  const researchLabel = t("收藏榜研究", "Research");
+  const homeImage = site + "assets/share-" + t("zh", "en") + ".png";
+  const sectionLink = (path, text) => `<a href="${base}${path}">${e(text)}</a>`;
+  const siteLinks = [
+    sectionLink("industries/", topicLabel),
+    sectionLink("authors/", authorsLabel),
+    sectionLink("trends/", dailyLabel),
+    sectionLink(researchPath, researchLabel),
+    sectionLink("method/", t("收录方法", "Methodology")),
+  ].join("");
+  const glossary = new Map();
+  for (const [k] of groups) {
+    const label = industry(k);
+    glossary.set(label, (glossary.get(label) || 0) + 1);
+  }
+  const topicName = (k) =>
+    glossary.get(industry(k)) > 1 ? industry(k) + " (" + k + ")" : industry(k);
+  const numDate = (a) =>
+    `<time datetime="${iso(a.sampled)}">${stamp(a.sampled)} UTC+8</time>`;
+  const textOf = (a) =>
+    en && !a.summaryEn
+      ? `<span class="original-note">English translation pending · Chinese summary</span> <span lang="zh-CN">${e(a.summary)}</span>`
+      : e(summary(a));
+  const coverMedia = (a, priority = false, immediate = false) => {
+    const img = cover(a);
+    return `<img alt="" width="640" height="360" decoding="async" ${priority ? 'fetchpriority="high"' : immediate ? "" : 'loading="lazy"'} ${img ? "" : 'class="placeholder"'} src="${e(img || site + "assets/xdeCocoon.svg")}">`;
+  };
+  const cards = (rows, firstRow = false) =>
+    `<div class="grid">${rows
       .map((a, i) => {
-        const url = base + post(a),
-          img = cover(a);
-        return (
-          '<article class="card"><a class="image" aria-hidden="true" tabindex="-1" href="' +
-          url +
-          '"><img alt="" decoding="async" ' +
-          (i >= 3 ? 'loading="lazy" ' : "") +
-          (img ? "" : 'class="placeholder" ') +
-          'src="' +
-          e(img || site + "assets/xdeCocoon.svg") +
-          '"></a><div class="copy">' +
-          meta(a) +
-          '<h3><a href="' +
-          url +
-          '">' +
-          e(a.title) +
-          "</a></h3><p>" +
-          e(summary(a)) +
-          "</p>" +
-          stats(a) +
-          badges(a) +
-          "</div></article>"
-        );
+        const url = base + post(a);
+        return `<article class="card"><a class="image" aria-hidden="true" tabindex="-1" href="${url}">${coverMedia(a, firstRow && i === 0, firstRow && i < 3)}</a>
+    <div class="copy">${meta(a)}<h3><a href="${url}">${e(a.title)}</a></h3>
+    <p>${textOf(a)}</p>${stats(a)}${badges(a)}</div></article>`;
       })
-      .join("") +
-    "</div>";
-  function page(path, title, desc, main, data, photo, crumb) {
-    const urls = [site + path, site + "en/" + path],
-      url = base + path;
-    const alternates = ["zh-CN", "en", "x-default"]
-      .map(
-        (l, i) =>
-          '<link rel="alternate" hreflang="' +
-          l +
-          '" href="' +
-          urls[i === 1 ? 1 : 0] +
-          '">',
-      )
+      .join("")}</div>`;
+  function page(
+    path,
+    title,
+    desc,
+    main,
+    data,
+    photo,
+    crumb,
+    significant = main,
+  ) {
+    const url = base + path;
+    const translated = other + path;
+    const image = photo && !photo.endsWith(".svg") ? photo : homeImage;
+    const imageLabel =
+      image === homeImage
+        ? t(
+            "X破茧 · X 长文索引与收藏趋势",
+            "xdeCocoon · X Articles, in context.",
+          )
+        : t("X 原文封面 · ", "Cover of the original X Article · ") + crumb;
+    const description = excerpt(desc, en ? 162 : 95);
+    const alternates = [
+      ["zh-CN", site + path],
+      ["en", site + "en/" + path],
+      ["x-default", site + path],
+    ]
+      .map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`)
       .join("");
-    const head =
-      '<!doctype html>\n<html lang="' +
-      lang +
-      '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-      (path === "" && !en
-        ? '<meta name="google-site-verification" content="TSbTX3NFe_Z4vlLvS2Z-nI-rHNLL2FcC7E3zgCd3qOg" /><meta name="msvalidate.01" content="99C1337491468209804A4CEFF71ED81D" />'
-        : "") +
-      "<title>" +
-      e(title) +
-      '</title><meta name="description" content="' +
-      e(desc) +
-      '"><link rel="canonical" href="' +
-      url +
-      '">' +
-      alternates +
-      '<link rel="sitemap" type="application/xml" href="' +
-      site +
-      'sitemap.xml"><meta name="robots" content="max-image-preview:large"><meta property="og:locale" content="' +
-      t("zh_CN", "en_US") +
-      '"><meta name="twitter:card" content="' +
-      (photo ? "summary_large_image" : "summary") +
-      '">' +
-      '<link rel="icon" href="' +
-      site +
-      'assets/favicon.svg"><link rel="stylesheet" href="' +
-      site +
-      'assets/site.css"><meta property="og:site_name" content="xdeCocoon"><meta property="og:type" content="' +
-      "website" +
-      '"><meta property="og:title" content="' +
-      e(title) +
-      '"><meta property="og:description" content="' +
-      e(desc) +
-      '"><meta property="og:url" content="' +
-      url +
-      '">' +
-      (photo ? '<meta property="og:image" content="' + e(photo) + '">' : "") +
-      '<script type="application/ld+json">' +
-      JSON.stringify({
-        "@context": "https://schema.org",
-        url,
-        inLanguage: lang,
-        name: title,
-        description: desc,
-        isPartOf: { "@type": "WebSite", name: "xdeCocoon", url: site },
-        ...(crumb
-          ? {
-              breadcrumb: {
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                  {
-                    "@type": "ListItem",
-                    position: 1,
-                    name: archive,
-                    item: base,
-                  },
-                  { "@type": "ListItem", position: 2, name: crumb, item: url },
-                ],
-              },
-            }
-          : {}),
-        ...data,
-      }).replaceAll("<", "\\u003c") +
-      "</script></head>";
-    const body =
-      '<body><header><div class="wrap top">' +
-      logo +
-      '<nav><a href="' +
-      other +
-      path +
-      '" lang="' +
-      t("en", "zh-CN") +
-      '">' +
-      t("EN", "中文") +
-      "</a>" +
-      appLink +
-      '</nav></div></header><main class="wrap">' +
-      main +
-      '</main><footer class="wrap">' +
-      "<nav>" +
-      top +
-      '<a href="' +
-      base +
-      'method/">' +
-      method +
-      '</a><a href="' +
-      site +
-      'sitemap.xml">' +
-      t("站点地图", "Sitemap") +
-      "</a></nav>" +
-      "<span>" +
-      t(
-        "摘要仅供参考，原文与图片归原作者所有。",
-        "Summaries are for reference. Original posts and images belong to their authors.",
-      ) +
-      "</span></footer></body></html>";
+    const structure = {
+      "@context": "https://schema.org",
+      "@id": url + "#webpage",
+      url,
+      inLanguage: lang,
+      name: title,
+      description,
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": site + "#website",
+        url: site,
+        name: "xdeCocoon",
+        alternateName: "X破茧",
+        inLanguage: ["zh-CN", "en"],
+        isPartOf: {
+          "@type": "WebSite",
+          "@id": app + "/#website",
+          name: "xdeCocoon",
+          url: app + "/",
+        },
+      },
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: image,
+        ...(image === homeImage ? { width: 1200, height: 630 } : {}),
+      },
+      ...(crumb
+        ? {
+            breadcrumb: {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: archive, item: base },
+                { "@type": "ListItem", position: 2, name: crumb, item: url },
+              ],
+            },
+          }
+        : {}),
+      ...data,
+    };
+    const head = `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe_Z4vlLvS2Z-nI-rHNLL2FcC7E3zgCd3qOg" /><meta name="msvalidate.01" content="99C1337491468209804A4CEFF71ED81D" />' : ""}
+<title>${e(title)}</title><meta name="description" content="${e(description)}">
+<link rel="canonical" href="${url}">${alternates}
+<link rel="sitemap" type="application/xml" href="${site}sitemap.xml">
+<meta name="robots" content="max-image-preview:large">
+<link rel="icon" href="${site}assets/favicon.svg"><link rel="stylesheet" href="${site}assets/site.css">
+${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="https://pbs.twimg.com">' : ""}
+<meta property="og:site_name" content="xdeCocoon"><meta property="og:type" content="website">
+<meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
+<meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${e(image)}"><meta property="og:image:alt" content="${e(imageLabel)}">
+${image === homeImage ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png">' : ""}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}">
+<meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(image)}"><meta name="twitter:image:alt" content="${e(imageLabel)}">
+<script type="application/ld+json">${JSON.stringify(structure).replaceAll("<", "\\u003c")}</script></head>`;
+    const body = `<body>
+<header><div class="wrap top">${logo}<nav aria-label="${t("语言与主站", "Language and live site")}">
+<a href="${translated}" hreflang="${t("en", "zh-CN")}" lang="${t("en", "zh-CN")}">${t("EN", "中文")}</a>${appLink}
+</nav></div></header>
+<main class="wrap">
+<nav class="section-nav" aria-label="${t("索引导航", "Browse archive")}">${top}${siteLinks}</nav>
+${main}
+</main>
+<footer class="wrap"><nav>${top}${siteLinks}<a href="${site}sitemap.xml">${t("站点地图", "Sitemap")}</a></nav>
+<span>${t("摘要和译文可能由 AI 辅助生成，原文与图片归原作者所有。", "Summaries and translations may be AI-assisted. Original posts and images belong to their authors.")}</span></footer>
+</body></html>`;
     emit(t("", "en/") + decodeURIComponent(path) + "index.html", head + body);
+    pages[url] = pageRecord(
+      previous,
+      url,
+      JSON.stringify([title, description, significant, data, image]),
+      publishedAt,
+    );
     links.push(url);
   }
-  const collection = (title, rows) => ({
+  const collection = (rows, urlFor, labelFor) => ({
     "@type": "CollectionPage",
-    name: title,
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: rows.length,
       itemListElement: rows.map((a, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: a.title,
-        url: base + post(a),
+        name: labelFor(a),
+        url: base + urlFor(a),
       })),
     },
   });
-  const breadcrumb = '<nav class="crumb">' + top + " / ";
+  const crumbFor = (label) =>
+    `<nav class="crumb" aria-label="${t("当前位置", "Breadcrumb")}">${top}<span aria-hidden="true">/</span>${e(label)}</nav>`;
+  const hero = (label, title, body) =>
+    `<section class="hero"><div class="eyebrow">${e(label)}</div><h1>${e(title)}</h1><p>${e(body)}</p></section>`;
+  const countLabel = (n, one, many) => n + " " + (n === 1 ? one : many);
+  const dateSpan = (stats) =>
+    stats.from === stats.to ? stats.to : stats.from + " – " + stats.to;
+  const context = (rows, key = null) => {
+    const g = key ? groupInfo.get(key) : groupStats(rows);
+    const related = new Map();
+    for (const row of rows)
+      for (const name of row.tags)
+        if (name !== key) related.set(name, 1 + (related.get(name) || 0));
+    const shared = [...related].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const date = dateSpan(g) + " UTC+8";
+    const text =
+      g.size > 1
+        ? t(
+            `${g.size} 篇长文的收藏数中位数为 ${num(g.median)}，曝光量中位数为 ${num(g.views)}。采样日期为 ${date}。`,
+            `Across ${g.size} entries, the median was ${num(g.median)} bookmarks and ${num(g.views)} views. Sample dates ${date}.`,
+          )
+        : t(
+            `目前只有一篇符合此分类的公开长文。采样时间为 ${stamp(rows[0].sampled)} UTC+8，样本不足以比较行业趋势。`,
+            `Only one public article currently carries this label. It was sampled at ${stamp(rows[0].sampled)} UTC+8. One article cannot establish an industry trend.`,
+          );
+    return `<aside class="context"><p>${e(text)}</p>
+    ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), g.newest.title)}</p>` : ""}
+    ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
+  };
   function publishList(prefix, title, description, header, rows, label) {
     const size = 24;
     const count = Math.ceil(rows.length / size);
@@ -368,72 +454,79 @@ for (const en of [false, true]) {
         : "";
       const range =
         i * size + 1 + "–" + (i * size + segment.length) + " / " + rows.length;
-      const pager =
-        count < 2
-          ? ""
-          : '<nav class="pager" aria-label="' +
-            t("分页", "Pages") +
-            '">' +
-            Array.from({ length: count }, (_, n) =>
-              n === i
-                ? '<strong aria-current="page">' + (n + 1) + "</strong>"
-                : '<a href="' + base + path(n) + '">' + (n + 1) + "</a>",
-            ).join("") +
-            "</nav>";
+      // Keep ordinary links to previous/next, the ends and the nearby pages.
+      let pager = "";
+      if (count > 1) {
+        const numbers = [
+          ...new Set([0, i - 2, i - 1, i, i + 1, i + 2, count - 1]),
+        ]
+          .filter((n) => n >= 0 && n < count)
+          .sort((a, b) => a - b);
+        pager = `<nav class="pager" aria-label="${t("分页", "Pages")}">${numbers
+          .map((n, j) => {
+            const gap =
+              n - numbers[j - 1] > 1 ? '<span aria-hidden="true">…</span>' : "";
+            if (n === i)
+              return gap + `<strong aria-current="page">${n + 1}</strong>`;
+            const rel =
+              n === i - 1 ? ' rel="prev"' : n === i + 1 ? ' rel="next"' : "";
+            return (
+              gap +
+              `<a${rel} href="${base}${path(n)}" aria-label="${t("第 " + (n + 1) + " 页", "Page " + (n + 1))}">${n + 1}</a>`
+            );
+          })
+          .join("")}</nav>`;
+      }
+      const labelHere = (label || archive) + suffix;
+      const first = segment[0],
+        last = segment.at(-1);
+      const pageDesc = i
+        ? t(
+            `${labelHere}按 X 原帖累计收藏数排序，展示第 ${range} 篇，收藏数从 ${num(first.bookmarks)} 到 ${num(last.bookmarks)}。本页有 @${first.handle} 等作者的长文。`,
+            `${labelHere}, entries ${range} by total X bookmarks. Counts range from ${num(first.bookmarks)} to ${num(last.bookmarks)}. Includes work by @${first.handle}.`,
+          )
+        : description;
+      const intro = i
+        ? crumbFor(labelHere) +
+          hero(idName, labelHere, pageDesc) +
+          sectionLink(prefix, t("返回第一篇所在页", "Back to page one"))
+        : header;
       const body =
-        header +
-        '<div class="line"><h2>' +
-        t("按收藏数排序", "Most bookmarked") +
-        suffix +
-        "</h2><small>" +
-        range +
-        "</small></div>" +
-        cards(segment) +
+        intro +
+        `<div class="line"><h2>${t("按收藏数排序", "Most bookmarked")}</h2><small>${range}</small></div>` +
+        cards(segment, true) +
         pager;
+      const json = collection(segment, post, (a) => a.title);
+      json.mainEntity.itemListOrder =
+        "https://schema.org/ItemListOrderDescending";
       page(
         path(i),
-        title + suffix,
-        description + suffix,
+        i ? labelHere + " | " + idName : title,
+        pageDesc,
         body,
-        collection(title + suffix, segment),
+        json,
         null,
-        label,
+        i || label ? labelHere : null,
       );
     }
   }
-  const hero = (label, title, body) =>
-    '<section class="hero"><div class="eyebrow">' +
-    e(label) +
-    "</div><h1>" +
-    e(title) +
-    "</h1><p>" +
-    e(body) +
-    "</p></section>";
   const desc = t(
-    "打破信息茧房，在 X 长文里发现推荐流之外的观点。按行业浏览文章摘要、收藏数与曝光量。",
-    "Explore X Articles beyond your feed. Browse summaries by industry, compare bookmarks and views, and read the originals on X.",
+    `X破茧按行业和作者整理了 ${items.length} 篇 X 原生长文。可查中英文摘要、原文链接和每日收藏变化，比较 ${byAuthor.size} 位作者的文章。`,
+    `Explore ${items.length} long-form X Articles by ${byAuthor.size} authors. Browse bilingual summaries by industry, compare daily bookmark changes and open the original posts.`,
   );
-  const chips =
-    '<nav class="tags topics" aria-label="' +
-    t("行业分类", "Industries") +
-    '">' +
-    groups
-      .map(
-        ([k, g]) =>
-          '<a href="' +
-          base +
-          topic(k) +
-          '">' +
-          e(industry(k)) +
-          "<span>" +
-          g.length +
-          "</span></a>",
-      )
-      .join("") +
-    "</nav>";
+  const chips = (sets) =>
+    `<nav class="tags topics" aria-label="${topicLabel}">${sets.map(([k, g]) => `<a href="${base}${topic(k)}">${e(topicName(k))}<span>${g.length}</span></a>`).join("")}${sectionLink("industries/", t("全部行业", "All topics") + " ↗")}</nav>`;
+  const callout = report
+    ? `<aside class="callout">${sectionLink("trends/", t("每日收藏变化 ↗", "Daily changes ↗"))}<span>${e(
+        t(
+          `${report.to} · ${report.total} 篇有连续两天的记录，${report.rising} 篇收藏增加。`,
+          `${report.to} · ${report.rising} of ${report.total} articles sampled on consecutive days gained bookmarks.`,
+        ),
+      )}</span></aside>`
+    : "";
   const title = t(
-    "X 长文行业索引 · X破茧 | xdeCocoon",
-    "X Articles by Industry | xdeCocoon",
+    "X 长文行业与作者索引 · X破茧 | xdeCocoon",
+    "X Article Archive by Author and Industry | xdeCocoon",
   );
   publishList(
     "",
@@ -441,81 +534,118 @@ for (const en of [false, true]) {
     desc,
     hero(
       idName + " / " + archive,
-      t("读点圈外的好文章", "Read beyond your feed"),
+      t("按行业和作者发现 X 长文", "Browse X Articles by topic and author"),
       desc,
-    ) + chips,
+    ) +
+      chips(groups.slice(0, 9)) +
+      callout,
     items,
   );
-  for (const [k, g] of groups) {
-    const label = industry(k),
-      title = label + t(" · X 长文精选 | X破茧", " · X Articles | xdeCocoon");
-    const description =
-      t(
-        "收录 " + g.length + " 篇「" + label + "」相关长文，来自 ",
-        "A selection of " +
-          g.length +
-          " X " +
-          (g.length === 1 ? "Article" : "Articles") +
-          " on " +
-          label +
-          " from ",
+  const industriesDesc = t(
+    `${groups.length} 个行业覆盖 ${items.length} 篇 X 长文，按文章数量排序。每篇文章可属于多个行业，点击行业查看各篇的摘要、作者和原帖数据。`,
+    `Explore ${groups.length} industries across ${items.length} X Articles by collection size. An article may be listed under several topics. Open a topic for summaries, authors and original posts.`,
+  );
+  const directories = (rows, row) =>
+    `<ul class="directory">${rows.map((entry) => `<li>${row(entry)}</li>`).join("")}</ul>`;
+  page(
+    "industries/",
+    t(
+      "X 长文行业分类与收藏中位数 | X破茧",
+      "X Article Topics and Median Bookmarks | xdeCocoon",
+    ),
+    industriesDesc,
+    crumbFor(topicLabel) +
+      hero(
+        idName,
+        t("行业与收藏中位数", "Industries and median bookmarks"),
+        industriesDesc,
       ) +
-      [...new Set(g.map((a) => "@" + a.handle))]
-        .slice(0, 3)
-        .join(t("、", ", ")) +
-      t(
-        "。查看摘要和原文，比较收藏数与曝光量。",
-        ". Browse summaries and follow links to the original posts.",
-      );
+      `<p class="hint">${e(t("中位数只统计本站收录的文章。仅收录一篇的行业显示作者，不计算行业中位数。", "Medians cover selected articles only. For a single article, we show its author instead."))} ${dateSpan(archiveStats)} UTC+8</p>` +
+      directories(
+        groups,
+        ([k, g]) =>
+          `<a href="${base}${topic(k)}"><b>${e(topicName(k))}</b><small>${t(g.length + " 篇", countLabel(g.length, "article", "articles"))} · ${g.length > 1 ? t("收藏中位数 " + num(groupInfo.get(k).median), "Median " + num(groupInfo.get(k).median)) : "@" + e(g[0].handle)}</small></a>`,
+      ),
+    collection(
+      groups,
+      ([k]) => topic(k),
+      ([k]) => topicName(k),
+    ),
+    null,
+    topicLabel,
+  );
+  const authorsDesc = t(
+    `在 ${byAuthor.size} 位 X 长文作者中，${profileCount} 位有至少两篇收录文章。按收录篇数排列，仅有一篇的作者直接链接到文章。`,
+    `Browse ${byAuthor.size} X authors by articles in this archive. ${profileCount} have multiple entries. Authors with one entry link directly to their article.`,
+  );
+  const profilePath = (g) => (g.length > 1 ? author(g[0]) : post(g[0]));
+  page(
+    "authors/",
+    t(
+      "X 长文作者合集与个人索引 | X破茧",
+      "X Article Authors and Collections | xdeCocoon",
+    ),
+    authorsDesc,
+    crumbFor(authorsLabel) +
+      hero(idName, t("X 长文作者索引", "X Article authors"), authorsDesc) +
+      directories(
+        profiles,
+        (g) =>
+          `<a href="${base}${profilePath(g)}"><b>${e(g[0].name)}</b><small>@${e(g[0].handle)} · ${t(g.length + " 篇", countLabel(g.length, "article", "articles"))}</small></a>`,
+      ),
+    collection(
+      profiles,
+      profilePath,
+      (g) => g[0].name + " (@" + g[0].handle + ")",
+    ),
+    null,
+    authorsLabel,
+  );
+  for (const [k, g] of groups) {
+    const label = topicName(k),
+      stats = groupInfo.get(k);
+    const desc = t(
+      `${label}行业收录 ${g.length} 篇 X 长文，来自 ${stats.authors} 位作者。${g.length > 1 ? "收藏最多的是" : "目前收录"} @${g[0].handle} 的《${g[0].title}》。`,
+      `${label} on X. ${countLabel(g.length, "article", "articles")} by ${countLabel(stats.authors, "author", "authors")}. ${g.length > 1 ? "Most bookmarked" : "Selected post"} by @${g[0].handle} — ${g[0].title}`,
+    );
+    let extra = "";
+    if (g.length === 1) {
+      const related = relatedTo(g[0], 3);
+      if (related.length)
+        extra = `<details class="adjacent"><summary>${t("从这篇文章的其他行业继续阅读", "More from this article’s other topics")}</summary><ul>${related.map((a) => `<li>${sectionLink(post(a), a.title)}</li>`).join("")}</ul></details>`;
+    }
     publishList(
       topic(k),
-      title,
-      description,
-      breadcrumb + e(label) + "</nav>" + hero(idName, label, description),
+      label + t(" · X 长文精选 | X破茧", " · X Articles | xdeCocoon"),
+      desc,
+      crumbFor(label) +
+        hero(t("行业合集", "Topic collection"), label, desc) +
+        context(g, k) +
+        extra,
       g,
       label,
     );
   }
-  for (const rows of byAuthor.values()) {
+  for (const rows of profiles) {
     if (rows.length < 2) continue;
     const a = rows[0],
       handle = "@" + a.handle,
       label = a.name + " (" + handle + ")";
-    const subjects = [...new Set(rows.flatMap((r) => r.tags.map(industry)))]
-      .slice(0, 4)
+    const subjects = [...new Set(rows.flatMap((r) => r.tags.map(topicName)))]
+      .slice(0, 3)
       .join(t("、", ", "));
-    const description = t(
-      "X破茧收录了 " +
-        handle +
-        " 的 " +
-        rows.length +
-        " 篇 X 长文" +
-        (subjects ? "，涉及" + subjects : "") +
-        "。其中收藏最多的一篇获得 " +
-        num(a.bookmarks) +
-        " 次收藏。",
-      "Explore " +
-        rows.length +
-        " X Articles by " +
-        handle +
-        (subjects ? " on topics including " + subjects : "") +
-        ". The most bookmarked article in this archive has " +
-        num(a.bookmarks) +
-        " bookmarks.",
+    const desc = t(
+      `X破茧收录了 ${handle} 的 ${rows.length} 篇 X 长文，涉及${subjects}。收藏最多的一篇有 ${num(a.bookmarks)} 次原帖收藏。`,
+      `${rows.length} X Articles by ${handle} on ${subjects}. The most bookmarked article in this archive has ${num(a.bookmarks)} bookmarks.`,
     );
     publishList(
       author(a),
-      label + t(" 的 X 长文 | X破茧", " · X Articles | xdeCocoon"),
-      description,
-      breadcrumb +
-        e(handle) +
-        "</nav>" +
-        hero(t("作者合集", "Author archive"), label, description) +
-        '<a href="https://x.com/' +
-        a.handle +
-        '">' +
-        t("查看 X 主页 ↗", "Profile on X ↗") +
-        "</a>",
+      excerpt(label, 42) + t(" 的 X 长文 | X破茧", " · X Articles | xdeCocoon"),
+      desc,
+      crumbFor(handle) +
+        hero(t("作者合集", "Author archive"), label, desc) +
+        `<a href="https://x.com/${a.handle}">${t("查看 X 主页 ↗", "Profile on X ↗")}</a>` +
+        context(rows),
       rows,
       handle,
     );
@@ -525,6 +655,13 @@ for (const en of [false, true]) {
     "How xdeCocoon selects X Articles, tracks authors, measures bookmarks and views, prepares summaries and handles corrections.",
   );
   const sections = [
+    [
+      t("X破茧是什么？", "What is xdeCocoon?"),
+      t(
+        "X破茧（xdeCocoon）独立整理 X 原生长文。读者可以按行业和作者查看导读，比较收藏和曝光，或回到 X 阅读原文。本站和 X 无隶属关系。主站提供搜索、个人收藏和交互趋势，文章站提供可以直接引用的公开摘要页。",
+        "xdeCocoon is an independent bilingual index of long-form X Articles. Browse by author or industry and return to X to read the original. The live site provides search, personal bookmarks and interactive trends. This archive provides public summaries and data with stable links. xdeCocoon is not affiliated with X.",
+      ),
+    ],
     [
       t("这些文章来自哪里？", "Which articles appear here?"),
       t(
@@ -564,8 +701,15 @@ for (const en of [false, true]) {
     [
       t("如何理解收藏榜和变化量？", "How should I interpret the numbers?"),
       t(
-        "文章按原帖累计收藏数从高到低排列。曝光量是 X 原帖的浏览次数。我们每天尝试更新已收录文章的读数，静态索引每日构建。各篇的采样时间可能不同，均按北京时间显示。变化量取最近两个有效采样日的读数之差，缺失读数不计为零。",
-        "We rank articles by total bookmarks on the original X post. Views refer to that post. We check published articles daily and rebuild this archive daily. Each article shows its own observation time in UTC+8. Changes compare the two most recent recorded dates. Missing data is never counted as zero.",
+        "文章按原帖累计收藏数从高到低排列。曝光量是 X 原帖的浏览次数。我们每天尝试更新已收录文章的读数，静态索引每小时检查一次，有变化才发布，构建可能延迟。采样时间按北京时间显示，各文采样时刻不同。每日收藏变化只比较相邻两天都有记录的文章，缺失值不按零处理。",
+        "We rank selected articles by the original X post’s total bookmarks. Views are counts on the same post. The live site checks counts daily. The archive checks for changes hourly, and publication can lag. Samples use UTC+8. Daily changes require observations on consecutive calendar days. Missing values never count as zero.",
+      ),
+    ],
+    [
+      t("样本怎样影响排名？", "How does the sample affect rankings?"),
+      t(
+        "榜单按本站本次收录的原帖去重。相同收藏数并列，后续排名按前方文章数加一。行业可以重叠，行业篇数不可相加。分类和作者页的中位数采用排序后的中间值，偶数篇时取中间两项的平均数。收藏变化可为负，不能推算出具体用户行为。",
+        "Each original post counts once. An article’s rank is one plus the number of posts with more bookmarks. Industries overlap. Their counts cannot be added. A median is the middle value, or the mean of the two middle values for an even group. A net decrease does not identify individual user actions.",
       ),
     ],
     [
@@ -580,15 +724,29 @@ for (const en of [false, true]) {
     "method/",
     method + " | " + idName,
     methodDesc,
-    breadcrumb +
-      method +
-      '</nav><article class="detail"><div class="copy"><h1>' +
+    crumbFor(method) +
+      '<article class="detail"><div class="copy"><h1>' +
       method +
       "</h1>" +
       sections
         .map(
-          ([h, p]) =>
-            "<section><h2>" + e(h) + "</h2><p>" + e(p) + "</p></section>",
+          ([h, p], index) =>
+            '<section id="' +
+            [
+              "about",
+              "sources",
+              "eligibility",
+              "authors",
+              "inactivity",
+              "measurements",
+              "ranking",
+              "corrections",
+            ][index] +
+            '"><h2>' +
+            e(h) +
+            "</h2><p>" +
+            e(p) +
+            "</p></section>",
         )
         .join("") +
       '<div class="buttons">' +
@@ -598,145 +756,180 @@ for (const en of [false, true]) {
     null,
     method,
   );
-  function observation(a) {
-    const date = stamp(a.sampled) + " UTC+8";
-    const source = t(
-      "截至 " +
-        date +
-        "，@" +
-        a.handle +
-        " 的这篇 X 长文原帖累计获得 " +
-        num(a.bookmarks) +
-        " 次收藏，曝光 " +
-        num(a.views) +
-        " 次。",
-      "As of " +
-        date +
-        ", the original X post by @" +
-        a.handle +
-        " had " +
-        num(a.bookmarks) +
-        " bookmarks and " +
-        num(a.views) +
-        " views.",
+  publishReports({
+    base,
+    site,
+    app,
+    t,
+    e,
+    page,
+    crumbFor,
+    hero,
+    idName,
+    sectionLink,
+    post,
+    report,
+    study,
+    historical,
+    researchPath,
+    csvPath,
+    num,
+    method,
+  });
+  const sign = (n) => (n > 0 ? "+" : "") + num(n);
+  const articleHistory = (a) => {
+    const rows = samples(a);
+    if (!rows.length) return "";
+    if (rows.length === 1)
+      return `<p class="hint">${t("近 14 天只有一次有效采样，还不能计算日变化。", "Only one observation is available in the last 14 days. A daily change cannot be calculated yet.")}</p>`;
+    const list = rows.map(([date, b, v], i) => {
+      const p = rows[i - 1];
+      const matched = p && previousDay(date) === p[0];
+      return `<tr><th scope="row">${date}</th><td data-label="${t("收藏", "Bookmarks")}">${num(b)}</td><td data-label="${t("收藏变化", "Daily change")}">${matched ? sign(b - p[1]) : "—"}</td><td data-label="${t("曝光", "Views")}">${num(v)}</td><td data-label="${t("曝光变化", "Daily change")}">${matched ? sign(v - p[2]) : "—"}</td></tr>`;
+    });
+    const heading = t(
+      "最近 14 天的有效采样",
+      "Available samples in the past 14 days",
     );
-    const [prev, last] = (a.mini || []).slice(-2);
-    if (
-      !prev ||
-      !last ||
-      prev[0] >= last[0] ||
-      last[0] !== date.slice(0, 10) ||
-      ![prev[1], prev[2], last[1], last[2]].every(Number.isSafeInteger)
-    )
-      return source;
-    const delta = (i) =>
-      (last[i] > prev[i] ? "+" : "") + num(last[i] - prev[i]);
-    return (
-      source +
-      t(
-        " 与 " +
-          prev[0] +
-          " 的采样相比，收藏变化 " +
-          delta(1) +
-          "，曝光变化 " +
-          delta(2) +
-          "。",
-        " Since the " +
-          prev[0] +
-          " sample, bookmarks changed by " +
-          delta(1) +
-          " and views by " +
-          delta(2) +
-          ".",
-      )
+    return `<div class="scroll-table history" tabindex="0" role="region" aria-label="${heading}"><table>
+    <caption>${heading}</caption><thead><tr>${[t("日期", "Date"), t("收藏", "Bookmarks"), t("收藏变化", "Change"), t("曝光", "Views"), t("曝光变化", "Change")].map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead>
+    <tbody>${list.reverse().join("")}</tbody></table></div>
+    <small>${t("按北京时间记录。破折号表示缺少前一天的读数，负数表示读数下降。", "Dates use UTC+8. A dash indicates no prior-day reading. Negative numbers indicate lower counts.")}</small>`;
+  };
+  const comparison = (a) => {
+    const selected = a.tags
+      .map((k) => [k, groupInfo.get(k)])
+      .filter(([, g]) => g.size > 1)
+      .sort((a, b) => b[1].size - a[1].size)[0];
+    const cohortRank = globalRanks.get(a.id);
+    const line = t(
+      `按累计收藏数，在本次索引的 ${items.length} 篇长文中排第 ${cohortRank}。`,
+      `By total bookmarks, it ranks ${num(cohortRank)} of ${num(items.length)} articles in this archive.`,
     );
-  }
+    if (!selected) return e(line);
+    const [k, g] = selected;
+    const linked = sectionLink(topic(k), topicName(k));
+    const ranking = t(
+      `在「${linked}」的 ${num(g.size)} 篇文章中排第 ${num(g.ranks.get(a.id))}，该分类的收藏中位数为 ${num(g.median)}。`,
+      `It ranks ${num(g.ranks.get(a.id))} of ${num(g.size)} in ${linked}, where the median is ${num(g.median)} bookmarks.`,
+    );
+    return e(line) + t("", " ") + ranking;
+  };
+  const descriptors = new Set();
   for (const a of items) {
-    const related = items
-      .filter((b) => b.id !== a.id && b.tags.some((k) => a.tags.includes(k)))
-      .slice(0, 3);
-    const img = cover(a),
-      label =
-        (a.lockSummary
-          ? t("编辑摘要", "Edited summary")
-          : t("AI 摘要", "AI summary")) +
-        (a.preview ? t(" · 基于预览", " · From preview") : ""),
-      text = summary(a);
+    const related = relatedTo(a);
+    const img = cover(a);
+    const label =
+      (a.lockSummary
+        ? t("编辑摘要", "Edited summary")
+        : t("AI 摘要", "AI summary")) +
+      (a.preview ? t(" · 基于预览", " · Based on the preview") : "");
+    const dateLabel = t("X 原文发表于", "Published on X");
+    const dataTitle = t("原帖收藏与曝光", "Bookmarks and views on X");
+    const sourceLabel = t("去 X 阅读原文 ↗", "Read the original on X ↗");
+    const writer = byAuthor.get(a.handle.toLowerCase());
+    const latest = samples(a).slice(-2);
+    const paired =
+      latest.length === 2 &&
+      previousDay(latest[1][0]) === latest[0][0] &&
+      dayAt(a.sampled) === latest[1][0];
+    const delta = paired ? latest[1][1] - latest[0][1] : null;
+    const deltaNote = paired
+      ? t(
+          `与 ${latest[0][0]} 的采样相比，收藏净变化 ${sign(delta)} 次，曝光净变化 ${sign(latest[1][2] - latest[0][2])} 次。`,
+          `Compared with ${latest[0][0]}, the net change was ${sign(delta)} bookmarks and ${sign(latest[1][2] - latest[0][2])} views.`,
+        )
+      : "";
+    const group =
+      writer.length > 1
+        ? sectionLink(author(a), t("作者的其他长文", "More by this author"))
+        : `<a href="https://x.com/${a.handle}">${t("作者主页", "Author on X")} ↗</a>`;
+    const source = `<a class="cta" rel="noopener noreferrer" href="${xurl(a)}">${sourceLabel}</a>`;
+    const byline = `<div class="by"><a href="https://x.com/${a.handle}">${e(a.name)} · @${a.handle}</a><span>${dateLabel} <time datetime="${iso(a.created)}">${e(a.date)}</time></span></div>`;
     const detail =
-      breadcrumb +
-      label +
-      '</nav><article class="detail">' +
-      (img ? '<img alt="" src="' + e(img) + '">' : "") +
-      '<div class="copy">' +
-      badges(a) +
-      "<h1>" +
-      e(a.title) +
-      "</h1>" +
-      meta(a) +
-      "<hr><h2>" +
-      label +
-      "</h2><p>" +
-      e(text) +
-      "</p><hr><h2>" +
-      t("原帖数据", "Original post metrics") +
-      "</h2><p>" +
-      e(observation(a)) +
-      "</p>" +
-      '<a href="' +
-      base +
-      'method/">' +
-      method +
-      '</a><div class="buttons"><a class="cta" rel="noopener noreferrer" href="' +
-      e(xurl(a)) +
-      '">' +
-      t("去 X 阅读原文 ↗", "Read on X ↗") +
-      "</a>" +
-      ('<a href="' +
-        live +
-        "#q=" +
-        encodeURIComponent("@" + a.handle) +
-        '">' +
-        t("查看作者长文与趋势", "More from this author") +
-        "</a>") +
-      "</div></div></article>";
+      crumbFor(excerpt(a.title, 60)) +
+      `<article class="detail">
+      ${img ? `<img alt="" src="${e(img)}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}
+      <div class="copy">${badges(a)}<h1>${e(a.title)}</h1>${byline}
+      <div class="buttons">${source}${group}</div><hr>
+      <section id="summary"><h2>${label} · xdeCocoon</h2><p>${textOf(a)}</p></section>
+      <small>${t("以上为本站整理的导读。引用原作者观点时请核对并引用 X 原文。", "This is an archive summary. Check and cite the original X Article for the author’s claims.")}</small>
+      <hr><section id="metrics"><h2>${dataTitle}</h2>
+      <p>${t(`截至 ${numDate(a)}，@${a.handle} 的这篇 X 长文有 ${num(a.bookmarks)} 次收藏和 ${num(a.views)} 次曝光。`, `As of ${numDate(a)}, this X Article by @${a.handle} had ${num(a.bookmarks)} bookmarks and ${num(a.views)} views.`)} ${e(deltaNote)}</p>
+      <p>${comparison(a)}</p></section>${articleHistory(a)}
+      <small>${t("来源为 X 原帖公开数据，经 FxEmbed 读取。排名仅限本站，采样时间可能不同，收藏相同的文章并列。", "Public post counts are read via FxEmbed. Ranks cover this archive only. Sampling times vary. Equal counts share a rank.")}</small>
+      <nav class="buttons">${sectionLink("method/", t("数据来源与更正", "Sources and corrections"))}${sectionLink("trends/", dailyLabel)}
+      <a href="${live}#q=${encodeURIComponent("@" + a.handle)}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
+    let title =
+      excerpt(a.title, en ? 65 : 52) + " · @" + a.handle + " | " + idName;
+    if (descriptors.has(title.toLowerCase()))
+      title =
+        excerpt(a.title, 42) +
+        " · @" +
+        a.handle +
+        " · " +
+        a.date +
+        " | " +
+        idName;
+    descriptors.add(title.toLowerCase());
+    const text = a.handle;
+    const description = en
+      ? `${a.summaryEn ? "Summary" : "Chinese summary"} of @${text}’s X Article · ${num(a.bookmarks)} bookmarks. ${a.summaryEn || a.title}`
+      : `@${text} 的 X 长文摘要 · ${num(a.bookmarks)} 次收藏。${a.summary}`;
+    const original = {
+      "@type": "CreativeWork",
+      "@id": xurl(a),
+      url: xurl(a),
+      name: a.title,
+      creator: {
+        "@id": "https://x.com/" + a.handle,
+        name: a.name,
+        url: "https://x.com/" + a.handle,
+      },
+      datePublished: iso(a.created),
+      ...(img && !img.endsWith(".svg") ? { image: img } : {}),
+    };
     page(
       post(a),
-      a.title + " · @" + a.handle + " | " + idName,
-      (en && !a.summaryEn ? "Chinese summary · @" + a.handle + " · " : "") +
-        text,
+      title,
+      description,
       detail +
         (related.length
-          ? '<div class="line"><h2>' +
-            t("同一行业的其他长文", "Related articles") +
-            "</h2></div>" +
+          ? `<div class="line"><h2>${t("相关长文", "Related articles")}</h2></div>` +
             cards(related)
           : ""),
       {
         "@type": "WebPage",
-        isBasedOn: xurl(a),
-        mainEntity: {
-          "@type": "Article",
-          url: xurl(a),
-          headline: a.title,
-          author: {
-            "@type": "Person",
-            name: a.name,
-            url: "https://x.com/" + a.handle,
-          },
-          datePublished: iso(a.created),
-          articleSection: a.tags.map(industry),
-          ...(img && !a.cover.startsWith("/covers/") ? { image: img } : {}),
-        },
+        isBasedOn: original,
+        citation: { "@id": xurl(a) },
+        about: a.tags.map((k) => ({
+          "@type": "Thing",
+          name: topicName(k),
+          url: base + topic(k),
+        })),
       },
       img,
-      label,
+      excerpt(a.title, 60),
+      // A new unrelated post changes global denominators and recommendations.
+      // Only original content, editorial corrections and this article's own
+      // observations should advance the article's sitemap timestamp.
+      [label, summary(a), a.sampled, a.bookmarks, a.views, samples(a)],
     );
   }
 }
 emit(
   "sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    links.map((url) => "<url><loc>" + e(url) + "</loc></url>").join("\n") +
+    links
+      .map(
+        (url) =>
+          "<url><loc>" +
+          e(url) +
+          "</loc>" +
+          (pages[url][1] ? "<lastmod>" + pages[url][1] + "</lastmod>" : "") +
+          "</url>",
+      )
+      .join("\n") +
     "\n</urlset>",
 );
 emit(
@@ -755,6 +948,19 @@ emit(
     "- [English archive](" + site + "en/)",
     "- [文章收录与作者晋级](" + site + "method/)",
     "- [Selection and methodology](" + site + "en/method/)",
+    "- [English authors](" + site + "en/authors/)",
+    "- [中文作者索引](" + site + "authors/)",
+    "- [All industries](" + site + "en/industries/)",
+    "- [Daily bookmark changes](" +
+      site +
+      "en/trends/): only consecutive-day pairs in UTC+8.",
+    "- [每日收藏变化](" + site + "trends/)",
+    "- [Study of 478 X Articles](" +
+      site +
+      "en/" +
+      researchPath +
+      "): frozen comparison of 2026-12-25 and 2026-12-26. Includes a CSV.",
+    "- [478 篇 X 长文样本研究](" + site + researchPath + ")",
     "- [All archive URLs](" + site + "sitemap.xml)",
     "- [Latest rankings](" + app + "/en/)",
     "",
@@ -772,10 +978,22 @@ emit(
     "",
   ].join("\n"),
 );
+emit(
+  "404.html",
+  `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>未找到页面 · Page not found | xdeCocoon</title><link rel="stylesheet" href="${site}assets/site.css"></head>
+<body><main class="wrap hero"><h1>404</h1><p>页面不存在或文章已下架。<a href="${site}">返回长文索引</a> · <a href="${app}/">在主站搜索</a></p>
+<p lang="en">Page unavailable. <a href="${site}en/">Browse the archive</a> or <a href="${app}/en/">search the live site</a>.</p></main></body></html>`,
+);
 emit(".nojekyll", "");
+emit("page-history.json", JSON.stringify({ revision, pages }));
 emit(
   "archive-index.json",
-  JSON.stringify({ revision, ids: items.map((a) => a.id) }),
+  JSON.stringify({
+    revision,
+    ids: items.map((a) => a.id),
+    sections: sectionsAvailable,
+    pageHistory: true,
+  }),
 );
 if (process.env.GITHUB_OUTPUT)
   appendFileSync(process.env.GITHUB_OUTPUT, "built=true\n");
