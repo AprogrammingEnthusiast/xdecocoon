@@ -49,6 +49,11 @@ const history = JSON.parse(read("page-history.json"));
 assert.equal(history.revision, revision);
 assert.equal(Object.keys(history.pages).length, urls.size);
 assert(read("404.html").includes('name="robots" content="noindex"'));
+const icon = root + "assets/xdecocoon-512.png";
+const image = readFileSync("_dist/assets/xdecocoon-512.png");
+assert.equal(image.toString("hex", 0, 8), "89504e470d0a1a0a");
+assert.equal(image.readUInt32BE(16), 512);
+assert.equal(image.readUInt32BE(20), 512);
 for (const locale of ["zh", "en"]) {
   for (const name of ["share-", "study-20261226-", "study-20261227-"]) {
     const pic = readFileSync("_dist/assets/" + name + locale + ".png");
@@ -156,6 +161,10 @@ for (const file of files) {
   assert.equal(data.inLanguage, en ? "en" : "zh-CN");
   assert.equal(data.inLanguage, single(/<html lang="([^"]+)"/g));
   assert.equal(data.isPartOf.name, "xdeCocoon");
+  assert.equal(data.isPartOf.image, icon);
+  assert(
+    html.includes('rel="apple-touch-icon" sizes="512x512" href="' + icon + '"'),
+  );
   assert.equal(data.isPartOf.isAccessibleForFree, true);
   if (url === root || url === root + "en/") {
     assert.equal(data.isAccessibleForFree, true);
@@ -327,6 +336,7 @@ const feeds = [];
 for (const prefix of ["", "en/"]) {
   const base = root + prefix;
   const feed = read(prefix + "feed.xml");
+  assert.equal(feed.match(/<icon>([^<]+)<\/icon>/)?.[1], icon);
   assert(read(prefix + "index.html").includes('href="' + base + 'feed.xml"'));
   assert(
     feed.includes(

@@ -13,7 +13,7 @@ function xml(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 }
-export function articleFeed({ items, base, app, pages, lang, topic }) {
+export function articleFeed({ items, base, app, icon, pages, lang, topic }) {
   const en = lang === "en";
   const when = (time) =>
     new Date(time * 1000).toISOString().replace(".000Z", "Z");
@@ -59,6 +59,7 @@ export function articleFeed({ items, base, app, pages, lang, topic }) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="' + lang + '">',
     "<id>" + xml(base) + "feed.xml</id>",
+    "<icon>" + xml(icon) + "</icon>",
     "<title>" +
       xml(en ? "New X Articles in xdeCocoon" : "X破茧 · 最新收录的 X 长文") +
       "</title>",

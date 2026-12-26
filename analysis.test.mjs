@@ -263,6 +263,7 @@ test("Sitemap dates follow significant content and handle a missing prior build"
 import { articleFeed } from "./feed.mjs";
 test("Atom uses inclusion order, local canonicals, original links and safely escaped summaries", () => {
   const app = "https://app.example",
+    icon = "https://site.example/assets/xdecocoon-512.png",
     base = "https://site.example/en/";
   const items = Array.from({ length: 52 }, (_, i) => ({
     id: String(i + 1),
@@ -282,10 +283,12 @@ test("Atom uses inclusion order, local canonicals, original links and safely esc
     items,
     base,
     app,
+    icon,
     pages,
     lang: "en",
     topic: (k) => k,
   });
+  assert(xml.includes("<icon>" + icon + "</icon>"));
   assert.equal((xml.match(/<entry>/g) || []).length, 50);
   assert(xml.includes("<updated>2026-01-01T00:00:00Z</updated>"));
   assert(xml.indexOf("/articles/52/") < xml.indexOf("/articles/51/"));
@@ -295,6 +298,14 @@ test("Atom uses inclusion order, local canonicals, original links and safely esc
   assert(xml.includes('xml:lang="zh-CN">@test · 正文</summary>'));
   assert(xml.includes("A &amp; B &lt;/summary&gt;"));
   assert.throws(() =>
-    articleFeed({ items, base, app, pages: {}, lang: "en", topic: (k) => k }),
+    articleFeed({
+      items,
+      base,
+      app,
+      icon,
+      pages: {},
+      lang: "en",
+      topic: (k) => k,
+    }),
   );
 });

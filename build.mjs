@@ -33,6 +33,7 @@ import {
 const site = (
   process.env.SITE_URL || "https://articles.xdecocoon.com/"
 ).replace(/\/*$/, "/");
+const icon = site + "assets/xdecocoon-512.png";
 const app = (process.env.APP_URL || "https://xdecocoon.com").replace(
   /\/+$/,
   "",
@@ -374,6 +375,7 @@ for (const en of [false, true]) {
         url: site,
         name: "xdeCocoon",
         alternateName: "X破茧",
+        image: icon,
         isAccessibleForFree: true,
         inLanguage: ["zh-CN", "en"],
         isPartOf: {
@@ -410,7 +412,9 @@ ${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe
 <link rel="sitemap" type="application/xml" href="${site}sitemap.xml">
 <link rel="alternate" type="application/atom+xml" title="${t("最新收录 · X破茧", "New articles · xdeCocoon")}" href="${base}feed.xml">
 <meta name="robots" content="max-image-preview:large">
-<link rel="icon" href="${site}assets/favicon.svg"><link rel="stylesheet" href="${site}assets/site.css">
+<link rel="icon" type="image/svg+xml" href="${site}assets/favicon.svg">
+<link rel="apple-touch-icon" sizes="512x512" href="${icon}">
+<link rel="stylesheet" href="${site}assets/site.css">
 ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="https://pbs.twimg.com">' : ""}
 <meta property="og:site_name" content="xdeCocoon"><meta property="og:type" content="website">
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
@@ -995,7 +999,7 @@ ${main}
   }
   emit(
     t("", "en/") + "feed.xml",
-    articleFeed({ items, base, app, pages, lang, topic: topicName }),
+    articleFeed({ items, base, app, icon, pages, lang, topic: topicName }),
   );
 }
 const sitemapXml =
