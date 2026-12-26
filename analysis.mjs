@@ -100,15 +100,17 @@ export function followUp(csv, study) {
     study.pairs.map((values, i) => ({ id: String(i + 1), values })),
   );
   const later = compare(rows);
-  const overlap = (a, b) => {
+  const entrants = (a, b) => {
     const ids = new Set(a.slice(0, 10).map((r) => r.id));
-    return b.slice(0, 10).filter((r) => ids.has(r.id)).length;
+    return b.slice(0, 10).filter((r) => !ids.has(r.id));
   };
+  const newLeaders = entrants(earlier.top, later.top);
   return {
     columns,
     later,
-    totalRetained: overlap(earlier.cumulative, later.cumulative),
-    gainRetained: overlap(earlier.change, later.change),
+    newLeaders,
+    totalRetained: later.top.length - entrants(earlier.cumulative, later.cumulative).length,
+    gainRetained: later.top.length - newLeaders.length,
     minSeconds: Math.min(...seconds),
     maxSeconds: Math.max(...seconds),
   };

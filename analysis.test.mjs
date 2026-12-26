@@ -123,6 +123,9 @@ test("A third observation preserves all original entry numbers and rankings", ()
     "utf8",
   );
   const observations = followUp(csv, study);
+  const details = observations.later.top.map(({ id }) => study.examples[id]);
+  for (const postId of details) assert.match(postId, /^\d+$/);
+  assert.equal(new Set(details).size, 10);
   const { later } = observations;
   assert.deepEqual(
     [later.total, later.rising, later.flat, later.falling, later.intersection],
@@ -135,6 +138,15 @@ test("A third observation preserves all original entry numbers and rankings", ()
     [3, 51, 12, 126, 136, 56, 69, 33, 319, 125],
   );
   assert.equal(later.top[1].delta, 4057);
+  assert.deepEqual(
+    observations.newLeaders.map(({ id, delta }) => [id, delta]),
+    [["56", 1296], ["69", 1071], ["33", 1060], ["319", 1051]],
+  );
+  // The original top ten were rows 1–10 in the first download.
+  assert.deepEqual(
+    later.cumulative.slice(0, 10).map(({ id }) => Number(id)),
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  );
   assert.equal(later.cumulative[39].id, "51");
   assert(later.change[9].delta > later.change[10].delta);
   assert(later.cumulative[9].after > later.cumulative[10].after);

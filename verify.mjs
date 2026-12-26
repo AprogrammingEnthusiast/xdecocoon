@@ -10,6 +10,7 @@ const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (m) => m[1],
 );
 const urls = new Set(sitemap);
+const verifiedDownloads = new Set();
 assert(read("robots.txt").includes("Sitemap: " + root + "sitemap.xml"));
 assert(read("llms.txt").includes(root + "sitemap.xml"));
 assert.match(read("llms.txt"), /free to browse/i);
@@ -49,7 +50,7 @@ assert.equal(history.revision, revision);
 assert.equal(Object.keys(history.pages).length, urls.size);
 assert(read("404.html").includes('name="robots" content="noindex"'));
 for (const locale of ["zh", "en"]) {
-  for (const name of ["share-", "study-20261226-"]) {
+  for (const name of ["share-", "study-20261226-", "study-20261227-"]) {
     const pic = readFileSync("_dist/assets/" + name + locale + ".png");
     assert.equal(pic.readUInt32BE(16), 1200);
     assert.equal(pic.readUInt32BE(20), 630);
@@ -232,6 +233,19 @@ for (const file of files) {
     assert.equal(supplement["@type"], "Dataset");
     assert.equal(supplement.url, url + "#follow-up");
     assert.equal(supplement.temporalCoverage, "2026-12-25/2026-12-27");
+    const locale = en ? "en" : "zh";
+    const chart = root + "assets/study-20261227-" + locale + ".png";
+    assert.equal(supplement.image, chart);
+    assert(html.includes('src="' + chart + '" alt="'));
+    assert(html.includes('href="' + chart + '" download'));
+    const briefPath = "data/2026-12-25-to-27." + locale + ".md";
+    const brief = read(briefPath);
+    assert(brief.includes(supplement.url) && brief.includes(chart));
+    assert(brief.includes(supplement.distribution.contentUrl));
+    assert(brief.includes(supplement.description) && brief.includes("478"));
+    assert(brief.includes(en ? "removals" : "取消收藏"));
+    assert(html.includes('href="' + root + briefPath + '" download'));
+    assert(read("llms.txt").includes(root + briefPath));
     assert(
       html.includes('id="follow-up"') && html.includes('href="#follow-up"'),
     );
@@ -251,6 +265,31 @@ for (const file of files) {
       assert.equal([entry, first, second, before, after].join(","), csv[i + 1]);
     }
     assert(html.includes("4,057") && html.includes("1,652"));
+    // Verify every cell of each localized briefing from the public CSV.
+    const series = observations.slice(1).map((line) => line.split(",").map(Number));
+    const gains = (i) =>
+      series.map((row) => [row[0], row[i] - row[i - 1]])
+        .sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const before = gains(2), after = gains(3);
+    const rows = html.match(/<details class="study-entries">([\s\S]*?)<\/details>/)?.[1] || "";
+    assert.deepEqual(
+      Array.from(rows.matchAll(/CSV #(\d+)<\/small>/g), (m) => Number(m[1])),
+      after.map(([id]) => id),
+    );
+    assert.deepEqual(
+      Array.from(rows.matchAll(/class="primary">\+([\d,]+)<\/td>/g), (m) =>
+        Number(m[1].replaceAll(",", "")),
+      ),
+      after.map(([, gain]) => gain),
+    );
+    const table = brief.split("\n").filter((line) => /^\| \d/.test(line));
+    assert.deepEqual(
+      table,
+      before.map((pair, i) =>
+        "| " + [i + 1, ...pair, ...after[i]].join(" | ") + " |",
+      ),
+    );
+    verifiedDownloads.add(root + briefPath);
   } else if (key === "trends/" && !entity) {
     assert.equal(data["@type"], "WebPage");
     assert(html.includes("research/2026-12-26/"));
@@ -323,7 +362,7 @@ for (const path of ["method/", "en/method/", "sitemap.xml"])
   assert(guide.includes(root + path));
 for (const [, dest] of guide.matchAll(/\]\((https:[^)]+)\)/g))
   if (dest.startsWith(root))
-    assert(urls.has(dest) || dest === root + "sitemap.xml", dest);
+    assert(urls.has(dest) || verifiedDownloads.has(dest) || dest === root + "sitemap.xml", dest);
 const report = [
   "Verified " + urls.size + " bilingual archive pages.",
   "All pages reachable via HTML links. Canonicals, language pairs, structured data, sitemap and internal assets verified.",

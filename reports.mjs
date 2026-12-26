@@ -1,6 +1,7 @@
 // Two different resources: the latest comparable pair of days and a fixed
 // research sample whose figures and downloadable data never roll forward.
 export function publishReports({
+  emit,
   base,
   site,
   studyImage,
@@ -190,8 +191,16 @@ export function publishReports({
     `Of ${study.publicArticles} public articles at 23:00 UTC+8 on December 26, 2026, ${r.total} had paired counts and ${study.publicArticles - r.total} did not. The CSV lists row numbers, bookmarks and views on both days in descending order of final bookmarks. Subtract bookmarks_before from bookmarks_after, sort the differences from largest to smallest and compare the top ten row numbers with entries 1–10.`,
   );
   const next = panel.later;
+  const examples = new Map(r.change.map((row) => [row.id, row.article]));
+  const followUpRows = next.top.map((row) => ({
+    ...row,
+    article: examples.get(row.id),
+  }));
   const repeat = next.top[1];
   const repeatRank = next.cumulative.findIndex((x) => x.id === repeat.id) + 1;
+  const locale = t("zh", "en");
+  const chart = site + "assets/study-20261227-" + locale + ".png";
+  const brief = panelPath.replace(/\.csv$/, "." + locale + ".md");
   const panelTitle = t("12 月 27 日复测", "December 27 follow-up");
   const panelText = t(
     `再看这 ${r.total} 篇长文，12 月 26 日累计收藏前十的 ${panel.totalRetained} 篇，第二天全部留在榜上。净增榜只留下了 ${panel.gainRetained} 篇。两份榜单同时入围的文章从 ${r.intersection} 篇减到 ${next.intersection} 篇。`,
@@ -206,10 +215,59 @@ export function publishReports({
     `Entry ${repeat.id} by ${featured(r.top[1])} gained ${num(r.top[1].delta)} bookmarks in the first interval and ${num(repeat.delta)} in the second. It ranked second for net gains both times. Its total moved it from rank ${repeat.id} to ${repeatRank}, well outside the ten most saved articles.`,
   );
   const panelLink = base + researchPath + "#follow-up";
+  const ids = panel.newLeaders.map((row) => row.id);
+  const chartAlt = t(
+    `净增前十中有 ${panel.gainRetained} 篇留榜。新上榜的是 CSV 编号 ${ids.join("、")}。`,
+    `${panel.gainRetained} articles stayed in the top ten by bookmark gains. CSV entries ${ids.join(", ")} joined the list.`,
+  );
+  const scope = t(
+    "样本仅限 X破茧收录且前两日都有读数的文章。收藏净增按两次读数之差计算，无法区分新增收藏与取消收藏，也不代表全站趋势。",
+    "The sample includes articles selected by xdeCocoon with readings on both initial dates. Differences between counts cannot separate saves from removals or represent all of X.",
+  );
+  const source = t("原始研究与方法", "Study and methods");
+  const period = t("2026 年 12 月 25–27 日，按北京时间采样。", "December 25–27, 2026. All dates use UTC+8.");
+  const briefTitle = t(
+    "478 篇 X 长文，哪些文章连续两次进入净增前十？",
+    "Which X Articles stayed in the top ten for bookmark gains?",
+  );
+  const markdown = [
+    "# " + briefTitle,
+    "xdeCocoon · " + period,
+    panelText,
+    chartAlt,
+    scope,
+    "## " + t("收藏净增前十", "Top ten by net bookmark gain"),
+    t("编号对应 CSV 第一列 entry。", "IDs refer to the entry column in the CSV."),
+    [
+      t("| 名次 | 25–26 日编号 | 净增 | 26–27 日编号 | 净增 |", "| Rank | Dec 25–26 ID | Gain | Dec 26–27 ID | Gain |"),
+      "| ---: | ---: | ---: | ---: | ---: |",
+      ...next.top.map(({ id, delta }, i) =>
+        `| ${i + 1} | ${r.top[i].id} | ${r.top[i].delta} | ${id} | ${delta} |`,
+      ),
+    ].join("\n"),
+    "## " + t("如何复算", "How to reproduce the results"),
+    panelMethod,
+    `[${source}](${panelLink}) · [CSV](${site}${panelPath}) · [${t("复测图", "Chart")}](${chart})`,
+  ];
+  emit(brief, markdown.join("\n\n") + "\n");
   const followUpSection = `<section class="reading" id="follow-up">
     <h2>${panelTitle}</h2><p>${panelText}</p>
+    <figure class="sample-comparison">
+      <a href="${chart}"><img src="${chart}" alt="${e(chartAlt)}" width="1200" height="630" loading="lazy" decoding="async"></a>
+      <figcaption>${e(chartAlt)}</figcaption>
+    </figure>
+    <details class="study-entries">
+      <summary>${t("查看净增前十的文章和收藏数", "See the ten articles and their bookmark counts")}</summary>
+      ${table(
+        followUpRows,
+        t("12 月 26 日至 27 日收藏净增前十", "Top ten by net gains, December 26–27"),
+        "delta",
+        true,
+      )}
+    </details>
     <p>${panelExample}</p>
-    <div class="buttons"><a class="cta" download href="${site}${panelPath}">${t("下载三日数据 · CSV", "Download three-day CSV")}</a></div>
+    <p class="hint">${scope}</p>
+    <div class="buttons study-downloads"><a class="cta" download href="${site}${panelPath}">${t("下载三日数据 · CSV", "Download three-day CSV")}</a><a href="${chart}" download>${t("复测图 · PNG", "Chart · PNG")}</a><a href="${site}${brief}" download>${t("研究简报 · Markdown", "Research brief · Markdown")}</a></div>
     <p class="hint">${panelMethod}</p></section>`;
   const body =
     crumbFor(t("样本研究", "Research")) +
@@ -252,6 +310,7 @@ export function publishReports({
         "@type": "Dataset",
         "@id": panelLink,
         url: panelLink,
+        image: chart,
         name: t(
           "478 篇 X 长文的三日收藏与曝光数据",
           "Three days of bookmarks and views for 478 X Articles",

@@ -821,6 +821,7 @@ ${main}
     num,
   });
   publishReports({
+    emit,
     studyImage,
     base,
     site,
@@ -1049,6 +1050,8 @@ emit(
       site +
       researchPath +
       ")：附原始两日数据及 12 月 27 日同样本复测的三日数据。",
+    "- [Research brief with the two top tens by net gain](" + site + "data/2026-12-25-to-27.en.md): Markdown, row IDs, limitations and source data.",
+    "- [三日复测简报与榜单编号](" + site + "data/2026-12-25-to-27.zh.md)",
     "- [All archive URLs](" + site + "sitemap.xml)",
     "- [Latest rankings](" + app + "/en/)",
     "",

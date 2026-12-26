@@ -519,6 +519,39 @@ section[id],
 .reading .cta {
   margin: 18px 0 6px;
 }
+.sample-comparison {
+  margin: 24px 0 18px;
+  max-width: 50rem;
+}
+.sample-comparison a,
+.sample-comparison img {
+  display: block;
+}
+.sample-comparison img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+}
+.sample-comparison figcaption {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  color: var(--sub);
+}
+.study-downloads {
+  margin: 18px 0;
+  row-gap: 12px;
+}
+.study-downloads a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.study-downloads .cta {
+  margin: 0;
+  color: var(--paper);
+  text-decoration: none;
+}
 .context:not(.notes),
 .hint,
 .adjacent,
@@ -534,7 +567,19 @@ section[id],
   font-size: 14px;
   margin-right: 4px;
 }
-.adjacent summary {
+.study-entries {
+  margin: 12px 0 22px;
+}
+.study-entries summary {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--tint);
+  font-weight: 600;
+  width: fit-content;
+  max-width: 100%;
+}
+.adjacent summary,
+.study-entries summary {
   cursor: pointer;
   color: var(--accent);
 }
