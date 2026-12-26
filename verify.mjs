@@ -228,6 +228,29 @@ for (const file of files) {
     assert.equal(csv.length, 479);
     assert(csv.slice(1).every((r) => /^\d+(,\d+){4}$/.test(r)));
     assert(html.includes("66,584") && html.includes("51,972"));
+    const supplement = data.hasPart;
+    assert.equal(supplement["@type"], "Dataset");
+    assert.equal(supplement.url, url + "#follow-up");
+    assert.equal(supplement.temporalCoverage, "2026-12-25/2026-12-27");
+    assert(
+      html.includes('id="follow-up"') && html.includes('href="#follow-up"'),
+    );
+    const panel = supplement.distribution.contentUrl;
+    assert(
+      panel.startsWith(root + "data/") && html.includes('href="' + panel + '"'),
+    );
+    const observations = read(panel.slice(root.length)).trim().split(/\r?\n/);
+    assert.equal(observations.length, csv.length);
+    assert.equal(
+      observations[0],
+      "entry," + supplement.variableMeasured.join(","),
+    );
+    for (const [i, row] of observations.slice(1).entries()) {
+      assert(/^\d+(,\d+){7}$/.test(row));
+      const [entry, first, second, , before, after] = row.split(",");
+      assert.equal([entry, first, second, before, after].join(","), csv[i + 1]);
+    }
+    assert(html.includes("4,057") && html.includes("1,652"));
   } else if (key === "trends/" && !entity) {
     assert.equal(data["@type"], "WebPage");
     assert(html.includes("research/2026-12-26/"));

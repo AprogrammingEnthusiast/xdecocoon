@@ -28,6 +28,7 @@ Run `node verify.mjs` after generation. The hourly workflow skips unchanged snap
 - [作者索引](https://articles.xdecocoon.com/authors/)和[行业索引](https://articles.xdecocoon.com/industries/)都能直接到达文章。只有一篇收录的作者链接到该篇文章。行业可重叠。
 - [每日收藏变化](https://articles.xdecocoon.com/trends/)使用最近可配对的北京时间相邻两天，有全量更新记录时不计入尚在更新的新一天。负数保留，漏采不当作零。
 - [固定样本研究](https://articles.xdecocoon.com/research/2026-12-26/)使用 2026 年 12 月 25 日至 26 日的两次观测。CSV 只有行号和计数。用期末减期初并按结果降序，比较前十条记录的行号和原始 1–10 行，即可复核榜单交集。
+- [12 月 27 日复测](https://articles.xdecocoon.com/research/2026-12-26/#follow-up)保留这 478 篇长文的原行号。可下载[三日数据](https://articles.xdecocoon.com/data/2026-12-25-to-27.csv)复算每个区间的收藏净变化。最后一列为各篇文章后两次采样的实际间隔秒数。
 - 文章摘要为本站导读，作者和发布时间归属于 X 原文。引用观点请链接到原作者。引用数据请注明本站页面、采样日期和样本范围。
 
 ## Reproducibility

@@ -71,6 +71,49 @@ export function compare(rows) {
       all.length >= 10 ? top.filter((a) => cohort.has(a)).length : null,
   };
 }
+// Entry numbers are stable across both datasets. The follow-up never fills
+// missing rows from the rolling feed or changes the first study's sample.
+export function followUp(csv, study) {
+  const [fields, ...lines] = csv.trim().split(/\r?\n/);
+  const columns = fields.split(",");
+  if (
+    fields !==
+      "entry,bookmarks_20261225,bookmarks_20261226,bookmarks_20261227,views_20261225,views_20261226,views_20261227,seconds_26_to_27" ||
+    lines.length !== study.pairs.length
+  )
+    throw Error("Unexpected follow-up data");
+  const seconds = [];
+  const rows = lines.map((line, i) => {
+    const [entry, a, b, c, d, e, f, elapsed] = line.split(",").map(Number);
+    if (
+      !/^\d+(,\d+){7}$/.test(line) ||
+      entry !== i + 1 ||
+      ![a, b, d, e].every((n, j) => n === study.pairs[i][j]) ||
+      !validCount(elapsed) ||
+      !elapsed
+    )
+      throw Error("Follow-up does not match original entry " + (i + 1));
+    seconds.push(elapsed);
+    return { id: String(entry), values: [b, c, e, f] };
+  });
+  const earlier = compare(
+    study.pairs.map((values, i) => ({ id: String(i + 1), values })),
+  );
+  const later = compare(rows);
+  const overlap = (a, b) => {
+    const ids = new Set(a.slice(0, 10).map((r) => r.id));
+    return b.slice(0, 10).filter((r) => ids.has(r.id)).length;
+  };
+  return {
+    columns,
+    later,
+    totalRetained: overlap(earlier.cumulative, later.cumulative),
+    gainRetained: overlap(earlier.change, later.change),
+    minSeconds: Math.min(...seconds),
+    maxSeconds: Math.max(...seconds),
+  };
+}
+
 export function daily(items, full) {
   const completed = Number.isSafeInteger(full) && full > 0 ? dayAt(full) : null;
   const byDay = new Map();

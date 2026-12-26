@@ -13,6 +13,7 @@ import {
 import {
   compare,
   daily,
+  followUp,
   groupStats,
   ranks,
   relatedIndex,
@@ -55,6 +56,12 @@ const { items, industryNames = {}, rules, full, partial } = await load();
 const study = JSON.parse(
   readFileSync(new URL("./research/2026-12-26.json", import.meta.url), "utf8"),
 );
+const panelCsv = readFileSync(
+  new URL("./research/2026-12-27.csv", import.meta.url),
+  "utf8",
+);
+const panel = followUp(panelCsv, study);
+const panelPath = "data/2026-12-25-to-27.csv";
 if (
   !Array.isArray(items) ||
   !items.length ||
@@ -100,6 +107,7 @@ const revision = digest(
     full,
     partial,
     study,
+    panelCsv,
   }),
 );
 const previous = await readPrevious(site);
@@ -193,6 +201,7 @@ if (proof) {
     throw Error("Invalid IndexNow configuration");
   emit(proof + ".txt", proof);
 }
+emit(panelPath, panelCsv.trim().replace(/\r?\n/g, "\r\n") + "\r\n");
 emit(
   csvPath,
   [
@@ -826,6 +835,8 @@ ${main}
     post,
     report,
     study,
+    panel,
+    panelPath,
     historical,
     researchPath,
     csvPath,
@@ -1033,8 +1044,11 @@ emit(
       site +
       "en/" +
       researchPath +
-      "): frozen comparison of 2026-12-25 and 2026-12-26. Includes a CSV.",
-    "- [478 篇 X 长文样本研究](" + site + researchPath + ")",
+      "): original December 25–26, 2026 comparison and December 27 follow-up on the same articles. Both CSV downloads use the original row numbers.",
+    "- [478 篇 X 长文样本研究](" +
+      site +
+      researchPath +
+      ")：附原始两日数据及 12 月 27 日同样本复测的三日数据。",
     "- [All archive URLs](" + site + "sitemap.xml)",
     "- [Latest rankings](" + app + "/en/)",
     "",

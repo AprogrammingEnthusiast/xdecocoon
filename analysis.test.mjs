@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   daily,
   compare,
+  followUp,
   ranks,
   groupStats,
   median,
@@ -113,6 +114,40 @@ import {
   matchingHistory,
   coverThumbnail,
 } from "./publishing.mjs";
+test("A third observation preserves all original entry numbers and rankings", () => {
+  const study = JSON.parse(
+    readFileSync(new URL("./research/2026-12-26.json", import.meta.url)),
+  );
+  const csv = readFileSync(
+    new URL("./research/2026-12-27.csv", import.meta.url),
+    "utf8",
+  );
+  const observations = followUp(csv, study);
+  const { later } = observations;
+  assert.deepEqual(
+    [later.total, later.rising, later.flat, later.falling, later.intersection],
+    [478, 177, 121, 180, 1],
+  );
+  assert.equal(observations.totalRetained, 10);
+  assert.equal(observations.gainRetained, 6);
+  assert.deepEqual(
+    later.top.map((r) => Number(r.id)),
+    [3, 51, 12, 126, 136, 56, 69, 33, 319, 125],
+  );
+  assert.equal(later.top[1].delta, 4057);
+  assert.equal(later.cumulative[39].id, "51");
+  assert(later.change[9].delta > later.change[10].delta);
+  assert(later.cumulative[9].after > later.cumulative[10].after);
+  assert.deepEqual(
+    [observations.minSeconds, observations.maxSeconds],
+    [86411, 86909],
+  );
+  assert.throws(() => followUp(csv.replace(/^1,\d+,/m, "1,0,"), study));
+  assert.throws(() => followUp(csv.replace(/^2,/m, "1,"), study));
+  assert.throws(() =>
+    followUp(csv.trim().split("\n").slice(0, -1).join("\n"), study),
+  );
+});
 test("A partial edge update cannot assign the wrong dates to the next build", async () => {
   const log = [];
   const versions = [
