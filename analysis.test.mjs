@@ -110,8 +110,49 @@ import {
   editorialContent,
   excerpt,
   pageRecord,
+  matchingHistory,
   coverThumbnail,
 } from "./publishing.mjs";
+test("A partial edge update cannot assign the wrong dates to the next build", async () => {
+  const log = [];
+  const versions = [
+    { pageHistory: true, revision: "first" },
+    { revision: "second", pages: {} },
+    { pageHistory: true, revision: "second" },
+    {
+      revision: "second",
+      pages: { article: ["hash", "2025-01-01T00:00:00Z"] },
+    },
+  ];
+  const result = await matchingHistory(
+    async (file) => {
+      log.push(file);
+      return versions.shift();
+    },
+    async (ms) => log.push(ms),
+  );
+  assert.deepEqual(result.pages.article, ["hash", "2025-01-01T00:00:00Z"]);
+  assert.deepEqual(log, [
+    "archive-index.json",
+    "page-history.json",
+    5000,
+    "archive-index.json",
+    "page-history.json",
+  ]);
+  let count = 0;
+  await assert.rejects(
+    matchingHistory(
+      async () => ({ pageHistory: true, revision: String(++count), pages: {} }),
+      async () => {},
+    ),
+    /versions differ/,
+  );
+  assert.equal(count, 4);
+  assert.deepEqual(
+    await matchingHistory(async () => ({ pageHistory: false })),
+    {},
+  );
+});
 test("Use a smaller X card image while preserving custom sources", () => {
   const source = "https://pbs.twimg.com/media/X_1-P.jpg";
   assert.equal(

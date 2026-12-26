@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { digest } from "./publishing.mjs";
 import { feedLimit } from "./feed.mjs";
 import { readFileSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 const root = (
@@ -17,7 +18,12 @@ const files = readdirSync("_dist", { recursive: true }).filter((f) =>
 assert(urls.size > 0);
 assert.equal(sitemap.length, urls.size, "Duplicate sitemap entry");
 assert.equal(files.length, urls.size);
-const { ids, revision } = JSON.parse(read("archive-index.json"));
+const { ids, revision, sitemapDigest } = JSON.parse(read("archive-index.json"));
+assert.equal(
+  sitemapDigest,
+  digest(read("sitemap.xml")),
+  "Sitemap version differs from archive manifest",
+);
 assert.match(revision, /^[a-f0-9]{64}$/);
 assert(ids.length > 0);
 assert.equal(ids.length, new Set(ids).size);

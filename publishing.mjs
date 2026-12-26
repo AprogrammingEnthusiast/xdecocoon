@@ -1,9 +1,23 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { setTimeout as wait } from "node:timers/promises";
 
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
 export const timestamp = (date) => date.toISOString().replace(/\.\d{3}Z$/, "Z");
+// The CDN can serve the old manifest beside the new history while
+// Pages propagates a deployment. Re-read both before omitting timestamps.
+export async function matchingHistory(read, pause = wait) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await pause(5000);
+    const prior = await read("archive-index.json");
+    if (!prior.pageHistory) return {};
+    const record = await read("page-history.json");
+    if (prior.revision && record.revision === prior.revision && record.pages)
+      return record;
+  }
+  throw Error("Archive versions differ");
+}
 export async function readPrevious(site) {
   if (process.env.ARCHIVE_PREVIOUS && !process.env.GITHUB_ACTIONS)
     return JSON.parse(readFileSync(process.env.ARCHIVE_PREVIOUS, "utf8"));
@@ -18,12 +32,7 @@ export async function readPrevious(site) {
     return response.json();
   };
   try {
-    const prior = await read("archive-index.json");
-    if (!prior.pageHistory) return {};
-    const record = await read("page-history.json");
-    if (record.revision !== prior.revision || !record.pages)
-      throw Error("Archive versions differ");
-    return record;
+    return await matchingHistory(read);
   } catch {
     // Do not present a failed metadata fetch as an edit to every page.
     // Prefer the latest public entries even if some timestamps must be omitted.

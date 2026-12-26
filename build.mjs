@@ -982,21 +982,20 @@ ${main}
     articleFeed({ items, base, app, pages, lang, topic: topicName }),
   );
 }
-emit(
-  "sitemap.xml",
+const sitemapXml =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    links
-      .map(
-        (url) =>
-          "<url><loc>" +
-          e(url) +
-          "</loc>" +
-          (pages[url][1] ? "<lastmod>" + pages[url][1] + "</lastmod>" : "") +
-          "</url>",
-      )
-      .join("\n") +
-    "\n</urlset>",
-);
+  links
+    .map(
+      (url) =>
+        "<url><loc>" +
+        e(url) +
+        "</loc>" +
+        (pages[url][1] ? "<lastmod>" + pages[url][1] + "</lastmod>" : "") +
+        "</url>",
+    )
+    .join("\n") +
+  "\n</urlset>";
+emit("sitemap.xml", sitemapXml);
 emit(
   "robots.txt",
   "User-agent: *\nAllow: /\nSitemap: " + site + "sitemap.xml\n",
@@ -1061,6 +1060,7 @@ emit(
   "archive-index.json",
   JSON.stringify({
     revision,
+    sitemapDigest: digest(sitemapXml),
     ids: items.map((a) => a.id),
     sections: sectionsAvailable,
     pageHistory: true,
