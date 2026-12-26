@@ -12,6 +12,7 @@ const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 const urls = new Set(sitemap);
 assert(read("robots.txt").includes("Sitemap: " + root + "sitemap.xml"));
 assert(read("llms.txt").includes(root + "sitemap.xml"));
+assert.match(read("llms.txt"), /free to browse/i);
 const files = readdirSync("_dist", { recursive: true }).filter((f) =>
   f.endsWith("index.html"),
 );
@@ -153,6 +154,13 @@ for (const file of files) {
   }
   assert.equal(data.inLanguage, en ? "en" : "zh-CN");
   assert.equal(data.inLanguage, single(/<html lang="([^"]+)"/g));
+  assert.equal(data.isPartOf.name, "xdeCocoon");
+  assert.equal(data.isPartOf.isAccessibleForFree, true);
+  if (url === root || url === root + "en/") {
+    assert.equal(data.isAccessibleForFree, true);
+    assert.match(data.description, en ? /free/i : /免费/);
+    assert.match(data.name, en ? /^xdeCocoon / : /^X破茧 xdeCocoon /);
+  }
   assert(!html.includes(".up.railway.app/"), url);
   const dests = new Set();
   for (const [, dest] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {

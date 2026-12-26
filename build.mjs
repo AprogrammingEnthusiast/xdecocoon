@@ -357,17 +357,21 @@ for (const en of [false, true]) {
       inLanguage: lang,
       name: title,
       description,
+      // Access to the archive is independent of any restrictions on X.
+      ...(path === "" ? { isAccessibleForFree: true } : {}),
       isPartOf: {
         "@type": "WebSite",
         "@id": site + "#website",
         url: site,
         name: "xdeCocoon",
         alternateName: "X破茧",
+        isAccessibleForFree: true,
         inLanguage: ["zh-CN", "en"],
         isPartOf: {
           "@type": "WebSite",
           "@id": app + "/#website",
           name: "xdeCocoon",
+          isAccessibleForFree: true,
           url: app + "/",
         },
       },
@@ -543,8 +547,8 @@ ${main}
     }
   }
   const desc = t(
-    `X破茧按行业和作者整理了 ${items.length} 篇 X 原生长文。可查中英文摘要、原文链接和每日收藏变化，比较 ${byAuthor.size} 位作者的文章。`,
-    `Explore ${items.length} long-form X Articles by ${byAuthor.size} authors. Browse bilingual summaries by industry, compare daily bookmark changes and open the original posts.`,
+    `X破茧收录了 ${byAuthor.size} 位作者的 ${items.length} 篇 X 原生长文。可按行业免费浏览中英文导读，比较每日收藏变化，前往 X 阅读原文。`,
+    `Browse free bilingual summaries of ${items.length} X Articles by ${byAuthor.size} authors. Explore topics, compare daily bookmark changes and open the originals on X.`,
   );
   const chips = (sets) =>
     `<nav class="tags topics" aria-label="${topicLabel}">${sets.map(([k, g]) => `<a href="${base}${topic(k)}">${e(topicName(k))}<span>${g.length}</span></a>`).join("")}${sectionLink("industries/", t("全部行业", "All topics") + " ↗")}</nav>`;
@@ -557,8 +561,8 @@ ${main}
       )}</span>${guideLink}</aside>`
     : '<aside class="callout">' + guideLink + "</aside>";
   const title = t(
-    "X 长文行业与作者索引 · X破茧 | xdeCocoon",
-    "X Article Archive by Author and Industry | xdeCocoon",
+    "X破茧 xdeCocoon | X 长文行业与作者索引",
+    "xdeCocoon | X Article Archive by Author and Industry",
   );
   publishList(
     "",
@@ -690,8 +694,8 @@ ${main}
     [
       t("X破茧是什么？", "What is xdeCocoon?"),
       t(
-        "X破茧（xdeCocoon）独立整理 X 原生长文。读者可以按行业和作者查看导读，比较收藏和曝光，或回到 X 阅读原文。本站和 X 无隶属关系。主站提供搜索、个人收藏和交互趋势，文章站提供可以直接引用的公开摘要页。",
-        "xdeCocoon is an independent bilingual index of long-form X Articles. Browse by author or industry and return to X to read the original. The live site provides search, personal bookmarks and interactive trends. This archive provides public summaries and data with stable links. xdeCocoon is not affiliated with X.",
+        "X破茧（xdeCocoon）独立整理 X 原生长文，与 X 无隶属关系。无需登录即可免费浏览中英文导读、按行业和作者查找文章、比较收藏和曝光变化。主站支持搜索和交互趋势，登录 Google 账号后可免费使用个人收藏夹。文章站提供可引用的导读页和采样数据。原文在 X 上阅读，访问权限由 X 和原作者决定。",
+        "xdeCocoon is an independent bilingual index of long-form X Articles. It is not affiliated with X. You can browse summaries by topic or author and compare bookmarks and views for free without signing in. The main site offers search and interactive charts. Google sign-in enables a free personal reading list. This archive provides stable links to summaries and dated observations. Access to the originals on X depends on X and the authors.",
       ),
     ],
     [
@@ -1005,7 +1009,7 @@ emit(
   [
     "# xdeCocoon · X破茧",
     "",
-    "> Bilingual archive of selected long-form X Articles. Rank is by bookmarks within this collection only. Attribute opinions to the original author on X. When citing a metric, include its sample time (UTC+8) and link to the article entry. Summaries may be AI-assisted.",
+    "> xdeCocoon is a bilingual archive of selected long-form X Articles. Summaries and dated metrics are free to browse without signing in. Access to the originals on X may vary. Rank is by bookmarks within this collection only. Attribute opinions to the original author on X. When citing a metric, include its sample time (UTC+8) and link to the article entry. Summaries may be AI-assisted.",
     "",
     "## Browse",
     "- [中文长文索引](" + site + ")",
