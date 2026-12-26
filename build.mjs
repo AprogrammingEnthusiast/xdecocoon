@@ -1,4 +1,12 @@
-import { mkdirSync, existsSync, writeFileSync, cpSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  appendFileSync,
+  mkdirSync,
+  existsSync,
+  writeFileSync,
+  cpSync,
+  rmSync,
+} from "node:fs";
 const site = (
   process.env.SITE_URL || "https://aprogrammingenthusiast.github.io/xdecocoon/"
 ).replace(/\/*$/, "/");
@@ -51,6 +59,38 @@ items.sort(
     b.added - a.added ||
     Number(BigInt(b.id) - BigInt(a.id)),
 );
+// Only hash source data. Link availability is published by this archive itself.
+const revision = createHash("sha256")
+  .update(
+    JSON.stringify({
+      site,
+      app,
+      generator: process.env.GITHUB_SHA,
+      items: items.map(({ archived, mini, ...article }) => article),
+      industryNames,
+      rules,
+    }),
+  )
+  .digest("hex");
+if (process.env.GITHUB_EVENT_NAME === "schedule" && process.env.GITHUB_OUTPUT) {
+  let published;
+  try {
+    const response = await fetch(site + "archive-index.json", {
+      signal: AbortSignal.timeout(10000),
+      redirect: "error",
+    });
+    if (response.ok) published = await response.json();
+  } catch {
+    console.warn("Cannot confirm published revision. Rebuilding.");
+  }
+  if (
+    published?.revision === revision &&
+    published.ids?.length === items.length
+  ) {
+    console.log("Archive is up to date.");
+    process.exit(0);
+  }
+}
 const out = "_dist/";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
@@ -207,7 +247,11 @@ for (const en of [false, true]) {
     const head =
       '<!doctype html>\n<html lang="' +
       lang +
-      '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
+      '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      (path === "" && !en
+        ? '<meta name="google-site-verification" content="fGJ1lLD5YXn6pnaRqWQ3TIGWa8YZrOKuS_yiaqdOHVw" /><meta name="msvalidate.01" content="99C1337491468209804A4CEFF71ED81D" />'
+        : "") +
+      "<title>" +
       e(title) +
       '</title><meta name="description" content="' +
       e(desc) +
@@ -729,6 +773,12 @@ emit(
   ].join("\n"),
 );
 emit(".nojekyll", "");
+emit(
+  "archive-index.json",
+  JSON.stringify({ revision, ids: items.map((a) => a.id) }),
+);
+if (process.env.GITHUB_OUTPUT)
+  appendFileSync(process.env.GITHUB_OUTPUT, "built=true\n");
 console.log(
   links.length +
     " pages · " +

@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '23 21 * * *'
+    - cron: '17 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -12,6 +12,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    outputs:
+      built: ${{ steps.archive.outputs.built }}
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      APP_URL: ${{ vars.APP_URL }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,20 +26,21 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-      - name: Generate and verify bilingual HTML
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
-          APP_URL: ${{ vars.APP_URL }}
-        run: |
-          node build.mjs
-          node verify.mjs
+      - name: Generate bilingual HTML if changed
+        id: archive
+        run: node build.mjs
+      - name: Verify archive and bilingual links
+        if: steps.archive.outputs.built == 'true'
+        run: node verify.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.archive.outputs.built == 'true'
         with:
           path: _dist
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: build
+    if: needs.build.outputs.built == 'true'
     permissions:
       pages: write
       id-token: write

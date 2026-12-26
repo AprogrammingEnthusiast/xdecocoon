@@ -14,6 +14,26 @@ const files = readdirSync("_dist", { recursive: true }).filter((f) =>
 assert(urls.size > 0);
 assert.equal(sitemap.length, urls.size, "Duplicate sitemap entry");
 assert.equal(files.length, urls.size);
+const { ids, revision } = JSON.parse(read("archive-index.json"));
+assert.match(revision, /^[a-f0-9]{64}$/);
+assert(ids.length > 0);
+assert.equal(ids.length, new Set(ids).size);
+assert.equal(
+  sitemap.filter((u) => u.startsWith(root + "articles/")).length,
+  ids.length,
+);
+for (const id of ids)
+  for (const lang of ["", "en/"]) {
+    assert(
+      urls.has(root + lang + "articles/" + id + "/"),
+      "Missing translation for " + id,
+    );
+  }
+for (const key of ["google-site-verification", "msvalidate.01"])
+  assert(
+    read("index.html").split('name="' + key + '" content="').length === 2,
+    key,
+  );
 const nav = new Map(),
   titles = new Map(),
   descriptions = new Map();
