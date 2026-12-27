@@ -109,6 +109,7 @@ test("The published study can be independently reconstructed", () => {
 });
 import {
   editorialContent,
+  topicNames,
   excerpt,
   pageRecord,
   matchingHistory,
@@ -239,6 +240,27 @@ test("Localized cover actions do not redate pages or mask title changes", () => 
       old,
     );
   }
+});
+test("Byline semantics preserve dates without hiding changes of author", () => {
+  const markup = '<div class="by"><a rel="author" href="https://x.com/a">A</a></div>';
+  const past = markup.replace(' rel="author"', "");
+  assert.equal(editorialContent(markup), past);
+  assert.notEqual(editorialContent(markup.replace("/a\"", "/b\"")), past);
+});
+test("Case-only topic collisions keep separate labels and stable primary titles", () => {
+  const label = topicNames(
+    ["增长营销", "心理学", "成长营销", "营销"],
+    (key) => ({
+      增长营销: "Growth marketing",
+      成长营销: "Growth Marketing",
+      心理学: "Psychology",
+      营销: "Growth  Marketing",
+    })[key],
+  );
+  assert.equal(label("增长营销"), "Growth marketing");
+  assert.equal(label("成长营销"), "Growth Marketing (成长营销)");
+  assert.equal(label("营销"), "Growth  Marketing (营销)");
+  assert.equal(label("心理学"), "Psychology");
 });
 test("Sitemap dates follow significant content and handle a missing prior build", () => {
   const a = "2026-01-02T10:00:00Z",

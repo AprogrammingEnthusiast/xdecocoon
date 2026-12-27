@@ -5,6 +5,7 @@ import { readFileSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 const root = (
   process.env.SITE_URL || "https://articles.xdecocoon.com/"
 ).replace(/\/*$/, "/");
+const publisherUrl = (process.env.APP_URL || "https://xdecocoon.com").replace(/\/*$/, "/");
 const read = (path) => readFileSync("_dist/" + path, "utf8");
 const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (m) => m[1],
@@ -150,6 +151,17 @@ for (const file of files) {
   assert.equal(data.url, url);
   assert.equal(data["@id"], url + "#webpage");
   assert.equal(data.isPartOf["@id"], root + "#website");
+  const publisher = data.isPartOf.publisher;
+  assert.equal(publisher?.["@type"], "Organization", url);
+  assert.equal(publisher["@id"], publisherUrl + "#publisher");
+  assert.equal(publisher.url, publisherUrl);
+  assert.equal(publisher.name, "xdeCocoon");
+  assert.equal(publisher.logo, icon);
+  assert.equal(data.publisher["@id"], publisher["@id"]);
+  assert(!JSON.stringify(publisher).includes("x.com/"), url);
+  assert(!html.includes('name="twitter:site"'));
+  for (const [byline] of html.matchAll(/<div class="by"><a\b[^>]*>/g))
+    assert(byline.includes('rel="author"'), url);
   assert.equal(single(/<meta property="og:url" content="([^"]+)"/g), url);
   assert.equal(
     single(/<meta name="twitter:image" content="([^"]+)"/g),
@@ -219,6 +231,8 @@ for (const file of files) {
         !html.includes('width="800" height="450"'),
     );
     assert(!data.author && !data.datePublished);
+    assert(html.includes('rel="author" href="' + source.creator.url + '"'), url);
+    assert.notEqual(source.creator["@id"], publisher["@id"]);
     assert.equal(
       source.url,
       source.creator.url + "/status/" + key.split("/")[1],
@@ -237,6 +251,7 @@ for (const file of files) {
   } else if (key === "guides/find-x-articles/") {
     assert.equal(entity["@type"], "Article");
     assert.equal(entity.author.name, "xdeCocoon");
+    assert.equal(entity.author["@id"], publisher["@id"]);
     assert.equal(entity.mainEntityOfPage["@id"], data["@id"]);
     assert(dests.has(entity.citation));
     assert(html.includes("#sort=new&amp;range=7"));
@@ -249,6 +264,7 @@ for (const file of files) {
     assert(html.includes('href="' + entity.image + '" download'));
     assert.equal(entity.image, data.primaryImageOfPage.url);
     assert.equal(entity["@type"], "Dataset");
+    assert.equal(entity.creator["@id"], publisher["@id"]);
     const file = entity.distribution.contentUrl;
     assert(
       file.startsWith(root + "data/") && html.includes('href="' + file + '"'),
@@ -259,6 +275,7 @@ for (const file of files) {
     assert(html.includes("66,584") && html.includes("51,972"));
     const supplement = data.hasPart;
     assert.equal(supplement["@type"], "Dataset");
+    assert.equal(supplement.creator["@id"], publisher["@id"]);
     assert.equal(supplement.url, url + "#follow-up");
     assert.equal(supplement.temporalCoverage, "2026-12-25/2026-12-27");
     const locale = en ? "en" : "zh";
@@ -388,6 +405,7 @@ for (const prefix of ["", "en/"]) {
 }
 assert.deepEqual(feeds[0], feeds[1]);
 const guide = read("llms.txt");
+assert(guide.includes("Author profiles on X identify the original writers"));
 for (const path of ["method/", "en/method/", "sitemap.xml"])
   assert(guide.includes(root + path));
 for (const [, dest] of guide.matchAll(/\]\((https:[^)]+)\)/g))

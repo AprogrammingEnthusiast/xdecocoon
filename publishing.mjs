@@ -74,6 +74,7 @@ export function editorialContent(value) {
   // Our generated link labels restate the adjacent title and destination.
   // Both are already hashed; do not redate an entire catalog for this change.
   return value
+    .replaceAll('<div class="by"><a rel="author" ', '<div class="by"><a ')
     .replace(
       /<img alt="(?:查看《[^"]*》的摘要与趋势|View the summary and trends for “[^"]*”)" width="640"/g,
       '<img alt="" width="640"',
@@ -82,6 +83,19 @@ export function editorialContent(value) {
       /(src="https:\/\/pbs\.twimg\.com\/media\/[\w-]+)\?format=(jpg|png)&amp;name=small"/g,
       '$1.$2"',
     );
+}
+// Topics are ordered by size. Keep the established label for the largest
+// collection and qualify colliding translations with the original topic.
+export function topicNames(keys, translate) {
+  const seen = new Set();
+  const names = new Map();
+  for (const key of keys) {
+    const name = translate(key);
+    const folded = name.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
+    names.set(key, seen.has(folded) ? name + " (" + key + ")" : name);
+    seen.add(folded);
+  }
+  return (key) => names.get(key) ?? translate(key);
 }
 export function excerpt(value, max) {
   const s = String(value).trim().replace(/\s+/gu, " ");

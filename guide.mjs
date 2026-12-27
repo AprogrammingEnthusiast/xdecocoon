@@ -3,7 +3,7 @@
 export const guidePath = "guides/find-x-articles/";
 
 export function publishGuide({
-  app,
+  publisher,
   base,
   live,
   t,
@@ -201,7 +201,7 @@ export function publishGuide({
         headline: title,
         description: answer,
         image: homeImage,
-        author: { "@type": "Organization", name: "xdeCocoon", url: app + "/" },
+        author: publisher,
         citation: base + researchPath,
         inLanguage: t("zh-CN", "en"),
       },

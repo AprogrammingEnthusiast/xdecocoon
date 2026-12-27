@@ -7,6 +7,7 @@ import {
   pageRecord,
   coverThumbnail,
   editorialContent,
+  topicNames,
   timestamp,
   excerpt,
 } from "./publishing.mjs";
@@ -38,6 +39,14 @@ const app = (process.env.APP_URL || "https://xdecocoon.com").replace(
   /\/+$/,
   "",
 );
+const publisher = {
+  "@type": "Organization",
+  "@id": app + "/#publisher",
+  name: "xdeCocoon",
+  alternateName: "X破茧",
+  url: app + "/",
+  logo: icon,
+};
 if (
   !/^https:\/\/[a-zA-Z0-9.-]+\/[a-zA-Z0-9./_-]*$/.test(site) ||
   !/^https:\/\/[a-zA-Z0-9.-]+$/.test(app)
@@ -258,7 +267,7 @@ for (const en of [false, true]) {
         ? base + author(a)
         : "https://x.com/" + a.handle;
     return (
-      '<div class="by"><a href="' +
+      '<div class="by"><a rel="author" href="' +
       href +
       '">' +
       e(a.name) +
@@ -297,13 +306,7 @@ for (const en of [false, true]) {
     sectionLink(researchPath, researchLabel),
     sectionLink("method/", t("收录方法", "Methodology")),
   ].join("");
-  const glossary = new Map();
-  for (const [k] of groups) {
-    const label = industry(k);
-    glossary.set(label, (glossary.get(label) || 0) + 1);
-  }
-  const topicName = (k) =>
-    glossary.get(industry(k)) > 1 ? industry(k) + " (" + k + ")" : industry(k);
+  const topicName = topicNames(groups.map(([key]) => key), industry);
   const numDate = (a) =>
     `<time datetime="${iso(a.sampled)}">${stamp(a.sampled)} UTC+8</time>`;
   const textOf = (a) =>
@@ -374,12 +377,14 @@ for (const en of [false, true]) {
       inLanguage: lang,
       name: title,
       description,
+      publisher: { "@id": publisher["@id"] },
       // Access to the archive is independent of any restrictions on X.
       ...(path === "" ? { isAccessibleForFree: true } : {}),
       isPartOf: {
         "@type": "WebSite",
         "@id": site + "#website",
         url: site,
+        publisher,
         name: "xdeCocoon",
         alternateName: "X破茧",
         image: icon,
@@ -388,6 +393,7 @@ for (const en of [false, true]) {
         isPartOf: {
           "@type": "WebSite",
           "@id": app + "/#website",
+          publisher: { "@id": publisher["@id"] },
           name: "xdeCocoon",
           isAccessibleForFree: true,
           url: app + "/",
@@ -714,8 +720,8 @@ ${main}
     [
       t("X破茧是什么？", "What is xdeCocoon?"),
       t(
-        "X破茧（xdeCocoon）独立整理 X 原生长文，与 X 无隶属关系。无需登录即可免费浏览中英文导读、按行业和作者查找文章、比较收藏和曝光变化。主站支持搜索和交互趋势，登录 Google 账号后可免费使用个人收藏夹。文章站提供可引用的导读页和采样数据。原文在 X 上阅读，访问权限由 X 和原作者决定。",
-        "xdeCocoon is an independent bilingual index of long-form X Articles. It is not affiliated with X. You can browse summaries by topic or author and compare bookmarks and views for free without signing in. The main site offers search and interactive charts. Google sign-in enables a free personal reading list. This archive provides stable links to summaries and dated observations. Access to the originals on X depends on X and the authors.",
+        "X破茧（xdeCocoon）独立整理 X 原生长文，与 X 无隶属关系。文章署名和 X 账号归原作者所有，X破茧发布导读、榜单与采样数据。无需登录即可免费浏览中英文导读、按行业和作者查找文章、比较收藏和曝光变化。主站支持搜索和交互趋势，登录 Google 账号后可免费使用个人收藏夹。原文在 X 上阅读，访问权限由 X 和原作者决定。",
+        "xdeCocoon is an independent bilingual index of long-form X Articles. It is not affiliated with X. Each byline identifies the original writer and their account on X. We publish summaries, rankings and dated observations. You can browse by topic or author and compare bookmarks and views for free without signing in. The main site offers search and interactive charts. Google sign-in enables a free personal reading list. Access to the originals on X depends on X and the authors.",
       ),
     ],
     [
@@ -814,7 +820,7 @@ ${main}
     method,
   );
   publishGuide({
-    app,
+    publisher,
     base,
     live,
     t,
@@ -836,7 +842,7 @@ ${main}
     studyImage,
     base,
     site,
-    app,
+    publisher,
     t,
     e,
     page,
@@ -924,7 +930,7 @@ ${main}
         ? sectionLink(author(a), t("作者的其他长文", "More by this author"))
         : `<a href="https://x.com/${a.handle}">${t("作者主页", "Author on X")} ↗</a>`;
     const source = `<a class="cta" rel="noopener noreferrer" href="${xurl(a)}">${sourceLabel}</a>`;
-    const byline = `<div class="by"><a href="https://x.com/${a.handle}">${e(a.name)} · @${a.handle}</a><span>${dateLabel} <time datetime="${iso(a.created)}">${e(a.date)}</time></span></div>`;
+    const byline = `<div class="by"><a rel="author" href="https://x.com/${a.handle}">${e(a.name)} · @${a.handle}</a><span>${dateLabel} <time datetime="${iso(a.created)}">${e(a.date)}</time></span></div>`;
     const artworkLabel = a.cover?.startsWith("/covers/")
       ? t(
           `X破茧为 @${a.handle} 的长文制作的标题卡`,
@@ -1033,6 +1039,8 @@ emit(
     "# xdeCocoon · X破茧",
     "",
     "> xdeCocoon is a bilingual archive of selected long-form X Articles. Summaries and dated metrics are free to browse without signing in. Access to the originals on X may vary. Rank is by bookmarks within this collection only. Attribute opinions to the original author on X. When citing a metric, include its sample time (UTC+8) and link to the article entry. Summaries may be AI-assisted.",
+    "",
+    "Author profiles on X identify the original writers. xdeCocoon publishes the summaries, rankings and research at " + app + "/ and " + site,
     "",
     "## Browse",
     "- [中文长文索引](" + site + ")",
