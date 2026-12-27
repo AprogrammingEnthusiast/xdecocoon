@@ -101,6 +101,7 @@ const nav = new Map(),
   titles = new Map(),
   descriptions = new Map();
 const warnings = [];
+const topicFeatures = new Map();
 function checkText(values, text, url) {
   assert(text?.trim(), url);
   const key = text.trim().replace(/\s+/g, " ").toLowerCase();
@@ -233,6 +234,10 @@ for (const file of files) {
     assert(!data.author && !data.datePublished);
     assert(html.includes('rel="author" href="' + source.creator.url + '"'), url);
     assert.notEqual(source.creator["@id"], publisher["@id"]);
+    const handle = new URL(source.creator.url).pathname.slice(1);
+    const link = publisherUrl + (en ? "en/" : "") +
+      "#q=" + encodeURIComponent("@" + handle) + "&amp;trend=" + key.split("/")[1];
+    assert(html.includes('href="' + link + '"'), url + " links to its own trend");
     assert.equal(
       source.url,
       source.creator.url + "/status/" + key.split("/")[1],
@@ -359,6 +364,32 @@ for (const file of files) {
     assert.equal(data["@type"], "AboutPage");
   } else {
     assert.equal(entity["@type"], "ItemList");
+    const guides = html.match(/<p class="reading-pair">(.+?)<\/p>/);
+    const changes = html.match(/<p class="topic-change">(.+?)<\/p>/);
+    if (guides || changes) {
+      assert.match(key, /^industries\/[^/]+\/$/);
+      assert(!(guides && changes), url);
+      const intro = (guides || changes)[1];
+      const companion = intro.match(/<a href="([^"]+)"/)?.[1];
+      const langRoot = root + (en ? "en/" : "");
+      if (companion) {
+        assert(companion.startsWith(langRoot), url);
+        assert(dests.has(companion), url);
+      }
+      if (guides) {
+        assert.equal(entity.numberOfItems, 1);
+        assert(companion && companion !== entity.itemListElement[0].url, url);
+        assert(html.includes(en ? "xdeCocoon · Reading guide" : "X破茧 · 专题导读"));
+      } else {
+        assert(entity.numberOfItems >= 2, url);
+        assert.match(intro, /\d{4}-\d\d-\d\d – \d{4}-\d\d-\d\d UTC\+8/);
+        const gain = /\(\+[\d,]+\)|（\+[\d,]+）/.test(intro);
+        assert.equal(!!companion, gain, url);
+      }
+      const targets = topicFeatures.get(key) || [];
+      targets.push([!!guides, companion?.slice(langRoot.length)]);
+      topicFeatures.set(key, targets);
+    }
     if (key === "trends/") {
       const langRoot = root + (en ? "en/" : "");
       assert(dests.has(langRoot + "guides/find-x-articles/"), url);
@@ -381,6 +412,10 @@ for (const file of files) {
     for (const row of entity.itemListElement)
       assert(dests.has(row.url), row.url);
   }
+}
+for (const [path, targets] of topicFeatures) {
+  assert.equal(targets.length, 2, path);
+  assert.deepEqual(targets[0], targets[1], path);
 }
 // Traverse actual hyperlinks from each index. Sitemap, canonical and language
 // alternates cannot conceal an orphaned page.

@@ -138,6 +138,28 @@ export function daily(items, full) {
     complete: !!completed,
   };
 }
+// Reuse daily()'s validated pairs and sort order. This avoids assigning
+// missing observations a zero or comparing different days across topics.
+export function topicChanges(report) {
+  const summaries = new Map();
+  if (!report?.complete) return summaries;
+  for (const row of report.change) {
+    for (const tag of new Set(row.article.tags)) {
+      if (!summaries.has(tag))
+        summaries.set(tag, { total: 0, rising: 0, leader: null, ties: 0 });
+      const group = summaries.get(tag);
+      group.total++;
+      if (row.delta <= 0) continue;
+      group.rising++;
+      group.leader ??= row;
+      if (row.delta === group.leader.delta) group.ties++;
+    }
+  }
+  for (const [tag, group] of summaries)
+    if (group.total < 2) summaries.delete(tag);
+  return summaries;
+}
+
 export function groupStats(rows) {
   const authors = new Set(),
     dates = [];

@@ -1,6 +1,7 @@
 import { guidePath, publishGuide } from "./guide.mjs";
 import { articleFeed } from "./feed.mjs";
 import { publishReports } from "./reports.mjs";
+import { readingPair } from "./readings.mjs";
 import {
   bookmarkRanges,
   digest,
@@ -15,6 +16,7 @@ import {
 import {
   compare,
   daily,
+  topicChanges,
   followUp,
   groupStats,
   ranks,
@@ -133,6 +135,7 @@ if (
 const pages = {},
   publishedAt = timestamp(new Date());
 const report = daily(items, full);
+const changes = topicChanges(report);
 const sectionsAvailable = [
   "industries",
   "authors",
@@ -484,7 +487,34 @@ ${main}
   const countLabel = (n, one, many) => n + " " + (n === 1 ? one : many);
   const dateSpan = (stats) =>
     stats.from === stats.to ? stats.to : stats.from + " – " + stats.to;
-  const context = (rows, key = null) => {
+  function dailyTopic(key) {
+    const group = changes.get(key);
+    if (!group) return "";
+    const { total, rising, leader, ties } = group;
+    const period = report.from + " – " + report.to + " UTC+8";
+    const line = rising
+      ? t(
+          `${period}，本专题有 ${num(total)} 篇连续两天采样，其中 ${num(rising)} 篇收藏增加。`,
+          `${period} · ${num(rising)} of the ${num(total)} articles measured on both days gained bookmarks.`,
+        )
+      : t(
+          `${period}，本专题连续两天采样的 ${num(total)} 篇长文中，没有文章的收藏数增加。`,
+          `${period} · None of the ${num(total)} articles measured on both days gained bookmarks.`,
+        );
+    let detail = "";
+    if (leader) {
+      const gain = num(leader.delta);
+      const label = ties === 1
+        ? t(`净增最多（+${gain}）`, `Largest net gain (+${gain})`)
+        : t(
+            `${num(ties)} 篇并列净增最多（+${gain}），其中一篇`,
+            `One of ${num(ties)} articles tied for the largest net gain (+${gain})`,
+          );
+      detail = " " + e(label) + " · " + sectionLink(post(leader.article), leader.article.title);
+    }
+    return `<p class="topic-change">${e(line)}${detail}</p>`;
+  }
+  const context = (rows, key = null, pair = null) => {
     const g = key ? groupInfo.get(key) : groupStats(rows);
     const related = new Map();
     for (const row of rows)
@@ -502,7 +532,10 @@ ${main}
             `目前只有一篇符合此分类的公开长文。采样时间为 ${stamp(rows[0].sampled)} UTC+8，样本不足以比较行业趋势。`,
             `Only one public article currently carries this label. It was sampled at ${stamp(rows[0].sampled)} UTC+8. One article cannot establish an industry trend.`,
           );
-    return `<aside class="context"><p>${e(text)}</p>
+    const alongside = pair
+      ? `<p class="reading-pair">${t("对照阅读", "Read alongside")} · ${sectionLink(pair.other ? post(pair.other) : researchPath, pair.label)}</p>`
+      : "";
+    return `<aside class="context"><p>${e(text)}</p>${alongside}${key ? dailyTopic(key) : ""}
     ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), g.newest.title)}</p>` : ""}
     ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
   };
@@ -692,13 +725,24 @@ ${main}
   for (const [k, g] of groups) {
     const label = topicName(k),
       stats = groupInfo.get(k);
-    const desc = t(
-      `${label}行业收录 ${g.length} 篇 X 长文，来自 ${stats.authors} 位作者。${g.length > 1 ? "收藏最多的是" : "目前收录"} @${g[0].handle} 的《${g[0].title}》。`,
-      `${label} on X. ${countLabel(g.length, "article", "articles")} by ${countLabel(stats.authors, "author", "authors")}. ${g.length > 1 ? "Most bookmarked" : "Selected post"} by @${g[0].handle} — ${g[0].title}`,
-    );
+    const pair = readingPair(k, g, byId, t);
+    const desc = pair
+      ? t(
+          `${label}专题 · 读 @${g[0].handle} 的 X 长文。${pair.question}`,
+          `${label} · A reading guide to an X Article by @${g[0].handle}. ${pair.question}`,
+        )
+      : t(
+          `${label}专题收录了 ${stats.authors} 位作者的 ${g.length} 篇 X 长文。${g.length > 1 ? "收藏最多的是" : "目前收录"} @${g[0].handle} 的《${g[0].title}》。`,
+          `${label} on X. ${countLabel(g.length, "article", "articles")} by ${countLabel(stats.authors, "author", "authors")}. ${g.length > 1 ? "Most bookmarked" : "Selected post"} by @${g[0].handle} — ${g[0].title}`,
+        );
+    const eyebrow = pair
+      ? t("X破茧 · 专题导读", "xdeCocoon · Reading guide")
+      : t("行业合集", "Topic collection");
     let extra = "";
     if (g.length === 1) {
-      const related = relatedTo(g[0], 3);
+      const related = relatedTo(g[0], 4)
+        .filter((a) => a.id !== pair?.other?.id)
+        .slice(0, 3);
       if (related.length)
         extra = `<details class="adjacent"><summary>${t("从这篇文章的其他行业继续阅读", "More from this article’s other topics")}</summary><ul>${related.map((a) => `<li>${sectionLink(post(a), a.title)}</li>`).join("")}</ul></details>`;
     }
@@ -707,8 +751,8 @@ ${main}
       label + t(" · X 长文精选 | X破茧", " · X Articles | xdeCocoon"),
       desc,
       crumbFor(label) +
-        hero(t("行业合集", "Topic collection"), label, desc) +
-        context(g, k) +
+        hero(eyebrow, label, pair?.question ?? desc) +
+        context(g, k, pair) +
         extra,
       g,
       label,
@@ -979,7 +1023,7 @@ ${main}
       <p>${comparison(a)}</p></section>${articleHistory(a)}
       <small>${t("来源为 X 原帖公开数据，经 FxEmbed 读取。排名仅限本站，采样时间可能不同，收藏相同的文章并列。", "Public post counts are read via FxEmbed. Ranks cover this archive only. Sampling times vary. Equal counts share a rank.")}</small>
       <nav class="buttons">${sectionLink("method/", t("数据来源与更正", "Sources and corrections"))}${sectionLink("trends/", dailyLabel)}
-      <a href="${live}#q=${encodeURIComponent("@" + a.handle)}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
+      <a href="${live}#q=${encodeURIComponent("@" + a.handle)}&amp;trend=${a.id}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
     let title =
       excerpt(a.title, en ? 65 : 52) + " · @" + a.handle + " | " + idName;
     if (descriptors.has(title.toLowerCase()))

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   daily,
+  topicChanges,
   compare,
   followUp,
   ranks,
@@ -14,6 +15,51 @@ import {
 } from "./analysis.mjs";
 import { readFileSync } from "node:fs";
 import { trendBrief } from "./reports.mjs";
+import { readingPair } from "./readings.mjs";
+
+test("Topic summaries use only matched posts in the closed daily comparison", () => {
+  const data = [
+    ["1", ["a", "a", "b"], 5, 8],
+    ["2", ["a", "c"], 100, 98],
+    ["3", ["a"], 9, 12],
+    ["4", ["c"], 4, 4],
+    ["5", ["d"], 50, 200],
+    ["6", ["d"], 20, 20],
+  ].map(([id, tags, before, after]) => ({
+    id, article: { id, tags }, values: [before, after, 12, 45],
+  }));
+  const report = { ...compare(data), complete: true };
+  const topics = topicChanges(report);
+  assert.equal(topics.size, 3);
+  assert(!topics.has("b"));
+  assert.equal(topics.get("a").total, 3);
+  assert.equal(topics.get("a").rising, 2);
+  assert.equal(topics.get("a").leader.id, "3");
+  assert.equal(topics.get("a").leader.delta, 3);
+  assert.equal(topics.get("a").ties, 2);
+  assert.deepEqual(topics.get("c"), { total: 2, rising: 0, leader: null, ties: 0 });
+  assert.equal(topics.get("d").ties, 1);
+  assert.equal(topicChanges({ ...report, complete: false }).size, 0);
+  assert.equal(topicChanges(null).size, 0);
+});
+
+test("A reading pair needs its original article and a published companion", () => {
+  const zh = (s) => s, en = (_, s) => s;
+  const source = { id: "2104223930253021355" };
+  const book = { id: "2130276085396889927" };
+  const articles = new Map([[book.id, book]]);
+  const guide = (key, rows, t) => readingPair(key, rows, articles, t);
+  assert.equal(guide("家庭教育", [source], zh).other, book);
+  assert.match(guide("家庭教育", [source], zh).question, /出门/);
+  assert.match(guide("家庭教育", [source], en).question, /morning/);
+  assert.equal(guide("家庭教育", [book], en), null);
+  assert.equal(guide("家庭教育", [source, book], zh), null);
+  assert.equal(guide("家庭关系", [source], en), null);
+  assert.equal(guide("其他", [source], zh), null);
+  const study = guide("数据统计", [{ id: "2099746344466579566" }], en);
+  assert.equal(study.other, null);
+  assert.match(study.label, /478/);
+});
 
 test("Growth summaries report paired changes, including tied leaders and days without gains", () => {
   const en = (zh, english) => english;

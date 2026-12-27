@@ -22,6 +22,8 @@ Run `node verify.mjs` after generation. The hourly workflow skips unchanged snap
 
 ## 数据与引用
 
+行业首页的净增对比只统计同一对采样日都有记录的文章。可比文章少于两篇时省略比较。并列首位会标明篇数，净增均不为正时不列领涨文章。部分只有一篇长文的专题配有独立的对照阅读问题，延伸阅读不计入专题条数。每篇导读的趋势入口会直接打开主站上相同原帖的图表。
+
 [订阅最新收录](https://articles.xdecocoon.com/feed.xml) · [New additions in English](https://articles.xdecocoon.com/en/feed.xml)
 
 两份 Atom 订阅源都按本站收录时间展示最近 50 篇公开长文。每条的固定标识是对应语言的摘要页地址，另附原帖链接。完整索引仍以站点地图为准。
@@ -34,6 +36,8 @@ Run `node verify.mjs` after generation. The hourly workflow skips unchanged snap
 - 文章摘要为本站导读，作者和发布时间归属于 X 原文。引用观点请链接到原作者。引用数据请注明本站页面、采样日期和样本范围。
 
 ## Reproducibility
+
+Topic comparisons reuse the same two closed sample dates as the daily report and require at least two matched articles. Where the largest gain is tied, the page names one example and reports the tie. Selected single-article topics have editorial reading questions. The companion text is separate from the topic count. A trend link opens the original post’s own chart on the live site.
 
 [Find X Articles by topic](https://articles.xdecocoon.com/en/guides/find-x-articles/) · [Daily comparison](https://articles.xdecocoon.com/en/trends/) · [Fixed cohort study](https://articles.xdecocoon.com/en/research/2026-12-26/) · [Source counts](https://articles.xdecocoon.com/data/2026-12-26.csv)
 

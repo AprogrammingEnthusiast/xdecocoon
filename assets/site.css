@@ -621,6 +621,19 @@ section[id],
 .context:not(.notes) > * + * {
   margin-top: 12px;
 }
+/* Keep wrapped article titles tappable between the lines on narrow screens. */
+.context:not(.notes) > p a {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+}
+.context:not(.notes) > p a:hover {
+  text-decoration-color: currentColor;
+}
 .context .tags strong {
   color: var(--ink);
   font-size: 14px;
