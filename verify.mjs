@@ -384,16 +384,28 @@ for (const file of files) {
 }
 // Traverse actual hyperlinks from each index. Sitemap, canonical and language
 // alternates cannot conceal an orphaned page.
-const visited = new Set();
+const distance = new Map();
 for (const prefix of ["", "en/"]) {
   const pending = new Set([root + prefix]);
+  distance.set(root + prefix, 0);
   for (const url of pending) {
-    visited.add(url);
-    for (const next of nav.get(url))
-      if (next.startsWith(root + "en/") === Boolean(prefix)) pending.add(next);
+    for (const next of nav.get(url)) {
+      if (next.startsWith(root + "en/") !== Boolean(prefix) || pending.has(next))
+        continue;
+      pending.add(next);
+      distance.set(next, distance.get(url) + 1);
+    }
   }
 }
-for (const url of urls) assert(visited.has(url), "Orphan page: " + url);
+for (const url of urls) {
+  assert(distance.has(url), "Orphan page: " + url);
+  if (/\/page\/\d+\/$/.test(url)) {
+    const collection = url.replace(/page\/\d+\/$/, "");
+    assert(nav.get(collection)?.has(url), "Missing range link: " + url);
+  }
+  assert(distance.get(url) <= 3, "Long archive path: " + url);
+}
+console.log("Maximum link depth:", Math.max(...distance.values()));
 const feeds = [];
 for (const prefix of ["", "en/"]) {
   const base = root + prefix;

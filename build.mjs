@@ -2,6 +2,7 @@ import { guidePath, publishGuide } from "./guide.mjs";
 import { articleFeed } from "./feed.mjs";
 import { publishReports } from "./reports.mjs";
 import {
+  bookmarkRanges,
   digest,
   readPrevious,
   pageRecord,
@@ -509,6 +510,30 @@ ${main}
     const size = 24;
     const count = Math.ceil(rows.length / size);
     const path = (i) => prefix + (i ? "page/" + (i + 1) + "/" : "");
+    // Short collections already link to every page from the first pager.
+    // Longer ones provide a direct, script-free path from their landing page.
+    const jumpLabel = t("按收藏数跳转", "Browse by bookmark count");
+    const ranges = count > 4
+      ? bookmarkRanges(rows, size).map(({ from, to, high, low }, n) => {
+          const position = from === to ? num(from) : num(from) + "–" + num(to);
+          const amount = high === low ? num(high) : num(low) + "–" + num(high);
+          const entry = t(
+            "第 " + position + " 篇",
+            (from === to ? "Entry " : "Entries ") + position,
+          );
+          const unit = t(
+            " 次收藏",
+            high === 1 && low === 1 ? " bookmark" : " bookmarks",
+          );
+          const content = `<small>${entry}</small><b>${amount}<span>${unit}</span></b>`;
+          return n === 0
+            ? `<span aria-current="page">${content}</span>`
+            : `<a href="${base}${path(n)}">${content}</a>`;
+        }).join("")
+      : "";
+    const jumps = ranges
+      ? `<details class="bookmark-ranges"><summary>${jumpLabel}</summary><nav aria-label="${jumpLabel}">${ranges}</nav></details>`
+      : "";
     for (let i = 0; i < count; i++) {
       const segment = rows.slice(size * i, size * (i + 1));
       const suffix = i
@@ -556,6 +581,7 @@ ${main}
       const body =
         intro +
         `<div class="line"><h2>${t("按收藏数排序", "Most bookmarked")}</h2><small>${range}</small></div>` +
+        (i === 0 ? jumps : "") +
         cards(segment, true) +
         pager;
       const json = collection(segment, post, (a) => a.title);

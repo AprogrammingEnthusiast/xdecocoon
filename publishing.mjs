@@ -5,6 +5,24 @@ import { setTimeout as wait } from "node:timers/promises";
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
 export const timestamp = (date) => date.toISOString().replace(/\.\d{3}Z$/, "Z");
+
+// Split the already sorted list by position, so ties crossing a page boundary
+// stay discoverable on both pages. A one-entry last page has a single count.
+export function bookmarkRanges(rows, size) {
+  if (!Number.isSafeInteger(size) || size < 1)
+    throw new RangeError("Expected a positive page size");
+  const ranges = [];
+  for (let start = 0; start < rows.length; start += size) {
+    const end = Math.min(rows.length, start + size);
+    ranges.push({
+      from: start + 1,
+      to: end,
+      high: rows[start].bookmarks,
+      low: rows[end - 1].bookmarks,
+    });
+  }
+  return ranges;
+}
 // The CDN can serve the old manifest beside the new history while
 // Pages propagates a deployment. Re-read both before omitting timestamps.
 export async function matchingHistory(read, pause = wait) {

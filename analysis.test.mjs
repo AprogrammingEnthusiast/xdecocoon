@@ -147,6 +147,7 @@ test("The published study can be independently reconstructed", () => {
     assert.match(data.examples[row.id], /^\d+$/);
 });
 import {
+  bookmarkRanges,
   editorialContent,
   topicNames,
   excerpt,
@@ -154,6 +155,17 @@ import {
   matchingHistory,
   coverThumbnail,
 } from "./publishing.mjs";
+test("Bookmark ranges preserve boundary ties, partial pages and zero counts", () => {
+  const posts = [8200, 5000, 5000, 5000, 0].map((bookmarks) => ({ bookmarks }));
+  assert.deepEqual(bookmarkRanges(posts, 2), [
+    { from: 1, to: 2, high: 8200, low: 5000 },
+    { from: 3, to: 4, high: 5000, low: 5000 },
+    { from: 5, to: 5, high: 0, low: 0 },
+  ]);
+  assert.deepEqual(bookmarkRanges([], 24), []);
+  assert.throws(() => bookmarkRanges(posts, 0), RangeError);
+  assert.equal(bookmarkRanges(posts.slice(0, 4), 2).length, 2);
+});
 test("A third observation preserves all original entry numbers and rankings", () => {
   const study = JSON.parse(
     readFileSync(new URL("./research/2026-12-26.json", import.meta.url)),
