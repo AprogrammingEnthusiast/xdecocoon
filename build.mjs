@@ -123,7 +123,14 @@ if (
 const pages = {},
   publishedAt = timestamp(new Date());
 const report = daily(items, full);
-const sectionsAvailable = ["industries", "authors", "trends"];
+const sectionsAvailable = [
+  "industries",
+  "authors",
+  "trends",
+  "guide",
+  "study-2026-12-26",
+  "atom",
+];
 const archiveStats = groupStats(items);
 const researchPath = "research/2026-12-26/";
 const csvPath = "data/2026-12-26.csv";
@@ -1041,6 +1048,9 @@ emit(
     "- [English authors](" + site + "en/authors/)",
     "- [中文作者索引](" + site + "authors/)",
     "- [All industries](" + site + "en/industries/)",
+    "- [中文行业索引](" + site + "industries/)",
+    "- [新收录长文 · Atom](" + site + "feed.xml)",
+    "- [New articles · Atom](" + site + "en/feed.xml)",
     "- [Daily bookmark changes](" +
       site +
       "en/trends/): only consecutive-day pairs in UTC+8.",

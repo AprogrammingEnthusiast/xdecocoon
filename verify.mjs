@@ -20,7 +20,26 @@ const files = readdirSync("_dist", { recursive: true }).filter((f) =>
 assert(urls.size > 0);
 assert.equal(sitemap.length, urls.size, "Duplicate sitemap entry");
 assert.equal(files.length, urls.size);
-const { ids, revision, sitemapDigest } = JSON.parse(read("archive-index.json"));
+const { ids, revision, sitemapDigest, sections } = JSON.parse(
+  read("archive-index.json"),
+);
+// The live site only advertises resources in a verified bilingual release.
+const resourcePaths = {
+  industries: "industries/",
+  authors: "authors/",
+  trends: "trends/",
+  guide: "guides/find-x-articles/",
+  "study-2026-12-26": "research/2026-12-26/",
+  atom: "feed.xml",
+};
+assert.deepEqual([...sections].sort(), Object.keys(resourcePaths).sort());
+for (const path of Object.values(resourcePaths)) {
+  for (const prefix of ["", "en/"]) {
+    const url = root + prefix + path;
+    if (path !== "feed.xml") assert(urls.has(url), url);
+    assert(read("llms.txt").includes("(" + url + ")"), url);
+  }
+}
 assert.equal(
   sitemapDigest,
   digest(read("sitemap.xml")),
@@ -336,6 +355,7 @@ const feeds = [];
 for (const prefix of ["", "en/"]) {
   const base = root + prefix;
   const feed = read(prefix + "feed.xml");
+  verifiedDownloads.add(base + "feed.xml");
   assert.equal(feed.match(/<icon>([^<]+)<\/icon>/)?.[1], icon);
   assert(read(prefix + "index.html").includes('href="' + base + 'feed.xml"'));
   assert(
