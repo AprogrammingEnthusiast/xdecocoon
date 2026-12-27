@@ -278,6 +278,20 @@ for (const file of files) {
     assert.equal(supplement.creator["@id"], publisher["@id"]);
     assert.equal(supplement.url, url + "#follow-up");
     assert.equal(supplement.temporalCoverage, "2026-12-25/2026-12-27");
+    // Each CSV must point to the visible terms for this edition and language.
+    const termsId = "csv-use-2026-12-27";
+    const termsUrl = url + "#" + termsId;
+    for (const dataset of [entity, supplement]) {
+      assert.equal(dataset.license, termsUrl, dataset.url + " CSV terms");
+      assert.equal(dataset.distribution.license, termsUrl);
+    }
+    assert.equal(html.split('id="' + termsId + '"').length, 2);
+    assert(html.includes('href="#' + termsId + '"'));
+    const terms = html.split('id="' + termsId + '"')[1].split("</section>")[0];
+    for (const word of en
+      ? ["CSV", "478", "xdeCocoon", "original", "2026-12-27"]
+      : ["CSV", "478", "X破茧", "原作者", "2026-12-27"])
+      assert(terms.includes(word), termsUrl + " " + word);
     const locale = en ? "en" : "zh";
     const chart = root + "assets/study-20261227-" + locale + ".png";
     assert.equal(supplement.image, chart);
@@ -285,6 +299,7 @@ for (const file of files) {
     assert(html.includes('href="' + chart + '" download'));
     const briefPath = "data/2026-12-25-to-27." + locale + ".md";
     const brief = read(briefPath);
+    assert(brief.includes("](" + termsUrl + ")"));
     assert(brief.includes(supplement.url) && brief.includes(chart));
     assert(brief.includes(supplement.distribution.contentUrl));
     assert(brief.includes(supplement.description) && brief.includes("478"));

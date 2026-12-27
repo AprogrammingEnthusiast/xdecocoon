@@ -215,6 +215,20 @@ export function publishReports({
     `Entry ${repeat.id} by ${featured(r.top[1])} gained ${num(r.top[1].delta)} bookmarks in the first interval and ${num(repeat.delta)} in the second. It ranked second for net gains both times. Its total moved it from rank ${repeat.id} to ${repeatRank}, well outside the ten most saved articles.`,
   );
   const panelLink = base + researchPath + "#follow-up";
+  // The fixed study already publishes both CSVs for verification and citation.
+  // Keep the scope of that notice separate from the rights in the linked posts.
+  const termsId = "csv-use-2026-12-27";
+  const license = base + researchPath + "#" + termsId;
+  const termsTitle = t("数据使用与引用", "Data use and citation");
+  const terms = t(
+    "本页的两份 CSV 供下载、复算和引用。引用时请注明 X破茧、研究页链接、所用表格的采样日期和 478 篇 X 长文的样本范围。引用文章观点时，请直接链接原帖。",
+    "You can download both CSV files to check the calculations and cite the results. Credit xdeCocoon, link to this study and give the observation dates for the file you used. Identify the sample as 478 X Articles. For an author’s ideas, link directly to the original post.",
+  );
+  const termsScope = t(
+    "这份说明仅适用于两份 CSV。X 原文和图片的权利归原作者或相应权利人所有。",
+    "This notice applies only to the two CSV files. Rights to the original posts and images remain with their authors or other rights holders.",
+  );
+  const termsLink = `<a href="#${termsId}">${termsTitle}</a>`;
   const ids = panel.newLeaders.map((row) => row.id);
   const chartAlt = t(
     `净增前十中有 ${panel.gainRetained} 篇留榜。新上榜的是 CSV 编号 ${ids.join("、")}。`,
@@ -248,6 +262,7 @@ export function publishReports({
     "## " + t("如何复算", "How to reproduce the results"),
     panelMethod,
     `[${source}](${panelLink}) · [CSV](${site}${panelPath}) · [${t("复测图", "Chart")}](${chart})`,
+    `[${termsTitle}](${license})`,
   ];
   emit(brief, markdown.join("\n\n") + "\n");
   const followUpSection = `<section class="reading" id="follow-up">
@@ -268,7 +283,7 @@ export function publishReports({
     <p>${panelExample}</p>
     <p class="hint">${scope}</p>
     <div class="buttons study-downloads"><a class="cta" download href="${site}${panelPath}">${t("下载三日数据 · CSV", "Download three-day CSV")}</a><a href="${chart}" download>${t("复测图 · PNG", "Chart · PNG")}</a><a href="${site}${brief}" download>${t("研究简报 · Markdown", "Research brief · Markdown")}</a></div>
-    <p class="hint">${panelMethod}</p></section>`;
+    <p class="hint">${panelMethod} ${termsLink}</p></section>`;
   const body =
     crumbFor(t("样本研究", "Research")) +
     hero("xdeCocoon · 2026-12-26", title, desc) +
@@ -294,7 +309,8 @@ export function publishReports({
     ) +
     `<section id="data" class="reading"><h2>${csvTitle}</h2><p>${csvDescription}</p>
       <div class="buttons"><a class="cta" download href="${site}${csvPath}">${t("下载 25、26 日数据 · CSV", "Download December 25–26 CSV")}</a><a href="${studyImage}" download>${t("下载榜单对比图 · PNG", "Download comparison chart · PNG")}</a></div>
-      <p class="hint">${t("引用时请注明 X破茧、两个采样日和本页链接。表格使用当时的读数，点开文章看到的最新读数可能已变化。", "Cite xdeCocoon, the two observation dates and this page. Counts here are fixed. Linked article summaries may show newer readings.")}</p></section>` +
+      <p class="hint">${t("表格使用当时的读数，文章页上的最新读数可能已变化。", "Counts here are fixed. Linked article summaries may show newer readings.")} ${termsLink}</p></section>
+    <section id="${termsId}" class="reading"><h2>${termsTitle}</h2><p>${terms}</p><p class="hint">${termsScope} · ${t("版本", "Version")} 2026-12-27</p></section>` +
     notes(true);
   page(
     researchPath,
@@ -318,12 +334,14 @@ export function publishReports({
         description: panelText,
         temporalCoverage: study.from + "/2026-12-27",
         creator: publisher,
+        license,
         isAccessibleForFree: true,
         measurementTechnique: panelMethod,
         variableMeasured: panel.columns.slice(1),
         distribution: {
           "@type": "DataDownload",
           contentUrl: site + panelPath,
+          license,
           encodingFormat: "text/csv",
         },
       },
@@ -336,12 +354,14 @@ export function publishReports({
         description: csvDescription,
         temporalCoverage: study.from + "/" + study.to,
         creator: publisher,
+        license,
         isAccessibleForFree: true,
         measurementTechnique: methodology,
         variableMeasured: study.columns,
         distribution: {
           "@type": "DataDownload",
           contentUrl: site + csvPath,
+          license,
           encodingFormat: "text/csv",
         },
       },
