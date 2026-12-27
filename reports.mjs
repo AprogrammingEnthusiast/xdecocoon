@@ -1,5 +1,38 @@
-// Two different resources: the latest comparable pair of days and a fixed
-// research sample whose figures and downloadable data never roll forward.
+import { guidePath } from "./guide.mjs";
+
+// The daily comparison can include a different sample from the fixed study.
+export function trendBrief(report, t, num) {
+  const { from, to, total, rising, top, change } = report;
+  const articleCount = num(total) + (total === 1 ? " X Article" : " X Articles");
+  if (!rising) {
+    return {
+      title: t("X 长文每日收藏变化", "Daily bookmark changes on X Articles"),
+      intro: t(
+        `${from} 至 ${to}，X破茧对比了 ${num(total)} 篇长文，没有一篇的收藏数增加。下表按两次读数的差值排序。`,
+        `From ${from} to ${to}, we compared ${articleCount}. None gained bookmarks. The table ranks posts by the difference between the two readings.`,
+      ),
+      example: "",
+    };
+  }
+  const first = top[0];
+  const ties = change.filter((row) => row.delta === first.delta).length;
+  const example = t(
+    `这篇长文的收藏数从 ${num(first.before)} 增至 ${num(first.after)}，净增 ${num(first.delta)} 次。`,
+    `This article went from ${num(first.before)} to ${num(first.after)} bookmarks, a net gain of ${num(first.delta)}.`,
+  );
+  return {
+    title: t("X 长文收藏增长榜", "X Articles ranked by daily bookmark growth"),
+    intro: t(
+      `${from} 至 ${to}，X破茧对比了 ${num(total)} 篇长文，其中 ${num(rising)} 篇收藏增加，最高净增 ${num(first.delta)} 次。榜单按相邻两天的收藏数差值排序。`,
+      `From ${from} to ${to}, ${num(rising)} of ${articleCount} gained bookmarks. The largest net gain was ${num(first.delta)}. Compare the counts for both days below.`,
+    ),
+    example: ties === 1 ? example : t(
+      `${num(ties)} 篇并列第一。${example}`,
+      `${num(ties)} articles tied for first place. ${example}`,
+    ),
+  };
+}
+
 export function publishReports({
   emit,
   base,
@@ -78,14 +111,14 @@ export function publishReports({
   ) => `<section class="context notes" id="method"><h2>${t("如何比较两天的读数", "How the comparison works")}</h2><p>${methodology}</p>
     <p>${fixed ? t("两份榜单使用相同的 478 篇长文。两张榜的第十名都没有并列。", "Both rankings use the same 478 articles. Neither had a tie at the tenth position.") : tie}</p><p>${limitations}</p><p>${methodLink} · <a href="https://github.com/FxEmbed/FxEmbed">FxEmbed ↗</a></p></section>`;
   if (report) {
-    const title = t(
-      "X 长文每日收藏变化",
-      "Daily bookmark changes on X Articles",
-    );
-    const intro = t(
-      `从 ${report.from} 到 ${report.to}，X破茧有 ${report.total} 篇长文可以比较。其中 ${report.rising} 篇收藏增加，${report.falling} 篇减少，${report.flat} 篇持平，净变化中位数为 ${signed(report.median)} 次。`,
-      `From ${report.from} to ${report.to}, ${report.rising} of ${report.total} matched X Articles gained bookmarks. ${report.falling} declined, ${report.flat} were unchanged and the median change was ${signed(report.median)}.`,
-    );
+    const { title, intro, example } = trendBrief(report, t, num);
+    const leader = report.top[0].article;
+    const highlight = example
+      ? `<p class="trend-leader">${sectionLink(post(leader), leader.title)}<br>${e(example)}</p>`
+      : "";
+    const question = report.rising
+      ? t("哪篇 X 长文的收藏增加最多？", "Which X Article gained the most bookmarks?")
+      : t("哪些长文的收藏数变了？", "How did bookmark counts change?");
     const overlap =
       report.intersection === null
         ? ""
@@ -99,7 +132,7 @@ export function publishReports({
       crumbFor(title) +
       hero(t("每日对比 · 北京时间", "Daily comparison · UTC+8"), title, intro) +
       summary(report) +
-      `<section class="reading"><h2>${t("哪些文章的收藏增加最多？", "Which articles gained the most bookmarks?")}</h2>${overlap}
+      `<section class="reading"><h2>${question}</h2>${highlight}${overlap}
       <p>${t("榜单使用最近可比的两个采样日。首日采样和漏采的文章不会按零补齐。", "This table uses the latest comparable pair of days. Newly observed posts and missing values are excluded.")}</p></section>` +
       table(
         report.top,
@@ -110,8 +143,10 @@ export function publishReports({
           t("按净变化排序", "Ranked by net change"),
         "delta",
       ) +
-      `<section class="callout">${sectionLink(researchPath, t("查看固定样本研究 ↗", "Read the fixed sample study ↗"))}<span>${t("累计收藏和近期增长会选出同一批长文吗？", "Do bookmark totals and recent gains surface the same articles?")}</span></section>` +
-      notes();
+      `<section class="callout">${sectionLink(researchPath, t("查看固定样本研究 ↗", "Read the fixed sample study ↗"))}<span>${t("本榜每天重新筛选有连续读数的文章。研究页则持续比较同一批 478 篇长文。", "This ranking updates its sample daily. The study tracks the same 478 articles across all three dates.")}</span></section>` +
+      notes() +
+      `<nav class="jump">${sectionLink("", t("查看累计收藏排行", "Browse by total bookmarks"))}
+        ${sectionLink(guidePath, t("怎么看单篇文章的收藏趋势？", "How to check one article’s bookmark history"))}</nav>`;
     page(
       "trends/",
       title + " | " + idName,

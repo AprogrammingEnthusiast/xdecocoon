@@ -22,12 +22,12 @@ export function publishGuide({
 }) {
   const name = t("找长文指南", "Reading guide");
   const title = t(
-    "怎么找到高收藏的 X 长文？",
+    "怎么看 X 长文的收藏排行和增长趋势？",
     "How to find the most bookmarked X Articles by topic",
   );
   const answer = t(
-    "在 X破茧选一个行业，保留「X 收藏最多」，就能看到这个行业里累计收藏最高的已收录长文。想知道最近哪篇增长最快，可以看「每日收藏变化」。",
-    "Choose an industry in xdeCocoon and keep Most saved selected to find the X Articles with the highest bookmark totals in that part of the collection. For recent gains, open Daily changes.",
+    "在 X破茧选择行业，保留「X 收藏最多」就能看累计收藏排行。想找近期收藏增长最快的长文，打开「每日收藏变化」，比较相邻两天的收藏净增。点文章卡片上的小图可查看单篇趋势。",
+    "Choose a topic and select Most saved to find the most bookmarked X Articles. Open Daily changes to compare net bookmark gains over two consecutive days.",
   );
   const link = (suffix, label) =>
     '<a href="' + e(live + suffix) + '">' + e(label) + " ↗</a>";
@@ -94,15 +94,15 @@ export function publishGuide({
         "On the public homepage, Last 7 days covers today and the previous six calendar days in UTC+8. It uses the date xdeCocoon added each article. An older post discovered today can appear near the top of Recently added. Check the card for the original publication date.",
       ),
       t(
-        "要看一篇长文最近的变化，点卡片上的趋势小图，切到「每日变化」。要横向比较多篇文章，打开「每日收藏变化」，这里会把相邻两天都取得读数的文章放在一起。",
-        "For one article, open the small chart on its card and choose Daily change. To compare several articles, use Daily changes in the archive. It compares posts with readings on two consecutive days.",
+        "查看单篇文章时，打开主站卡片上的小图，切到「每日变化」。用后一天的收藏数减去前一天的读数，就得到这两次采样之间的收藏净增。有人取消收藏时，差值可能是负数。缺一天读数就无法比较。",
+        "To check one article, open the chart on its card on the live site and select Daily change. Subtract the earlier bookmark count from the later one to get the net gain. People can remove bookmarks, so the change can be negative. A missing day prevents a comparison.",
       ),
     ],
     [
       link("#sort=new&range=7", t("查看最近收录", "Recently added")),
       sectionLink(
         "trends/",
-        t("按收藏净变化看榜单", "Compare net bookmark changes"),
+        t("看 X 长文收藏增长榜", "Find trending X Articles by bookmark growth"),
       ),
     ],
   );

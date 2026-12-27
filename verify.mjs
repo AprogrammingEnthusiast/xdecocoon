@@ -255,6 +255,7 @@ for (const file of files) {
     assert.equal(entity.mainEntityOfPage["@id"], data["@id"]);
     assert(dests.has(entity.citation));
     assert(html.includes("#sort=new&amp;range=7"));
+    assert(dests.has(root + (en ? "en/" : "") + "trends/"), url);
     assert.equal(entity.inLanguage, data.inLanguage);
   } else if (key.startsWith("research/")) {
     assert.equal(
@@ -358,6 +359,16 @@ for (const file of files) {
     assert.equal(data["@type"], "AboutPage");
   } else {
     assert.equal(entity["@type"], "ItemList");
+    if (key === "trends/") {
+      const langRoot = root + (en ? "en/" : "");
+      assert(dests.has(langRoot + "guides/find-x-articles/"), url);
+      assert.match(data.description, /\d{4}-\d\d-\d\d.*\d{4}-\d\d-\d\d/);
+      const first = entity.itemListElement[0];
+      const growth = /收藏增长|bookmark growth/i.test(data.name);
+      assert.equal(html.includes('class="trend-leader"'), growth, url);
+      if (growth)
+        assert(html.includes('class="trend-leader"><a href="' + first.url + '"'), url);
+    }
     assert.equal(entity.numberOfItems, entity.itemListElement.length);
     assert.equal(
       entity.numberOfItems,

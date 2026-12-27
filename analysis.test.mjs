@@ -13,6 +13,45 @@ import {
   samples,
 } from "./analysis.mjs";
 import { readFileSync } from "node:fs";
+import { trendBrief } from "./reports.mjs";
+
+test("Growth summaries report paired changes, including tied leaders and days without gains", () => {
+  const en = (zh, english) => english;
+  const zh = (chinese) => chinese;
+  const n = (value) => value.toLocaleString("en-US");
+  const brief = (pairs, language = en) => {
+    const counts = compare(
+      pairs.map(([a, b], i) => ({
+        id: String(i + 1),
+        values: [a, b, 500, 600],
+      })),
+    );
+    return trendBrief(
+      { ...counts, from: "2026-12-26", to: "2026-12-27" },
+      language,
+      n,
+    );
+  };
+  const data = [[13000, 13001], [10, 1450], [70, 71], [14, 10]];
+  const lead = brief(data);
+  assert.match(lead.title, /bookmark growth/i);
+  assert.match(lead.intro, /2026-12-26.*2026-12-27/);
+  assert.match(lead.intro, /3 of 4 X Articles/);
+  assert.match(lead.intro, /1,440/);
+  assert.match(lead.example, /10.*1,450/);
+  assert.doesNotMatch(lead.example, /13,001/);
+  assert.match(brief(data, zh).intro, /最高净增 1,440 次/);
+  const tied = [...data, [80, 1520]];
+  assert.match(brief(tied).example, /2 articles tied/i);
+  assert.match(brief(tied, zh).example, /2 篇并列/);
+  const manyTies = Array.from({ length: 11 }, () => [1, 2]);
+  assert.match(brief(manyTies).example, /11 articles tied/i);
+  for (const counts of [[[0, 0]], [[4, 2], [10, 8]], [[7, 6], [5, 5]]]) {
+    assert.equal(brief(counts).example, "");
+    assert.doesNotMatch(brief(counts).title, /growth/i);
+    assert.match(brief(counts, zh).intro, /没有.*增加/);
+  }
+});
 const at = (s) => Date.parse(s + "T17:00:00Z") / 1000;
 const demo = {
   id: "123",
