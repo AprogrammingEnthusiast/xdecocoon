@@ -1,3 +1,4 @@
+import { dailyCSV, dailyDownload } from "./daily-data.mjs";
 import { toolStudy, toolCSV, toolPath } from "./tool-study.mjs";
 import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
 import { authorReading } from "./author-reading.mjs";
@@ -11,6 +12,7 @@ import { readingPair } from "./readings.mjs";
 import {
   bookmarkRanges,
   readerCopy,
+  articleName,
   otherEdition,
   digest,
   readPrevious,
@@ -238,6 +240,8 @@ if (proof) {
     throw Error("Invalid IndexNow configuration");
   emit(proof + ".txt", proof);
 }
+const dailyExtract = dailyDownload(report);
+if (dailyExtract) emit(dailyCSV, dailyExtract.csv);
 const rateSample = bookmarkRates(items, full);
 const table = rateSample ? rateTable(rateSample, site, topic, xurl) : null;
 if (table) emit(ratesCSV, table);
@@ -406,7 +410,11 @@ for (const en of [false, true]) {
               "xdeCocoon · X Articles, in context.",
             )
           : t("X 原文封面 · ", "Cover of the original X Article · ") + crumb;
-    const description = excerpt(desc, en ? 162 : 95);
+    // A reading note or short summary is already written for this page.
+    // Keep complete sentences and any qualifications at the end of the text.
+    const description = data.isBasedOn
+      ? desc.trim().replace(/\s+/gu, " ")
+      : excerpt(desc, en ? 162 : 95);
     const alternates = [
       ["zh-CN", site + path],
       ["en", site + "en/" + path],
@@ -550,7 +558,7 @@ ${main}
             `${num(ties)} 篇并列净增最多（+${gain}），其中一篇`,
             `One of ${num(ties)} articles tied for the largest net gain (+${gain})`,
           );
-      detail = " " + e(label) + " · " + sectionLink(post(leader.article), leader.article.title);
+      detail = " " + e(label) + " · " + sectionLink(post(leader.article), displayTitle(leader.article));
     }
     return `<p class="topic-change">${e(line)}${detail}</p>`;
   }
@@ -586,7 +594,7 @@ ${main}
       ? `<p class="reading-pair">${t("对照阅读", "Read alongside")} · ${sectionLink(pair.other ? post(pair.other) : researchPath, pair.label)}</p>`
       : "";
     return `<aside class="context"><p>${e(text)}</p>${alongside}${key ? dailyTopic(key) + topicRate(key) : ""}
-    ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), g.newest.title)}</p>` : ""}
+    ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), displayTitle(g.newest))}</p>` : ""}
     ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
   };
   function publishList(prefix, title, description, header, rows, label, about) {
@@ -688,14 +696,16 @@ ${main}
   );
   const chips = (sets) =>
     `<nav class="tags topics" aria-label="${topicLabel}">${sets.map(([k, g]) => `<a href="${base}${topic(k)}">${e(topicName(k))}<span>${g.length}</span></a>`).join("")}${sectionLink("industries/", t("全部行业", "All topics") + " ↗")}</nav>`;
+  const latestLink = '<a href="' + live + 'latest/">' +
+    t("最近收录", "Latest additions") + " ↗</a>";
   const callout = report
     ? `<aside class="callout">${sectionLink("trends/", t("每日收藏变化 ↗", "Daily changes ↗"))}<span>${e(
         t(
           `${report.to} · ${report.total} 篇有连续两天的记录，${report.rising} 篇收藏增加。`,
           `${report.to} · ${report.rising} of ${report.total} articles sampled on consecutive days gained bookmarks.`,
         ),
-      )}</span>${rateLink}${guideLink}</aside>`
-    : '<aside class="callout">' + rateLink + guideLink + "</aside>";
+      )}</span>${rateLink}${guideLink}${latestLink}</aside>`
+    : '<aside class="callout">' + rateLink + guideLink + latestLink + "</aside>";
   const title = t(
     "X破茧 xdeCocoon | X 长文行业与作者索引",
     "xdeCocoon | X Article Archive by Author and Industry",
@@ -783,7 +793,7 @@ ${main}
           `${label} · A reading guide to an X Article by @${g[0].handle}. ${pair.question}`,
         )
       : t(
-          `${label}专题收录了 ${stats.authors} 位作者的 ${g.length} 篇 X 长文。${g.length > 1 ? "收藏最多的是" : "目前收录"} @${g[0].handle} 的《${g[0].title}》。`,
+          `${label}专题收录了 ${stats.authors} 位作者的 ${g.length} 篇 X 长文。${g.length > 1 ? "收藏最多的是" : "目前收录"} @${g[0].handle} 的《${displayTitle(g[0])}》。`,
           `${label} on X. ${countLabel(g.length, "article", "articles")} by ${countLabel(stats.authors, "author", "authors")}. ${g.length > 1 ? "Most bookmarked" : "Selected post"} by @${g[0].handle} — ${displayTitle(g[0])}`,
         );
     const eyebrow = pair
@@ -795,7 +805,7 @@ ${main}
         .filter((a) => a.id !== pair?.other?.id)
         .slice(0, 3);
       if (related.length)
-        extra = `<details class="adjacent"><summary>${t("从这篇文章的其他行业继续阅读", "More from this article’s other topics")}</summary><ul>${related.map((a) => `<li>${sectionLink(post(a), a.title)}</li>`).join("")}</ul></details>`;
+        extra = `<details class="adjacent"><summary>${t("从这篇文章的其他行业继续阅读", "More from this article’s other topics")}</summary><ul>${related.map((a) => `<li>${sectionLink(post(a), displayTitle(a))}</li>`).join("")}</ul></details>`;
     }
     publishList(
       topic(k),
@@ -981,6 +991,8 @@ ${main}
     crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath, num, digest, rules,
   });
   publishReports({
+    dailyExtract,
+    displayTitle,
     rateLink,
     emit,
     studyImage,
@@ -1117,28 +1129,21 @@ ${main}
     const credit = copy.note && copy.byline && !(en && /\p{Script=Han}/u.test(copy.byline))
       ? copy.byline
       : "@" + a.handle;
-    const shortTitle = excerpt(copy.heading, copy.note ? 82 : en ? 65 : 52);
-    let title = shortTitle + (shortTitle.includes(credit) ? "" : " · " + credit) + " | " + idName;
-    if (descriptors.has(title.toLowerCase()))
-      title =
-        excerpt(copy.heading, 42) +
-        " · @" +
-        a.handle +
-        " · " +
-        a.date +
-        " | " +
-        idName;
+    let title = articleName(copy.heading, credit, idName);
+    if (descriptors.has(title.toLowerCase())) {
+      title = copy.heading + " · @" + a.handle + " · " + a.date;
+      if (descriptors.has(title.toLowerCase())) title += " · " + a.id;
+    }
     descriptors.add(title.toLowerCase());
-    const text = a.handle;
-    const description = copy.note || (en
-      ? `${a.summaryEn ? "Summary" : "Chinese summary"} of @${text}’s X Article · ${num(a.bookmarks)} bookmarks. ${a.summaryEn || a.title}`
-      : `@${text} 的 X 长文摘要 · ${num(a.bookmarks)} 次收藏。${a.summary}`);
+    const description = copy.note || (en && !a.summaryEn
+      ? "Chinese summary of @" + a.handle + "’s X Article. English translation pending. " + copy.heading
+      : summary(a));
     const original = {
       "@type": "CreativeWork",
       "@id": xurl(a),
       url: xurl(a),
       name: a.title,
-      ...(copy.originalLanguage ? { inLanguage: copy.originalLanguage } : {}),
+      ...(copy.originalLanguage ? { inLanguage: copy.originalLanguage === "mul" ? ["en", "zh-CN"] : copy.originalLanguage } : {}),
       creator: {
         "@id": "https://x.com/" + a.handle,
         name: a.name,
@@ -1176,7 +1181,7 @@ ${main}
   }
   emit(
     t("", "en/") + "feed.xml",
-    articleFeed({ items, base, app, icon, pages, lang, topic: topicName }),
+    articleFeed({ items, base, app, icon, pages, lang, topic: topicName, displayTitle }),
   );
 }
 const sitemapXml =
@@ -1229,6 +1234,9 @@ emit(
       site +
       "en/trends/): only consecutive-day pairs in UTC+8.",
     "- [每日收藏变化](" + site + "trends/)",
+    ...(dailyExtract ? [
+      "- [Daily X Article bookmarks and views](" + site + dailyCSV + ") · Rolling CSV for " + dailyExtract.coverage + " in UTC+8. " + report.total + " posts have two readings, " + dailyExtract.matched + " have three. Use I and J for growth versus totals, O and P on complete rows for repeat appearances. Cite the dates, sample and [version](" + site + "en/trends/).",
+    ] : []),
     "- [Claude Code vs Codex](" + site + "en/" + toolPath + ") · A verification task and a 63-post sample. These are reading statistics, with no product performance scores.",
     "- [Claude Code 和 Codex 怎么选](" + site + toolPath + ") · 同一任务的验收样例与 63 篇长文的收藏数据。统计仅涉及样本内的公开收藏和曝光。",
     "- [X Article bookmark rates by topic](" + site + "en/" + ratesPath + ") · Selected articles only. Cite the observation date, size and metric. The median and the pooled ratio differ.",

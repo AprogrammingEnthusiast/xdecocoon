@@ -13,7 +13,7 @@ function xml(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 }
-export function articleFeed({ items, base, app, icon, pages, lang, topic }) {
+export function articleFeed({ items, base, app, icon, pages, lang, topic, displayTitle = a => a.title }) {
   const en = lang === "en";
   const when = (time) =>
     new Date(time * 1000).toISOString().replace(".000Z", "Z");
@@ -41,7 +41,7 @@ export function articleFeed({ items, base, app, icon, pages, lang, topic }) {
     return [
       "<entry>",
       "<id>" + xml(url) + "</id>",
-      "<title>" + xml(a.title) + "</title>",
+      "<title>" + xml(displayTitle(a)) + "</title>",
       '<link rel="alternate" type="text/html" href="' + xml(url) + '"/>',
       '<link rel="related" type="text/html" href="' + xml(original) + '"/>',
       "<published>" + when(added(a)) + "</published>",

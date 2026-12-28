@@ -1,3 +1,4 @@
+import { translations } from "./reading-titles.mjs";
 import { readingNotes } from "./reading-notes.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -128,14 +129,29 @@ export function excerpt(value, max) {
   return piece.replace(/[,，、:：;；\s-]+$/u, "") + "…";
 }
 
+// Never interrupt a reading title just to fit our brand. This is a budget
+// for optional suffixes, not a prediction of any search result's width.
+export function articleName(heading, credit, brand) {
+  const room = s => Array.from(s.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu, "xx")).length <= 82;
+  const withName = !credit || heading.includes(credit) ? heading : heading + " · " + credit;
+  const title = room(withName) ? withName : heading;
+  const branded = title + " | " + brand;
+  return room(branded) ? branded : title;
+}
+
 export function readerCopy(a, en) {
   const copy = readingNotes.get(a.id);
   const approved = copy && copy[0].toLowerCase() === a.handle.toLowerCase();
   const pair = approved && copy[1] === "both" ? copy[2] : null;
-  const localized = approved && copy[1] === (en ? "en" : "zh");
+  const target = en ? "en" : "zh";
+  const localized = approved && copy[1] === target;
+  const label = !copy && translations.get(a.id);
+  const translation = label && label[0] === target &&
+    digest(a.handle.toLowerCase() + "\n" + a.title).slice(0, 20) === label[1]
+      ? label[2] : "";
   return {
-    heading: pair ? pair[en ? "en" : "zh"] : localized ? copy[2] : a.title,
-    originalLanguage: pair ? pair.originalLanguage : localized ? (en ? "zh-CN" : "en") : "",
+    heading: pair ? pair[en ? "en" : "zh"] : localized ? copy[2] : translation || a.title,
+    originalLanguage: pair ? pair.originalLanguage : (localized || translation) ? (en ? "zh-CN" : "en") : "",
     note: approved ? copy[en ? 4 : 3] || "" : "",
     byline: a.handle.toLowerCase() === "thedankoe" && approved ? "Dan Koe" : a.name,
   };

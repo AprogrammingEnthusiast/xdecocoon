@@ -62,3 +62,17 @@ The optional IndexNow ownership file is generated from a repository secret and k
 The [Claude Code and Codex guide](https://articles.xdecocoon.com/en/guides/claude-code-vs-codex/) includes a 63-post subset of the 884 observations in `research/2026-12-28-rates.csv`. Join `research/2026-12-28-tools.csv` by row number. The original-title classification is in `tool-study.mjs`. The two CSVs allow a reader to recompute the summaries without identifying posters. Rerunning the title classifier requires the original public feed for that date. Do not use a newer feed for a historical label.
 
 For each group, compute each row’s bookmarks per 1,000 views before taking a median. For the author-weighted comparison, take the median of each author’s rates, then the median across authors. Both calculations use the full precision of the source counts. These are samples of selected X posts. They cannot establish the performance or adoption of either product.
+
+## 每日榜单与原帖核对
+
+[每日收藏变化](https://articles.xdecocoon.com/trends/)和[最新收录](https://xdecocoon.com/latest/)回答不同的问题。前者比较北京时间相邻两天的收藏读数，后者按本站收录时间排序。收录较晚的文章可能很早就已发布。
+
+- [每日 CSV](https://articles.xdecocoon.com/data/daily-x-article-bookmarks.csv)每行对应一条 X 原帖。用 E 列减 D 列可验证 H 列的净变化。I 和 J 列分别是按净变化和期末累计值排列的名次。
+- 要看连续两次净增前十有几篇留榜，只保留 K 到 P 列有记录的文章，再数 O 和 P 都介于 1 到 10 的行。两天有读数和三天都有读数的样本数会不同。空白表示缺测。
+- 当期文件会更新。引用时请保留 CSV、样本范围、网页地址及页面显示的版本号。要核对作者的观点，请从导读打开 X 原帖。
+
+[Daily changes](https://articles.xdecocoon.com/en/trends/) compares consecutive sampling days in UTC+8. [Latest additions](https://xdecocoon.com/en/latest/) uses the date a post entered the collection. The original publication date is displayed separately.
+
+To reproduce the two top-ten lists, take positions 1 through 10 in columns I and J of the daily CSV. To measure repeat appearances, exclude rows without a third observation and count the rows with positions 1 through 10 in both O and P. Missing readings stay blank. For a reproducible citation, keep the CSV and record the sampling dates, sample size, page address and the file version shown on the page.
+
+Translated reading titles include the original title on the article page. An entry in `reading-titles.mjs` applies only to its public post ID and a matching fingerprint of the handle and source title. If either changes, the generator uses the original title until the translation is checked.

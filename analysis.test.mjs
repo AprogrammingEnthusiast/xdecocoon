@@ -1,3 +1,4 @@
+import { dailyDownload } from "./daily-data.mjs";
 import test from "node:test";
 import { authorReading } from "./author-reading.mjs";
 import assert from "node:assert/strict";
@@ -60,6 +61,24 @@ test("A reading pair needs its original article and a published companion", () =
   const study = guide("数据统计", [{ id: "2099746344466579566" }], en);
   assert.equal(study.other, null);
   assert.match(study.label, /478/);
+});
+
+test("One agent article offers different next readings for observability and debugging", () => {
+  const source = { id: "2064051835636498924" };
+  const trace = { id: "2053231239721885918" };
+  const evals = { id: "2107220247396626756" };
+  const articles = new Map([trace, evals].map(a => [a.id, a]));
+  const zh = s => s, en = (_, s) => s;
+  const a = readingPair("可观测性", [source], articles, zh);
+  const b = readingPair("调试循环", [source], articles, en);
+  assert.equal(a?.other, trace);
+  assert.match(a.question, /工具/);
+  assert.equal(b?.other, evals);
+  assert.match(b.question, /test case/);
+  assert.equal(readingPair("调试循环", [trace], articles, zh), null);
+  assert.equal(readingPair("可观测性", [source, trace], articles, en), null);
+  articles.delete(evals.id);
+  assert.equal(readingPair("调试循环", [source], articles, en), null);
 });
 
 test("Growth summaries report paired changes, including tied leaders and days without gains", () => {
@@ -671,4 +690,100 @@ test("Reading orders require the public source IDs and the original handle", () 
   assert.equal(authorReading(rows.map(x => ({...x, handle:"other"})), false), null);
   assert.equal(authorReading([...rows.slice(0,2),{...rows[2],handle:"notaddy"}], true), null);
   assert.equal(authorReading([...rows.slice(0,2),rows[0]], true), null);
+});
+
+test("A localized heading only follows the exact credited title, account and post", () => {
+  for (const [original, en, term] of [
+    [{id:"2129102757449879856",handle:"Re7_AI",title:"从哑巴英语到雅思口语 7 分水平：Gemini 4 Live 每天 20 分钟的完整练法"},true,/IELTS/],
+    [{id:"2133665154470683001",handle:"eladgil",title:"AI 10X acceleration in 2027"},false,/预测/],
+  ]) {
+    const a = Object.freeze({...original, name:"Writer"});
+    const copy = publication.readerCopy(a, en);
+    assert.match(copy.heading,term);
+    assert.equal(copy.originalLanguage, en ? "zh-CN" : "en");
+    assert.equal(copy.note,"");
+    assert.equal(publication.readerCopy({...a, handle:a.handle.toUpperCase()},en).heading,copy.heading);
+    assert.equal(publication.readerCopy(a, !en).heading,a.title);
+    for (const change of [{id:"0"},{handle:"other"},{title:"A different title"}]) {
+      const x = {...a,...change};
+      assert.equal(publication.readerCopy(x,en).heading,x.title);
+      assert.equal(publication.readerCopy(x,en).originalLanguage,"");
+    }
+  }
+});
+
+test("The Atom edition can use a localized title without changing the post URL", () => {
+  const source = {id:"2133665154470683001",title:"Title",handle:"eladgil",name:"Elad",added:1768000000,
+    created:1768000000,summary:"摘要",summaryEn:"Summary",tags:[],sampled:1768000000};
+  const base = "https://archive.example/en/";
+  const url = base+"articles/"+source.id+"/";
+  const xml = articleFeed({ items:[source], base, app:"https://example.com", icon:"x", pages:{[url]:["d","2026-12-29T00:00:00Z"]},lang:"en",topic:k=>k, displayTitle:a=>a.title+" & extra"});
+  assert.ok(xml.includes("<title>Title &amp; extra</title>"));
+  assert.ok(xml.includes("<id>"+url+"</id>"));
+});
+
+test("Bilingual source articles and fictional stories keep their correct provenance", () => {
+  const source = {id:"2130556643448594613",handle:"jiayi_pirate",
+    title:"What If AGI Eats All Knowledge Work? 假如AGI终结了所有脑力工作？"};
+  assert.equal(publication.readerCopy(source,true).originalLanguage,"mul");
+  assert.equal(publication.readerCopy(source,true).heading, "What If AGI Eats All Knowledge Work?");
+  assert.equal(publication.readerCopy(source,false).heading,"假如 AGI 终结了所有脑力工作？");
+  for (const [id,handle] of [["2092932777612390850","justinsuntron"],["2093001961696080364","lifesinger"]]) {
+    assert.match(publication.readerCopy({id,handle,title:"story"},true).note, /fiction/i);
+    assert.match(publication.readerCopy({id,handle,title:"story"},false).note, /虚构/);
+  }
+});
+
+test("Article metadata keeps the complete reading title before any attribution or brand suffix", () => {
+  const heading = "Using a Shared Project Board to Check Whether a Coding Agent Completed the Right Task";
+  const name = publication.articleName(heading,"@demo","xdeCocoon");
+  assert.equal(name,heading);
+  assert.equal(publication.articleName("A short title","@demo","xdeCocoon"),"A short title · @demo | xdeCocoon");
+  assert.equal(publication.articleName("A short title by @demo","@demo","xdeCocoon"),"A short title by @demo | xdeCocoon");
+  assert.equal(publication.articleName("中文导读","作者","X破茧"),"中文导读 · 作者 | X破茧");
+  for (const [id,handle] of [["2082101954206130402","lumenxbt"],["2089309222253269389","Tim_Denning"]]) {
+    const copy=publication.readerCopy({id,handle,title:"incomplete orig"},true);
+    assert.equal(copy.originalLanguage,"en");
+    assert.ok(copy.note && !copy.heading.endsWith("…"));
+  }
+});
+
+test("Daily downloads re-rank both windows over exactly the three-day intersection", () => {
+  const prior="2026-12-25", from="2026-12-26", to="2026-12-27";
+  const full=Date.parse(to)/1000;
+  const rows = Array.from({length:13},(_,i)=>({
+    id:String(1000+i),handle:"Ex_"+i, sampled:full,bookmarks:81+2*i, views:120+i,
+    mini:[[prior,50+2*i,100],[from,70+i,110],[to,81+2*i,120+i]],
+  }));
+  rows[0].mini[0][0]="2026-12-23"; // Gap before the daily pair.
+  rows[12].mini.shift(); // This two-day leader is ineligible for the three-day sample.
+  rows[2].mini.push(["2026-12-28",1000,1000]); // Still in progress.
+  const result = dailyDownload(daily(rows,full));
+  assert.equal(result.matched,11);
+  assert.equal(result.stayed,9);
+  assert.equal(result.example.id,"1010");
+  assert.equal(result.coverage,prior+"/"+to);
+  assert.equal(result.csv.split("\r\n").length,15);
+  const [first,second]=result.csv.trim().split("\r\n").slice(1,3).map(r=>r.split(","));
+  assert.equal(first[2],"https://x.com/Ex_12/status/1012");
+  assert.deepEqual(first.slice(7,10),["23","1","1"]);
+  assert.deepEqual(first.slice(10),Array(6).fill(""));
+  assert.deepEqual(second.slice(10),[prior,"72","100","9","11","1"]);
+  assert.equal(result.csv,dailyDownload(daily(rows.slice().reverse(),full)).csv);
+  assert.equal(dailyDownload(daily(rows,null)),null);
+  assert.equal(dailyDownload(null),null);
+  assert.throws(()=>dailyDownload(daily(rows.map((r,i)=>i? r:{...r,handle:"test,=3"}),full)));
+});
+
+test("Daily data retains negative counts and ties, and never infers a top ten from a short series", () => {
+  const day = Date.parse("2026-12-27")/1000;
+  const posts = ["5","2","1"].map(id=>({
+    id, handle:"test", sampled:day, bookmarks:0, views:119,
+    mini:[["2026-12-26",4,120],["2026-12-27",0,119]],
+  }));
+  const result=dailyDownload(daily(posts,day));
+  assert.equal(result.matched,0);
+  assert.equal(result.stayed,null);
+  assert.equal(result.coverage,"2026-12-26/2026-12-27");
+  assert.match(result.csv,/status\/1,4,0,120,119,-4,1,1,,,,,,\r\n/);
 });

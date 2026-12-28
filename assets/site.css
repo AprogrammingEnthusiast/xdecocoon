@@ -1351,3 +1351,11 @@ html:lang(zh-CN) .source-lead h1 {
   .author-start ol { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .author-start li { padding-top: 10px; }
 }
+
+.csv-instructions { margin: 18px 0 12px; }
+.csv-instructions summary { cursor: pointer; color: var(--accent); font-weight: 620; }
+#data code { overflow-wrap: anywhere; }
+#retention, #data, #citation { scroll-margin-top: 12px; }
+.paired-ranks { color: var(--sub); font-variant-numeric: tabular-nums; }
+#by-total { margin: 20px 0; }
+#by-total summary { font-size: 1rem; }

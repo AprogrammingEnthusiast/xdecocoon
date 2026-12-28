@@ -238,11 +238,21 @@ for (const file of files) {
     if (!head.includes("<h1>" + originalTitle + "</h1>")) {
       const info = readingNotes.get(key.split("/")[1]);
       const from = info?.[1] === "both" ? info[2].originalLanguage : (en ? "zh-CN" : "en");
-      assert(["zh-CN", "en", "ja", "pt"].includes(from), url);
-      assert.equal(source.inLanguage, from, url);
+      assert(["zh-CN", "en", "ja", "pt", "mul"].includes(from), url);
+      assert.deepEqual(source.inLanguage, from === "mul" ? ["en", "zh-CN"] : from, url);
       assert(head.includes('<span lang="' + from + '">' + originalTitle + "</span>"), url);
     }
     assert(html.includes('id="summary"') && html.includes('id="metrics"'));
+    const lead = html.match(/<aside id="reading-note"[^>]*><h2>[^<]*<\/h2><p>([^<]*)<\/p>/)?.[1]
+      || html.match(/<section id="summary"><h2>[^<]*<\/h2><p>([^<]*)<\/p>/)?.[1];
+    if (lead) {
+      const visible = lead.trim().replace(/\s+/gu, " ");
+      for (const attr of ['name="description"', 'property="og:description"', 'name="twitter:description"'])
+        assert(html.includes(attr + ' content="' + visible + '"'), url + " " + attr);
+    } else {
+      assert(en && html.includes("English translation pending") && data.description.includes("Chinese summary"), url);
+    }
+
     assert(
       html.includes('fetchpriority="high"') ||
         !html.includes('width="800" height="450"'),
@@ -479,6 +489,11 @@ for (const file of files) {
     assert.equal(data["@type"], "AboutPage");
   } else {
     assert.equal(entity["@type"], "ItemList");
+    if (!key) {
+      const latest = publisherUrl + (en ? "en/latest/" : "latest/");
+      const label = en ? "Latest additions" : "最近收录";
+      assert(html.includes('<a href="' + latest + '">' + label + ' ↗</a>'), url);
+    }
     const guides = html.match(/<p class="reading-pair">(.+?)<\/p>/);
     const changes = html.match(/<p class="topic-change">(.+?)<\/p>/);
     if (guides || changes) {
@@ -509,6 +524,67 @@ for (const file of files) {
       const langRoot = root + (en ? "en/" : "");
       assert(dests.has(langRoot + "guides/find-x-articles/"), url);
       assert.match(data.description, /\d{4}-\d\d-\d\d.*\d{4}-\d\d-\d\d/);
+      const extract = "data/daily-x-article-bookmarks.csv";
+      if (data.hasPart || existsSync("_dist/" + extract)) {
+        const d = data.hasPart;
+        assert.equal(d["@type"], "Dataset");
+        assert.equal(d.distribution.contentUrl, root + extract);
+        assert.equal(d.distribution.encodingFormat, "text/csv");
+        assert.equal(d.creator["@id"], publisher["@id"]);
+        assert.equal(d.license, url + "#citation");
+        assert(html.includes('id="citation"') && html.includes('download href="' + root + extract + '"'));
+        const csv = read(extract);
+        assert.equal(d.version, digest(csv));
+        assert(html.includes(d.version.slice(0, 12)) && html.includes(d.temporalCoverage));
+        const rows = csv.trim().split("\r\n").slice(1).map(r => r.split(","));
+        assert(rows.length && rows.length <= ids.length);
+        const lists = [...html.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)];
+        assert.equal(lists.length, rows.length >= 10 ? 2 : 1);
+        assert.equal(html.includes('<details id="by-total"'), rows.length >= 10);
+        for (const [index, [, body]] of lists.entries()) {
+          const ordered = index ? rows.slice().sort((a,b) => +a[9] - +b[9]) : rows;
+          const entries = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)];
+          assert.equal(entries.length, Math.min(10, rows.length));
+          for (const [j,[,htmlRow]] of entries.entries()) {
+            const [, ,link, , , , , ,net,total] = ordered[j];
+            const label = en ? "Net #" + net + " · Total #" + total : "净变化第 " + net + " · 累计第 " + total;
+            assert(htmlRow.includes('href="' + link + '"') && htmlRow.includes(label), url);
+          }
+        }
+        const seen = new Set(), positions = new Set();
+        let matched = 0, repeats = 0;
+        for (const [i, fields] of rows.entries()) {
+          assert.equal(fields.length, 16);
+          const [from, to, link, b, c, v0, v1, change, rank, total, older, a, views, firstDelta, r1, r2] = fields;
+          assert.equal(Date.parse(to) - Date.parse(from), 86400000);
+          assert.equal(to, d.temporalCoverage.split("/")[1]);
+          const id = link.match(/^https:\/\/x\.com\/\w{1,15}\/status\/(\d+)$/)?.[1];
+          const article = langRoot + "articles/" + id + "/";
+          assert.ok(id && urls.has(article) && !seen.has(id));
+          seen.add(id);
+          assert([b,c,v0,v1,rank,total].every(n => /^\d+$/.test(n)));
+          assert.equal(change,String(+c - +b));
+          assert.equal(rank,String(i + 1));
+          assert(+total > 0 && +total <= rows.length && !positions.has(+total));
+          positions.add(+total);
+          if (i < 10) assert.equal(entity.itemListElement[i].url, article);
+          if (i) assert(+rows[i-1][7] >= +change);
+          if (older) {
+            matched++;
+            assert.equal(older,d.temporalCoverage.split("/")[0]);
+            assert.equal(Date.parse(from) - Date.parse(older),86400000);
+            assert([a, views, r1, r2].every(n => /^\d+$/.test(n)));
+            assert.equal(firstDelta,String(+b - +a));
+            assert(+r1 > 0 && +r2 > 0);
+            if (+r1 <= 10 && +r2 <= 10) repeats++;
+          } else {
+            assert(fields.slice(10).every(x => x === ""));
+          }
+        }
+        assert.equal(html.includes('id="retention"'),matched >= 10);
+        if (matched >= 10) assert(html.includes(en ? repeats+" of the previous top 10" : "前十中有 "+repeats+" 篇"));
+        verifiedDownloads.add(root + extract);
+      }
       const first = entity.itemListElement[0];
       const growth = /收藏增长|bookmark growth/i.test(data.name);
       assert.equal(html.includes('class="trend-leader"'), growth, url);
@@ -519,7 +595,8 @@ for (const file of files) {
     assert.equal(
       entity.numberOfItems,
       key === "trends/"
-        ? [...html.matchAll(/<th scope="row">/g)].length
+        // mainEntity describes the first list. The comparison is checked against CSV column J above.
+        ? [...html.split("</tbody>")[0].matchAll(/<th scope="row">/g)].length
         : ["authors/", "industries/"].includes(key)
           ? [...html.matchAll(/<li>/g)].length
           : [...html.matchAll(/<article class="card">/g)].length,

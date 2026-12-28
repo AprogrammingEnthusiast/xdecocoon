@@ -1,3 +1,4 @@
+import { dailyEvidence } from "./daily-data.mjs";
 import { guidePath } from "./guide.mjs";
 
 // The daily comparison can include a different sample from the fixed study.
@@ -34,6 +35,8 @@ export function trendBrief(report, t, num) {
 }
 
 export function publishReports({
+  dailyExtract,
+  displayTitle,
   rateLink,
   emit,
   base,
@@ -74,12 +77,17 @@ export function publishReports({
       .map((row, i) => {
         const a = row.article;
         const label = a
-          ? sectionLink(post(a), a.title)
+          ? sectionLink(post(a), displayTitle(a))
           : e(t("匿名样本", "Anonymous entry"));
         const source = a
           ? `<a href="https://x.com/${a.handle}/status/${a.id}">@${e(a.handle)} ↗</a>`
           : "";
-        return `<tr><th scope="row">${label}<small>${source}${fixed ? " · CSV #" + row.id : ""}</small></th>
+        const rank = !fixed && dailyExtract?.rankings.get(row.id);
+        const comparison = rank ? `<small class="paired-ranks">${t(
+          `净变化第 ${rank.net} · 累计第 ${rank.total}`,
+          `Net #${rank.net} · Total #${rank.total}`,
+        )}</small>` : "";
+        return `<tr><th scope="row">${label}<small>${source}${fixed ? " · CSV #" + row.id : ""}</small>${comparison}</th>
       <td data-label="${cols[1]}">${num(row.before)}</td><td data-label="${cols[2]}"${mode === "total" ? ' class="primary"' : ""}>${num(row.after)}</td>
       <td data-label="${cols[3]}"${mode === "delta" ? ' class="primary"' : ""}>${signed(row.delta)}</td></tr>`;
       })
@@ -104,8 +112,8 @@ export function publishReports({
     "We obtain public X counts via FxEmbed. A net change cannot distinguish new saves, removals or platform corrections, or tell us how many people read a post. Discovery channels and inclusion thresholds shape the sample. These results only describe the entries shown.",
   );
   const tie = t(
-    "按收藏数或净变化降序，变化相同时先按期末收藏数排序，再用原帖编号确定顺序。",
-    "Lists sort in descending order. Ties in net change are resolved by the later bookmark total, then by post ID.",
+    "按收藏数或净变化降序，变化相同时先按期末收藏数排序，仍相同则按原帖编号的文本升序排列。总数榜同分也按编号排列。",
+    "Lists sort in descending order. Ties in net change use the later bookmark total, then ascending post ID as text. Equal totals also use post ID.",
   );
   const notes = (
     fixed = false,
@@ -113,9 +121,12 @@ export function publishReports({
     <p>${fixed ? t("两份榜单使用相同的 478 篇长文。两张榜的第十名都没有并列。", "Both rankings use the same 478 articles. Neither had a tie at the tenth position.") : tie}</p><p>${limitations}</p><p>${methodLink} · <a href="https://github.com/FxEmbed/FxEmbed">FxEmbed ↗</a></p></section>`;
   if (report) {
     const { title, intro, example } = trendBrief(report, t, num);
+    const comparison = dailyEvidence({
+      data: dailyExtract, report, site, base, publisher, t, e, num, displayTitle, post, sectionLink,
+    });
     const leader = report.top[0].article;
     const highlight = example
-      ? `<p class="trend-leader">${sectionLink(post(leader), leader.title)}<br>${e(example)}</p>`
+      ? `<p class="trend-leader">${sectionLink(post(leader), displayTitle(leader))}<br>${e(example)}</p>`
       : "";
     const question = report.rising
       ? t("哪篇 X 长文的收藏增加最多？", "Which X Article gained the most bookmarks?")
@@ -129,6 +140,17 @@ export function publishReports({
               `In the same sample, ${report.intersection} of the ten most bookmarked articles were also in the top ten by net change.`,
             ),
           )}</p>`;
+    const byTotal = dailyExtract && report.total >= 10
+      ? `<details id="by-total" class="study-entries">
+        <summary>${t("对照同一批长文的累计收藏前十", "Compare the top ten by total bookmarks in this sample")}</summary>
+        ${table(report.cumulative.slice(0, 10),
+          report.to + " · " + t("按期末收藏总数排序", "Ranked by ending bookmark count"), "total")}
+      </details>`
+      : "";
+    const lookup = t(
+      "点开表中的标题，再选“查看收藏趋势”可查单篇历史。要找前十之外的文章，可下载下方数据，在 C 列搜索原帖编号。",
+      "Open a title, then select “View trend” to see its bookmark history. To find a post outside the top ten, download the data below and search column C for the original post ID.",
+    );
     const body =
       crumbFor(title) +
       hero(t("每日对比 · 北京时间", "Daily comparison · UTC+8"), title, intro) +
@@ -144,6 +166,9 @@ export function publishReports({
           t("按净变化排序", "Ranked by net change"),
         "delta",
       ) +
+      byTotal +
+      (dailyExtract ? `<p class="hint">${lookup}</p>` : "") +
+      comparison.html +
       `<section class="callout">${sectionLink(researchPath, t("查看固定样本研究 ↗", "Read the fixed sample study ↗"))}<span>${t("本榜每天重新筛选有连续读数的文章。研究页则持续比较同一批 478 篇长文。", "This ranking updates its sample daily. The study tracks the same 478 articles across all three dates.")}</span></section>` +
       notes() +
       `<nav class="jump">${rateLink}${sectionLink("", t("查看累计收藏排行", "Browse by total bookmarks"))}
@@ -155,6 +180,7 @@ export function publishReports({
       body,
       {
         "@type": "CollectionPage",
+        ...comparison.schema,
         mainEntity: {
           "@type": "ItemList",
           name: title,
@@ -163,7 +189,7 @@ export function publishReports({
           itemListElement: report.top.map((r, i) => ({
             "@type": "ListItem",
             position: i + 1,
-            name: r.article.title,
+            name: displayTitle(r.article),
             url: base + post(r.article),
           })),
         },

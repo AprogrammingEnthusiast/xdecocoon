@@ -236,6 +236,24 @@ const readings = new Map([
     ],
     label: ["从用户问题找到搜索词", "From user problems to search terms"],
   }],
+  ["可观测性", {
+    source: "2064051835636498924",
+    pair: "2053231239721885918",
+    question: [
+      "助手把一张已取消的订单当作待发货。要区分它读到了旧数据、选错了工具，还是误读了工具返回值，运行记录里得保留哪些证据？对照另一篇里的提示、工具和运行环境逐项检查。",
+      "An agent marks a cancelled order as ready to ship. What evidence in its trace would distinguish stale data, the wrong tool and a misread result? Compare the prompt, tools and environment in the companion article.",
+    ],
+    label: ["模型之外的智能体运行环境", "How the harness shapes agent behavior"],
+  }],
+  ["调试循环", {
+    source: "2064051835636498924",
+    pair: "2107220247396626756",
+    question: [
+      "修复了助手误发已取消订单的问题，怎么知道它没把正常订单也拦住？用两笔只有订单状态不同的输入，分别写下应该执行和不应执行的操作，再对照评估方法检查修复结果。",
+      "A fix prevents an agent from shipping a cancelled order. Could it also block valid orders? Create a second test case that changes only the order status, write down the expected action for each case and compare your checks with the evaluation guide.",
+    ],
+    label: ["用评估用例验证智能体行为", "A guide to evaluation-driven development"],
+  }],
 ]);
 
 export function readingPair(key, rows, byId, translate) {
