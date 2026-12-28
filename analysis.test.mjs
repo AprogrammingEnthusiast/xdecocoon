@@ -1,3 +1,4 @@
+import { practiceNote } from "./practice-notes.mjs";
 import { dailyDownload } from "./daily-data.mjs";
 import test from "node:test";
 import { authorReading } from "./author-reading.mjs";
@@ -860,4 +861,34 @@ test("An exact tie on topic, title and date keeps the previous ID order", () => 
   }));
   const find = relatedIndex(entries,[["weather",entries]]);
   assert.equal(find(entries[1],1)[0].id, "a");
+});
+
+test("Practice notes separate primary references, sample data and original X article citations", () => {
+  const t = (_, en) => en, e = String;
+  for (const [slug, label, url] of [
+    ["git-vs-github", "git diff --cached -- README.md", "https://git-scm.com/docs/git-diff"],
+    ["claude-code-skills", "disable-model-invocation: true", "https://code.claude.com/docs/en/skills"],
+    ["claude-code-review", "net_bookmarks", "https://code.claude.com/docs/en/code-review"],
+    ["remember-what-you-read", "61%", "https://doi.org/10.1111/j.1467-9280.2006.01693.x"],
+  ]) {
+    const note = practiceNote(slug, {t,e,base:"https://example.org/"});
+    assert.match(note.html,/id="checks"/);
+    assert(note.html.includes(label), slug);
+    assert(note.schema.isBasedOn.some(ref => ref.url === url));
+    for (const ref of note.schema.isBasedOn) assert(note.html.includes('href="' + ref.url + '"'));
+    assert(!note.schema.citation);
+  }
+  assert.equal(practiceNote("not-a-guide",{t,e}),null);
+});
+test("The review example counts real declines and exact zeroes only from a closed window", () => {
+  const report = {from:"2026-12-26", to:"2026-12-27", total:14, flat:4, falling:3, complete:true};
+  const note = r => practiceNote("claude-code-review", {
+    t: (_,en) => en, e:String, base:"https://example.org/en/", report:r,
+  }).html;
+  assert(note(report).includes("14 articles"));
+  assert(note(report).includes("4 unchanged"));
+  assert(note(report).includes("3 declines"));
+  assert(note(report).includes('href="https://example.org/en/trends/#data"'));
+  assert(!note({...report, complete:false}).includes("14 articles"));
+  assert(!note(null).includes("14 articles"));
 });

@@ -130,10 +130,10 @@ export const readingPaths = [
   {
     slug: "claude-code-skills", search: "Skills", topic: "人工智能",
     category: ["开发工作流", "Developer workflows"],
-    title: ["什么任务值得做成 Claude Code Skill？以写更新日志为例", "When to build a Claude Code skill for a recurring task"],
+    title: ["Claude Code Skills 怎么写？用一份 SKILL.md 起草更新日志", "How to write a Claude Code skill with a SKILL.md example"],
     answer: [
-      "当同一项工作反复需要你说明输入、检查标准和例外情况，就可以试着把这套做法写成 Skill。先用上个版本的真实材料试跑一次，看看它能否识别需要人工判断的地方。",
-      "A Claude Code skill is a set of instructions and resources for a repeatable task. Consider writing one when you keep explaining the inputs, review criteria and exceptions. Test it on a past example whose outcome you know."
+      "在 SKILL.md 开头写明任务名称和用途，正文列出输入、输出和需要人工确认的情况。下面用三条模拟变更演示如何起草更新日志，再用重复和空白输入检查遗漏。",
+      "Start a SKILL.md with the name and purpose of the task. Specify the inputs, output and exceptions that need a human decision. This example drafts release notes from three changes and checks duplicate and empty inputs."
     ],
     prompt: ["试写一条更新日志", "Design a skill that drafts a changelog"],
     steps: [

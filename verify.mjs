@@ -211,17 +211,24 @@ for (const file of files) {
   assert(!html.includes(".up.railway.app/"), url);
   const dests = new Set();
   for (const [, dest] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    if (dest.startsWith("#")) {
+      assert.equal(html.split('id="' + decodeURIComponent(dest.slice(1)) + '"').length, 2, url + dest);
+      continue;
+    }
     if (!dest.startsWith(root)) continue;
-    const path = decodeURIComponent(dest.slice(root.length));
-    assert(
-      existsSync("_dist/" + path + (dest.endsWith("/") ? "index.html" : "")),
-      dest,
-    );
+    const [target, fragment] = dest.split("#");
+    const path = decodeURIComponent(target.slice(root.length)) + (target.endsWith("/") ? "index.html" : "");
+    assert(existsSync("_dist/" + path), dest);
+    if (fragment) {
+      assert(urls.has(target), target);
+      assert.equal(read(path).split('id="' + decodeURIComponent(fragment) + '"').length, 2, dest);
+    }
   }
   for (const [, dest] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
-    if (dest.startsWith(root) && dest.endsWith("/")) {
-      assert(urls.has(dest), dest);
-      dests.add(dest);
+    const target = dest.split("#")[0];
+    if (target.startsWith(root) && target.endsWith("/")) {
+      assert(urls.has(target), target);
+      dests.add(target);
     }
   }
   nav.set(url, dests);
@@ -322,6 +329,13 @@ for (const file of files) {
     assert(html.includes('datetime="' + entity.datePublished + '"'));
     for (const ref of entity.isBasedOn ?? []) {
       assert(new URL(ref.url).protocol === "https:" && html.includes('href="' + ref.url + '"'), ref.url);
+    }
+    if (["git-vs-github", "claude-code-review", "claude-code-skills", "remember-what-you-read"].includes(key.split("/")[1])) {
+      const section = html.split('id="checks">')[1]?.split("</section>")[0];
+      assert(section?.includes("<caption>") && html.includes('href="#checks"'), url);
+      assert(entity.isBasedOn?.length, url);
+      for (const ref of entity.isBasedOn)
+        assert(section.includes('href="' + ref.url + '"'), ref.url);
     }
     if (key === "guides/claude-code-vs-codex/") {
       assert(html.includes('href="#observations"') && html.includes('id="observations"'), url);

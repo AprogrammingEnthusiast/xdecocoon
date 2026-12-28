@@ -966,7 +966,7 @@ ${main}
     method,
   );
   publishReadingGuides({
-    site, toolReport,
+    site, toolReport, report,
     publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
     idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
   });

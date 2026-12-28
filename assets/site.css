@@ -1383,3 +1383,52 @@ html:lang(zh-CN) .source-lead h1 {
   color: var(--sub);
   font-variant-numeric: tabular-nums;
 }
+
+.practice pre {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.practice table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 48rem;
+  margin: 22px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  table-layout: auto;
+}
+.practice caption { padding: 0 0 12px; font-weight: 650; font-size: 16px; }
+.practice td, .practice th {
+  font-size: inherit;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+  padding: 10px;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.practice th { font-weight: 600; }
+.practice thead th { background: var(--tint); }
+.practice th span:not(:only-child) { white-space: nowrap; }
+.reading .practice-refs { margin-top: 20px; color: var(--sub); font-size: 14px; }
+@media (max-width: 580px) {
+  .practice table { font-size: 13px; }
+  .practice td, .practice th { padding: 10px 4px; }
+  .practice pre { font-size: 13px; padding: 12px; }
+}
+@media (max-width: 380px) {
+  .reading.practice { padding-inline: 14px; }
+  .practice td, .practice th { padding-inline: 3px; }
+  .practice table { font-size: 13px; }
+}
+@media (max-width: 340px) {
+  .practice table { font-size: 12px; }
+  .practice td, .practice th { padding-inline: 2px; }
+}

@@ -1,3 +1,4 @@
+import { practiceNote } from "./practice-notes.mjs";
 import { habitEvidence } from "./evidence-page.mjs";
 import { toolSlug } from "./tool-study.mjs";
 import { comparisonBlocks } from "./tool-study-page.mjs";
@@ -312,7 +313,7 @@ export function publishGuide({
 }
 
 export function publishReadingGuides({
-  site, toolReport,
+  site, toolReport, report,
   publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
   idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
 }) {
@@ -341,10 +342,11 @@ export function publishReadingGuides({
     const detail = g.slug === toolSlug
       ? comparisonBlocks({ study: toolReport, site, url, t, e, sectionLink, publisher })
       : g.slug === "how-long-to-form-a-habit" ? habitEvidence(t, e) : null;
-    const jump = detail ? `<nav class="guide-sections" aria-label="${t("本页目录", "On this page")}">
-      ${detail.data ? `<a href="#observations">${t("63 篇长文的收藏数据","63-post comparison")}</a>` :
-        `<a href="#evidence">${t("三项研究","Three studies")}</a>`}
-      <a href="#exercise">${t("练习样例", "Worked example")}</a>
+    const practice = practiceNote(g.slug, { t, e, base, report });
+    const jump = detail || practice ? `<nav class="guide-sections" aria-label="${t("本页目录", "On this page")}">
+      ${detail ? (detail.data ? `<a href="#observations">${t("63 篇长文的收藏数据","63-post comparison")}</a>` :
+        `<a href="#evidence">${t("三项研究","Three studies")}</a>`) : ""}
+      <a href="#exercise">${t("练习样例", "Worked example")}</a>${practice ? ` <a href="#checks">${e(practice.label)}</a>` : ""}
       ${g.sources.length ? `<a href="#sources">${t("回到原文", "X Articles")}</a>` : ""}</nav>` : "";
     const related = g.related.length ? `<nav class="also-read" aria-label="${t("继续阅读","Related reading")}"><strong>${t("继续阅读", "Read next")}</strong><div>${g.related.map(r=>sectionLink(r.path,r.title)).join("")}</div></nav>` : "";
     const steps = g.steps.map(([label, words]) =>
@@ -365,7 +367,7 @@ export function publishReadingGuides({
       ${jump}${detail?.setup || ""}
       <section class="reading exercise" id="exercise"><h2>${e(g.prompt)}</h2>
       ${detail?.exercise || ""}<ol>${steps}</ol><p class="takeaway">${e(g.takeaway)}</p></section>
-      ${detail?.data || ""}
+      ${practice?.html || detail?.data || ""}
       ${originals ? `<section class="guide-sources" id="sources"><h2>${t("回到原文", "Read the sources")}</h2>
       <p>${t("以上练习由 X破茧编写，标题链接到本站导读。引用作者观点时，请以 X 原文为准。", "The exercise above is by xdeCocoon. Titles open our reading notes. Cite the original X Articles for the writers’ own claims.")}</p>
       <ol>${originals}</ol></section>` : ""}
@@ -386,6 +388,7 @@ export function publishReadingGuides({
           publisher: { "@id": publisher["@id"] },
           inLanguage: t("zh-CN", "en"),
           ...detail?.schema,
+          ...practice?.schema,
           ...(g.sources.length ? {
             citation: g.sources.map(({article: a}) => ({
               "@type": "CreativeWork",
