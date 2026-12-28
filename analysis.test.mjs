@@ -428,3 +428,38 @@ test("Atom uses inclusion order, local canonicals, original links and safely esc
     }),
   );
 });
+
+import * as publication from "./publishing.mjs";
+
+test("An English reading title stays attached to the source author without changing the original", () => {
+  const GitHub = Object.freeze({
+    id: "2074744543170469894", title: "GitHub 小白零基础从 0 到 1 教程",
+    handle: "AdrianPunk115", name: "Adrian Punk",
+  });
+  const english = publication.readerCopy?.(GitHub, true);
+  assert.match(english?.heading || "", /GitHub/);
+  assert.doesNotMatch(english.heading, /[\p{Script=Han}]/u);
+  assert.equal(english.originalLanguage, "zh-CN");
+  assert.match(english.note, /commit/i);
+  assert.equal(publication.readerCopy(GitHub, false).heading, GitHub.title);
+  for (const change of [{ id: "9" }, { handle: "another" }]) {
+    const result = publication.readerCopy({ ...GitHub, ...change }, true);
+    assert.equal(result.heading, GitHub.title);
+    assert.equal(result.note, "");
+    assert.equal(result.originalLanguage, "");
+  }
+});
+
+test("Reading notes distinguish the age essays and preserve names across both languages", () => {
+  const post = { id: "2132159151375876178", handle: "TheDanKoe", name: "DAN KOE",
+    title: "I'm 30. If you feel lost in your 20s, read this" };
+  const chinese = publication.readerCopy?.(post, false);
+  assert.match(chinese?.heading || "", /30/);
+  assert.match(chinese.heading, /[\p{Script=Han}]/u);
+  assert.equal(chinese.originalLanguage, "en");
+  const original = publication.readerCopy(post, true);
+  assert.equal(original.heading, post.title);
+  assert.equal(original.originalLanguage, "");
+  assert.match(original.note, /project/i);
+  assert.equal(original.byline, "Dan Koe");
+});

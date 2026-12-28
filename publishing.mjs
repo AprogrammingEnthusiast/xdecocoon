@@ -1,3 +1,4 @@
+import { readingNotes } from "./reading-notes.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
@@ -125,4 +126,16 @@ export function excerpt(value, max) {
   const cut = piece.replace(/\s+[^\s]*$/u, "");
   if (cut.length >= max * 0.78) piece = cut;
   return piece.replace(/[,，、:：;；\s-]+$/u, "") + "…";
+}
+
+export function readerCopy(a, en) {
+  const copy = readingNotes.get(a.id);
+  const approved = copy && copy[0].toLowerCase() === a.handle.toLowerCase();
+  const localized = approved && copy[1] === (en ? "en" : "zh");
+  return {
+    heading: localized ? copy[2] : a.title,
+    originalLanguage: localized ? (en ? "zh-CN" : "en") : "",
+    note: approved ? copy[en ? 4 : 3] || "" : "",
+    byline: a.handle.toLowerCase() === "thedankoe" && approved ? "Dan Koe" : a.name,
+  };
 }

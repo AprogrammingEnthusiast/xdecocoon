@@ -4,6 +4,7 @@ import { publishReports } from "./reports.mjs";
 import { readingPair } from "./readings.mjs";
 import {
   bookmarkRanges,
+  readerCopy,
   digest,
   readPrevious,
   pageRecord,
@@ -321,17 +322,18 @@ for (const en of [false, true]) {
     const img = coverThumbnail(cover(a));
     // The image-only link opens our archive page, not the post on X.
     const purpose = t(
-      `查看《${a.title}》的摘要与趋势`,
-      `View the summary and trends for “${a.title}”`,
+      `查看《${displayTitle(a)}》的摘要与趋势`,
+      `View the summary and trends for “${displayTitle(a)}”`,
     );
     return `<img alt="${e(purpose)}" width="640" height="360" decoding="async" ${priority ? 'fetchpriority="high"' : immediate ? "" : 'loading="lazy"'} ${img ? "" : 'class="placeholder"'} src="${e(img || site + "assets/xdeCocoon.svg")}">`;
   };
+  const displayTitle = (a) => readerCopy(a, en).heading;
   const cards = (rows, firstRow = false) =>
     `<div class="grid">${rows
       .map((a, i) => {
         const url = base + post(a);
         return `<article class="card"><a class="image" aria-hidden="true" tabindex="-1" href="${url}">${coverMedia(a, firstRow && i === 0, firstRow && i < 3)}</a>
-    <div class="copy">${meta(a)}<h3><a href="${url}">${e(a.title)}</a></h3>
+    <div class="copy">${meta(a)}<h3><a href="${url}">${e(displayTitle(a))}</a></h3>
     <p>${textOf(a)}</p>${stats(a)}${badges(a)}</div></article>`;
       })
       .join("")}</div>`;
@@ -617,7 +619,7 @@ ${main}
         (i === 0 ? jumps : "") +
         cards(segment, true) +
         pager;
-      const json = collection(segment, post, (a) => a.title);
+      const json = collection(segment, post, displayTitle);
       json.mainEntity.itemListOrder =
         "https://schema.org/ItemListOrderDescending";
       page(
@@ -981,7 +983,7 @@ ${main}
       (a.preview ? t(" · 基于预览", " · Based on the preview") : "");
     const dateLabel = t("X 原文发表于", "Published on X");
     const dataTitle = t("原帖收藏与曝光", "Bookmarks and views on X");
-    const sourceLabel = t("去 X 阅读原文 ↗", "Read the original on X ↗");
+    const sourceLabel = t("去 X 阅读原文 ↗", "Read on X ↗");
     const writer = byAuthor.get(a.handle.toLowerCase());
     const latest = samples(a).slice(-2);
     const paired =
@@ -1010,12 +1012,24 @@ ${main}
           `@${a.handle} 的 X 长文封面`,
           `Cover of the X Article by @${a.handle}`,
         );
+    const copy = readerCopy(a, en);
+    const originalTitle = copy.originalLanguage
+      ? `<p class="source-title">${t("X 原题", "Original title")} · <span lang="${copy.originalLanguage}">${e(a.title)}</span></p>`
+      : "";
+    const note = copy.note
+      ? `<aside id="reading-note" class="reading-note"><h2>${t("阅读提示 · X破茧", "Reading note · xdeCocoon")}</h2><p>${e(copy.note)}</p></aside>`
+      : "";
+    const trendUrl = `${live}#q=${encodeURIComponent("@" + a.handle)}&amp;trend=${a.id}`;
+    const trendLink = `<a class="open-trend" href="${trendUrl}">${t("查看收藏趋势 ↗", "View trend ↗")}</a>`;
     const detail =
-      crumbFor(excerpt(a.title, 60)) +
+      crumbFor(excerpt(copy.heading, 60)) +
       `<article class="detail">
-      ${img ? `<img alt="${e(artworkLabel)}" src="${e(img)}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}
-      <div class="copy">${badges(a)}<h1>${e(a.title)}</h1>${byline}
-      <div class="buttons">${source}${group}</div><hr>
+      <div class="copy">
+      <div class="source-head${img ? " illustrated" : ""}">
+      <div class="source-lead">${badges(a)}<h1>${e(copy.heading)}</h1>${originalTitle}${byline}
+      <div class="buttons">${source}${trendLink}</div></div>
+      ${img ? `<img alt="${e(artworkLabel)}" src="${e(coverThumbnail(img))}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}</div>
+      ${note}<hr>
       <section id="summary"><h2>${label} · xdeCocoon</h2><p>${textOf(a)}</p></section>
       <small>${t("以上为本站整理的导读。引用原作者观点时请核对并引用 X 原文。", "This is an archive summary. Check and cite the original X Article for the author’s claims.")}</small>
       <hr><section id="metrics"><h2>${dataTitle}</h2>
@@ -1023,12 +1037,15 @@ ${main}
       <p>${comparison(a)}</p></section>${articleHistory(a)}
       <small>${t("来源为 X 原帖公开数据，经 FxEmbed 读取。排名仅限本站，采样时间可能不同，收藏相同的文章并列。", "Public post counts are read via FxEmbed. Ranks cover this archive only. Sampling times vary. Equal counts share a rank.")}</small>
       <nav class="buttons">${sectionLink("method/", t("数据来源与更正", "Sources and corrections"))}${sectionLink("trends/", dailyLabel)}
-      <a href="${live}#q=${encodeURIComponent("@" + a.handle)}&amp;trend=${a.id}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
-    let title =
-      excerpt(a.title, en ? 65 : 52) + " · @" + a.handle + " | " + idName;
+      ${group}<a href="${trendUrl}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
+    const credit = copy.note && copy.byline && !(en && /\p{Script=Han}/u.test(copy.byline))
+      ? copy.byline
+      : "@" + a.handle;
+    const shortTitle = excerpt(copy.heading, copy.note ? 82 : en ? 65 : 52);
+    let title = shortTitle + (shortTitle.includes(credit) ? "" : " · " + credit) + " | " + idName;
     if (descriptors.has(title.toLowerCase()))
       title =
-        excerpt(a.title, 42) +
+        excerpt(copy.heading, 42) +
         " · @" +
         a.handle +
         " · " +
@@ -1037,9 +1054,9 @@ ${main}
         idName;
     descriptors.add(title.toLowerCase());
     const text = a.handle;
-    const description = en
+    const description = copy.note || (en
       ? `${a.summaryEn ? "Summary" : "Chinese summary"} of @${text}’s X Article · ${num(a.bookmarks)} bookmarks. ${a.summaryEn || a.title}`
-      : `@${text} 的 X 长文摘要 · ${num(a.bookmarks)} 次收藏。${a.summary}`;
+      : `@${text} 的 X 长文摘要 · ${num(a.bookmarks)} 次收藏。${a.summary}`);
     const original = {
       "@type": "CreativeWork",
       "@id": xurl(a),
@@ -1073,11 +1090,11 @@ ${main}
         })),
       },
       img,
-      excerpt(a.title, 60),
+      excerpt(copy.heading, 60),
       // A new unrelated post changes global denominators and recommendations.
       // Only original content, editorial corrections and this article's own
       // observations should advance the article's sitemap timestamp.
-      [label, summary(a), a.sampled, a.bookmarks, a.views, samples(a)],
+      [label, summary(a), a.sampled, a.bookmarks, a.views, samples(a), ...(note ? [copy.note] : [])],
     );
   }
   emit(

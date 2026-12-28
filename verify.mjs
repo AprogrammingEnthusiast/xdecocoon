@@ -226,6 +226,16 @@ for (const file of files) {
     assert.equal(data["@type"], "WebPage");
     assert.equal(source["@type"], "CreativeWork");
     assert.equal(data.citation["@id"], source.url);
+    // The localized lead must keep the writer's title in the visible page.
+    const head = html.split('<article class="detail">')[1]?.split(/<img |<hr>/)[0] || "";
+    const originalTitle = source.name.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    assert(head.includes("<h1>") && head.includes(originalTitle), url);
+    assert(head.includes('href="' + source.url + '"'), url);
+    if (!head.includes("<h1>" + originalTitle + "</h1>")) {
+      const from = en ? "zh-CN" : "en";
+      assert(head.includes('<span lang="' + from + '">' + originalTitle + "</span>"), url);
+    }
     assert(html.includes('id="summary"') && html.includes('id="metrics"'));
     assert(
       html.includes('fetchpriority="high"') ||
@@ -237,7 +247,7 @@ for (const file of files) {
     const handle = new URL(source.creator.url).pathname.slice(1);
     const link = publisherUrl + (en ? "en/" : "") +
       "#q=" + encodeURIComponent("@" + handle) + "&amp;trend=" + key.split("/")[1];
-    assert(html.includes('href="' + link + '"'), url + " links to its own trend");
+    assert(head.includes('href="' + link + '"'), url + " links to its own trend");
     assert.equal(
       source.url,
       source.creator.url + "/status/" + key.split("/")[1],
