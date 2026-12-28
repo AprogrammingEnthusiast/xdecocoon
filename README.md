@@ -48,3 +48,11 @@ Run `node --test analysis.test.mjs`, then `node build.mjs` and `node verify.mjs`
 Modification dates reflect substantive changes to each page. The build compares individual fingerprints with the last deployed page history. If the history cannot be verified, it omits uncertain dates. It keeps the article directory separate from the original X publications. Cover thumbnails use X’s small image variant on cards. A size change alone does not update the sitemap timestamp. The research page includes localized comparison charts whose row IDs are checked against the frozen data in the tests.
 
 The optional IndexNow ownership file is generated from a repository secret and kept out of the URL index.
+
+## 专题导读与每千次曝光收藏数
+
+[专题导读](https://articles.xdecocoon.com/guides/)把实践例子和原作者观点分开。导读只关联当前仍公开、编号和署名相符的文章。英文版在 [Reading guides](https://articles.xdecocoon.com/en/guides/)。
+
+[行业对比与计算方法](https://articles.xdecocoon.com/research/bookmarks-per-1000-views/)使用最近成功全量刷新所在的北京时间自然日。每篇保留一组当天有效读数，排除曝光为零的记录。行业至少有 10 篇和 3 个不同作者，行业之间允许重叠。固定研究只保存 2026-12-28 的 884 行编号与读数，作者组编号只在这份表内有效。
+
+[Bookmark rates by topic](https://articles.xdecocoon.com/en/research/bookmarks-per-1000-views/) distinguishes a per-post median from the ratio of totals. Divide each cumulative bookmark count by the matching view count and multiply by 1,000 before taking the median. The current CSV has a version digest, links to the source posts and topic URLs separated by a vertical bar. The fixed file has no post text or names. Both samples cover selected long-form posts only.

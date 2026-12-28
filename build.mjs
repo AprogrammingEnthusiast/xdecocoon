@@ -1,5 +1,9 @@
 import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
 import { articleFeed } from "./feed.mjs";
+import {
+  bookmarkRates, fixedRates, rateTable, ratesPath, ratesCSV, fixedCSV,
+} from "./rates.mjs";
+import { publishRates } from "./rates-page.mjs";
 import { publishReports } from "./reports.mjs";
 import { readingPair } from "./readings.mjs";
 import {
@@ -75,6 +79,8 @@ const panelCsv = readFileSync(
   "utf8",
 );
 const panel = followUp(panelCsv, study);
+const fixedTable = readFileSync(new URL("./research/2026-12-28-rates.csv", import.meta.url), "utf8");
+const baseline = fixedRates(fixedTable);
 const panelPath = "data/2026-12-25-to-27.csv";
 if (
   !Array.isArray(items) ||
@@ -122,6 +128,7 @@ const revision = digest(
     partial,
     study,
     panelCsv,
+    fixedTable,
   }),
 );
 const previous = await readPrevious(site);
@@ -143,6 +150,7 @@ const sectionsAvailable = [
   "trends",
   "guide",
   "reading-guides",
+  "bookmark-rates",
   "study-2026-12-26",
   "atom",
 ];
@@ -224,6 +232,10 @@ if (proof) {
     throw Error("Invalid IndexNow configuration");
   emit(proof + ".txt", proof);
 }
+const rateSample = bookmarkRates(items, full);
+const table = rateSample ? rateTable(rateSample, site, topic, xurl) : null;
+if (table) emit(ratesCSV, table);
+emit(fixedCSV, fixedTable);
 emit(panelPath, panelCsv.trim().replace(/\r?\n/g, "\r\n") + "\r\n");
 emit(
   csvPath,
@@ -305,6 +317,8 @@ for (const en of [false, true]) {
     guidePath,
     t("怎么找高收藏长文？", "How to find the most saved articles"),
   );
+  const rateLink = sectionLink(ratesPath,
+    t("每千次曝光收藏数", "Bookmarks per 1,000 views"));
   const paths = readingGuides(byId, t);
   const guidesLabel = t("专题导读", "Reading guides");
   const guidesFor = (items) => {
@@ -533,6 +547,16 @@ ${main}
     }
     return `<p class="topic-change">${e(line)}${detail}</p>`;
   }
+  const topicRates = new Map((rateSample?.groups || []).map(g => [g.topic, g]));
+  function topicRate(key) {
+    const r = topicRates.get(key);
+    if (!r) return "";
+    const text = t(
+      `${rateSample.date} · 本行业 ${num(r.total)} 篇样本的每千次曝光收藏数中位数为 ${r.middle.toFixed(2)}。`,
+      `${rateSample.date} · Median of ${r.middle.toFixed(2)} bookmarks per 1,000 views for ${num(r.total)} posts in this topic.`
+    );
+    return `<p class="topic-rate">${e(text)} ${sectionLink(ratesPath, t("行业对比与算法", "Compare topics and check the method"))}</p>`;
+  }
   const context = (rows, key = null, pair = null) => {
     const g = key ? groupInfo.get(key) : groupStats(rows);
     const related = new Map();
@@ -554,7 +578,7 @@ ${main}
     const alongside = pair
       ? `<p class="reading-pair">${t("对照阅读", "Read alongside")} · ${sectionLink(pair.other ? post(pair.other) : researchPath, pair.label)}</p>`
       : "";
-    return `<aside class="context"><p>${e(text)}</p>${alongside}${key ? dailyTopic(key) : ""}
+    return `<aside class="context"><p>${e(text)}</p>${alongside}${key ? dailyTopic(key) + topicRate(key) : ""}
     ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), g.newest.title)}</p>` : ""}
     ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
   };
@@ -662,8 +686,8 @@ ${main}
           `${report.to} · ${report.total} 篇有连续两天的记录，${report.rising} 篇收藏增加。`,
           `${report.to} · ${report.rising} of ${report.total} articles sampled on consecutive days gained bookmarks.`,
         ),
-      )}</span>${guideLink}</aside>`
-    : '<aside class="callout">' + guideLink + "</aside>";
+      )}</span>${rateLink}${guideLink}</aside>`
+    : '<aside class="callout">' + rateLink + guideLink + "</aside>";
   const title = t(
     "X破茧 xdeCocoon | X 长文行业与作者索引",
     "xdeCocoon | X Article Archive by Author and Industry",
@@ -700,7 +724,7 @@ ${main}
         t("行业与收藏中位数", "Industries and median bookmarks"),
         industriesDesc,
       ) +
-      `<p class="hint">${e(t("中位数只统计本站收录的文章。仅收录一篇的行业显示作者，不计算行业中位数。", "Medians cover selected articles only. For a single article, we show its author instead."))} ${dateSpan(archiveStats)} UTC+8</p>` +
+      `<p class="hint">${e(t("中位数只统计本站收录的文章。仅收录一篇的行业显示作者，不计算行业中位数。", "Medians cover selected articles only. For a single article, we show its author instead."))} ${dateSpan(archiveStats)} UTC+8 · ${rateLink}</p>` +
       directories(
         groups,
         ([k, g]) =>
@@ -752,7 +776,7 @@ ${main}
         )
       : t(
           `${label}专题收录了 ${stats.authors} 位作者的 ${g.length} 篇 X 长文。${g.length > 1 ? "收藏最多的是" : "目前收录"} @${g[0].handle} 的《${g[0].title}》。`,
-          `${label} on X. ${countLabel(g.length, "article", "articles")} by ${countLabel(stats.authors, "author", "authors")}. ${g.length > 1 ? "Most bookmarked" : "Selected post"} by @${g[0].handle} — ${g[0].title}`,
+          `${label} on X. ${countLabel(g.length, "article", "articles")} by ${countLabel(stats.authors, "author", "authors")}. ${g.length > 1 ? "Most bookmarked" : "Selected post"} by @${g[0].handle} — ${displayTitle(g[0])}`,
         );
     const eyebrow = pair
       ? t("X破茧 · 专题导读", "xdeCocoon · Reading guide")
@@ -932,7 +956,12 @@ ${main}
     historical,
     num,
   });
+  publishRates({
+    sample: rateSample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,
+    crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath, num, digest, rules,
+  });
   publishReports({
+    rateLink,
     emit,
     studyImage,
     base,
@@ -1175,6 +1204,8 @@ emit(
       site +
       "en/trends/): only consecutive-day pairs in UTC+8.",
     "- [每日收藏变化](" + site + "trends/)",
+    "- [X Article bookmark rates by topic](" + site + "en/" + ratesPath + ") · Selected articles only. Cite the observation date, size and metric. The median and the pooled ratio differ.",
+    "- [每千次曝光的收藏数与行业比较](" + site + ratesPath + ") · 逐篇中位数和合并值仅限本站样本，引用时附上日期、篇数及指标。",
     "- [Study of 478 X Articles](" +
       site +
       "en/" +

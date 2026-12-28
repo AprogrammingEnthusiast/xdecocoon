@@ -34,6 +34,7 @@ export function trendBrief(report, t, num) {
 }
 
 export function publishReports({
+  rateLink,
   emit,
   base,
   site,
@@ -145,7 +146,7 @@ export function publishReports({
       ) +
       `<section class="callout">${sectionLink(researchPath, t("查看固定样本研究 ↗", "Read the fixed sample study ↗"))}<span>${t("本榜每天重新筛选有连续读数的文章。研究页则持续比较同一批 478 篇长文。", "This ranking updates its sample daily. The study tracks the same 478 articles across all three dates.")}</span></section>` +
       notes() +
-      `<nav class="jump">${sectionLink("", t("查看累计收藏排行", "Browse by total bookmarks"))}
+      `<nav class="jump">${rateLink}${sectionLink("", t("查看累计收藏排行", "Browse by total bookmarks"))}
         ${sectionLink(guidePath, t("怎么看单篇文章的收藏趋势？", "How to check one article’s bookmark history"))}</nav>`;
     page(
       "trends/",
@@ -182,7 +183,7 @@ export function publishReports({
       crumbFor(topic) +
         hero(idName, topic, explanation) +
         sectionLink(researchPath, t("查看样本研究", "Read the study")) +
-        notes(),
+        `<nav class="jump">${rateLink}</nav>` + notes(),
       { "@type": "WebPage" },
       null,
       topic,
@@ -325,7 +326,7 @@ export function publishReports({
     summary(r) +
     `<section class="reading"><h2>${t("两种排名回答了不同的问题", "What the two rankings tell us")}</h2><p>${comparison}</p><p>${takeaway}</p>
     <h2>${t("为什么要看中位数？", "Why look at the median?")}</h2><p>${concentration}</p></section>
-    <nav class="jump"><a href="#follow-up">${t("12 月 27 日复测", "December 27 follow-up")}</a>${report ? sectionLink("trends/", t("查看最新变化", "Latest comparison")) : ""}<a href="#data">${t("获取对比数据", "Get the data")}</a><a href="#method">${t("研究方法", "Method")}</a></nav>` +
+    <nav class="jump">${rateLink}<a href="#follow-up">${t("12 月 27 日复测", "December 27 follow-up")}</a>${report ? sectionLink("trends/", t("查看最新变化", "Latest comparison")) : ""}<a href="#data">${t("获取对比数据", "Get the data")}</a><a href="#method">${t("研究方法", "Method")}</a></nav>` +
     followUpSection +
     table(
       r.top,

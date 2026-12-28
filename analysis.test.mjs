@@ -502,3 +502,78 @@ test("A bilingual reading index has distinct destinations and practical text on 
     }
   }
 });
+
+import * as rates from "./rates.mjs";
+
+const stampForRates = Date.parse("2026-12-28T23:58:00+08:00") / 1000;
+const testPost = (id, b, v, handle = "a") => ({
+  id, handle, tags: ["开发", "开发"], sampled: stampForRates,
+  bookmarks: b, views: v, mini: [["2026-12-28", b, v]],
+});
+
+test("A per-post median is distinct from a ratio of totals and quartiles use inclusive interpolation", () => {
+  const items = [testPost("1", 10, 100), testPost("2", 30, 10000), testPost("3", 0, 100), testPost("4", 4, 1000)];
+  const b = rates.bookmarkRates(items, stampForRates);
+  assert.equal(b.total, 4);
+  assert.equal(b.authors, 1);
+  assert.equal(b.low, 2.25);
+  assert.equal(b.middle, 3.5);
+  assert.equal(b.high, 28);
+  assert.equal(b.pooled, 44000 / 11200);
+  assert.equal(b.intersection, null);
+  assert.equal(b.topViewShare, null);
+  assert.deepEqual(b.groups, []);
+  assert.equal(rates.bookmarkRates(items, undefined), null);
+});
+
+test("Rates only use actual pairs of counters on the last successful refresh date", () => {
+  const a = testPost("1", 31, 170);
+  a.sampled += 600;
+  a.mini.push(["2026-12-29", 90, 600]);
+  a.bookmarks = 90;
+  a.views = 600;
+  const missing = testPost("2", 10, 20);
+  missing.mini = [["2026-12-27", 8, 19], ["2026-12-28", 2, 20]];
+  const items = [a, missing, testPost("3", 0, 0), testPost("4", -4, 100), a];
+  const b = rates.bookmarkRates(items, stampForRates);
+  assert.equal(b.date, "2026-12-28");
+  assert.equal(b.total, 1);
+  assert.equal(b.omitted, 3);
+  assert.equal(b.middle, 31000 / 170);
+  assert.equal(b.rows[0].bookmarks, 31);
+  assert.equal(rates.bookmarkRates(items, stampForRates - 172800), null);
+});
+
+test("Topics deduplicate repeated tags, have at least ten articles and three distinct authors, and ties are reproducible", () => {
+  const items = Array.from({ length: 20 }, (_, i) =>
+    testPost(String(i+1), i < 10 ? 100 : 90, i < 10 ? 10000 : 1000, ["Me","you","them"][i%3]));
+  for (let i = 0; i < items.length; i++) {
+    if (i < 9) items[i].tags.push("small");
+    if (i % 3 !== 2) items[i].tags.push("narrow");
+    if (i === 0) items[i].handle = "me";
+  }
+  const b = rates.bookmarkRates(items, stampForRates);
+  assert.equal(b.total, 20);
+  assert.equal(b.authors, 3);
+  assert.equal(b.groups.length, 1);
+  assert.equal(b.groups[0].topic, "开发");
+  assert.equal(b.groups[0].total, 20);
+  assert.equal(b.intersection, 0);
+  assert.equal(b.topViewShare, 100000 / 110000);
+  assert.equal(b.pooledAfterTop, 90);
+  assert.deepEqual(b, rates.bookmarkRates(items.slice().reverse(), stampForRates));
+});
+
+test("Fixed anonymous rate data keep their published results and fail closed on malformed rows", () => {
+  const fixed = rates.fixedRates(readFileSync("research/2026-12-28-rates.csv", "utf8"));
+  assert.equal(fixed.total, 884);
+  assert.equal(fixed.authors, 328);
+  assert.equal(fixed.bookmarks, 7982113);
+  assert.equal(fixed.views, 2244716912);
+  assert.equal(fixed.middle.toFixed(2), "7.15");
+  assert.equal(fixed.pooled.toFixed(2), "3.56");
+  assert.equal(fixed.intersection, 0);
+  assert.equal(fixed.pooledAfterTop.toFixed(2), "4.90");
+  assert.throws(() => rates.fixedRates("bad,header\n1,3,0,42\n"));
+  assert.throws(() => rates.fixedRates("row,author_group,bookmarks,views\n1,1,3,0\n"));
+});

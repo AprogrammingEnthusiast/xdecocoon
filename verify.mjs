@@ -31,6 +31,7 @@ const resourcePaths = {
   trends: "trends/",
   guide: "guides/find-x-articles/",
   "reading-guides": "guides/",
+  "bookmark-rates": "research/bookmarks-per-1000-views/",
   "study-2026-12-26": "research/2026-12-26/",
   atom: "feed.xml",
 };
@@ -303,6 +304,54 @@ for (const file of files) {
       assert.equal(c.url, c.creator.url + "/status/" + id);
       assert(html.includes('href="' + c.url + '"'), url);
       assert(read(path + "index.html").includes('href="' + url + '"'), path);
+    }
+  } else if (key === "research/bookmarks-per-1000-views/") {
+    const fixed = "data/2026-12-28-rates.csv";
+    assert.equal(digest(read(fixed)), "81d6ec3ba344cc6f31aed581355dfb8307d8771ed06512a6db3a8231bb80715a");
+    assert(html.includes('id="citation"') && html.includes('id="fixed"'));
+    assert(html.includes("48.23%") && html.includes("7.15") && html.includes("3.56"));
+    for (const sample of [entity, data.hasPart].filter(Boolean)) {
+      assert.equal(sample["@type"], "Dataset");
+      assert.equal(sample.creator["@id"], publisher["@id"]);
+      assert.equal(sample.license, url + "#citation");
+      assert.equal(sample.distribution.license, sample.license);
+      assert.equal(sample.distribution.encodingFormat, "text/csv");
+      assert(html.includes(sample.temporalCoverage));
+      const file = sample.distribution.contentUrl;
+      assert(html.includes('download href="' + file + '"'));
+      assert(file.startsWith(root));
+      if (file === root + fixed) continue;
+      assert.equal(file, root + "data/bookmarks-per-1000-views.csv");
+      const body = read(file.slice(root.length));
+      assert.equal(digest(body), sample.version);
+      const records = body.trim().split("\n").slice(1);
+      const seen = new Set();
+      const ratios = [];
+      let bookmarks = 0, views = 0;
+      for (const [i, line] of records.entries()) {
+        const [index, day, post, b, v, ratio, links, extra] = line.split(",");
+        assert.equal(extra, undefined);
+        assert.equal(Number(index), i+1);
+        assert.equal(day, sample.temporalCoverage);
+        assert.match(post, /^https:\/\/x\.com\/\w+\/status\/\d+$/);
+        const id = post.split("/").at(-1);
+        assert(urls.has(root + "articles/" + id + "/") && !seen.has(id));
+        seen.add(id);
+        assert(Number.isSafeInteger(+b) && Number.isSafeInteger(+v) && +b >= 0 && +v > 0);
+        const value = 1000 * +b / +v;
+        assert.equal(ratio, value.toFixed(6));
+        ratios.push(value);
+        bookmarks += +b;
+        views += +v;
+        if (links) for (const dest of links.split("|")) {
+          assert(dest.startsWith(root + "industries/") && urls.has(dest));
+        }
+      }
+      ratios.sort((a,b) => a-b);
+      const mid = (ratios[Math.floor(ratios.length/2)] + ratios[Math.floor((ratios.length-1)/2)]) / 2;
+      assert(html.includes("<b>" + mid.toFixed(2) + "</b>"));
+      assert(html.includes("<b>" + (1000 * bookmarks / views).toFixed(2) + "</b>"));
+      assert.equal(seen.size, records.length);
     }
   } else if (key.startsWith("research/")) {
     assert.equal(

@@ -1223,3 +1223,46 @@ html:lang(zh-CN) .source-lead h1 {
   .exercise li p { margin-top: 9px; }
   .guide-credit { font-size: 13px; }
 }
+
+.rate-compare {
+  max-width: 60rem;
+  font-variant-numeric: tabular-nums;
+}
+.rate-compare figcaption {
+  font-weight: 650;
+  font-size: 15px;
+  color: var(--sub);
+}
+.rate-line {
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 5px 16px;
+}
+.rate-line b {
+  font-size: 22px;
+  line-height: 1;
+}
+.rate-line span:last-child, .rate-line i {
+  height: 12px;
+  display: block;
+  border-radius: 6px;
+  background: var(--tint);
+  grid-column: 1 / -1;
+}
+.rate-line i { background: var(--accent); }
+.rate-line + .rate-line i { background: var(--sub); }
+.rates-topics { margin-top: 36px; }
+.rates-topics h2 { margin-bottom: 8px; }
+.rates-topics table { font-variant-numeric: tabular-nums; }
+.rates-topics td { white-space: nowrap; }
+.rates-topics th[scope="row"] { min-width: 155px; }
+#citation code { overflow-wrap: anywhere; }
+#citation .buttons { row-gap: 10px; }
+.reading h3:not(:first-child) { margin-top: 1.4em; }
+@media (max-width: 650px) {
+  .rates-topics .scroll-table:not(.history) tbody td:nth-child(5) {
+    grid-column: span 2;
+  }
+}
