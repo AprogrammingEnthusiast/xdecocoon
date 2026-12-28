@@ -6,6 +6,8 @@ import { articleFeed } from "./feed.mjs";
 import {
   bookmarkRates, fixedRates, rateTable, ratesPath, ratesCSV, fixedCSV,
 } from "./rates.mjs";
+import { agePath, ageCSV, ageStudy } from "./age-study.mjs";
+import { publishAge } from "./age-page.mjs";
 import { publishRates } from "./rates-page.mjs";
 import { publishReports } from "./reports.mjs";
 import { readingPair } from "./readings.mjs";
@@ -84,6 +86,9 @@ const panelCsv = readFileSync(
   "utf8",
 );
 const panel = followUp(panelCsv, study);
+const ageTable = readFileSync(new URL("./research/2026-12-29-age.csv", import.meta.url), "utf8")
+  .trim().replace(/\r?\n/g, "\r\n") + "\r\n";
+const age = ageStudy(ageTable, panelCsv);
 const fixedTable = readFileSync(new URL("./research/2026-12-28-rates.csv", import.meta.url), "utf8");
 const baseline = fixedRates(fixedTable);
 const toolLabels = readFileSync(new URL("./research/2026-12-28-tools.csv", import.meta.url), "utf8");
@@ -159,6 +164,7 @@ const sectionsAvailable = [
   "guide",
   "reading-guides",
   "bookmark-rates",
+  "study-article-age",
   "study-2026-12-26",
   "atom",
 ];
@@ -166,6 +172,11 @@ const archiveStats = groupStats(items);
 const researchPath = "research/2026-12-26/";
 const csvPath = "data/2026-12-26.csv";
 const byId = new Map(items.map((a) => [a.id, a]));
+const ageLinks = new Map();
+for (const row of age.older.leaders) {
+  const article = byId.get(study.examples[row.id]);
+  if (article) ageLinks.set(row.id, article);
+}
 const historical = compare(
   study.pairs.map((values, i) => ({
     id: String(i + 1),
@@ -250,6 +261,7 @@ if (dailyExtract) emit(dailyCSV, dailyExtract.csv);
 const rateSample = bookmarkRates(items, full);
 const table = rateSample ? rateTable(rateSample, site, topic, xurl) : null;
 if (table) emit(ratesCSV, table);
+emit(ageCSV, ageTable);
 emit(fixedCSV, fixedTable);
 emit(toolCSV, toolReport.csv);
 emit(panelPath, panelCsv.trim().replace(/\r?\n/g, "\r\n") + "\r\n");
@@ -1010,7 +1022,13 @@ ${main}
     sample: rateSample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,
     crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath, num, digest, rules,
   });
+  publishAge({
+    data: age, links: ageLinks, version: digest(ageTable),
+    publisher, base, site, t, e, page, hero, sectionLink, crumbFor,
+    idName, post, displayTitle, researchPath, num,
+  });
   publishReports({
+    ageLink: sectionLink(agePath, t("发布 90 天后的收藏变化", "Bookmarks after 90 days")),
     dailyExtract,
     displayTitle,
     rateLink,
@@ -1127,6 +1145,9 @@ ${main}
     const note = copy.note
       ? `<aside id="reading-note" class="reading-note"><h2>${t("阅读提示 · X破茧", "Reading note · xdeCocoon")}</h2><p>${e(copy.note)}</p></aside>`
       : "";
+    const ageNote = [...ageLinks.values()].includes(a)
+      ? `<p class="hint">${sectionLink(agePath, t("这篇旧文如何改变 223 篇文章的合计数？", "How did this article affect a sample of 223 older posts?"))}</p>`
+      : "";
     const trendUrl = `${live}#q=${encodeURIComponent("@" + a.handle)}&amp;trend=${a.id}`;
     const trendLink = `<a class="open-trend" href="${trendUrl}">${t("查看收藏趋势 ↗", "View trend ↗")}</a>`;
     const detail =
@@ -1142,7 +1163,7 @@ ${main}
       <small>${t("以上为本站整理的导读。引用原作者观点时请核对并引用 X 原文。", "This is an archive summary. Check and cite the original X Article for the author’s claims.")}</small>
       <hr><section id="metrics"><h2>${dataTitle}</h2>
       <p>${t(`截至 ${numDate(a)}，@${a.handle} 的这篇 X 长文有 ${num(a.bookmarks)} 次收藏和 ${num(a.views)} 次曝光。`, `As of ${numDate(a)}, this X Article by @${a.handle} had ${num(a.bookmarks)} bookmarks and ${num(a.views)} views.`)} ${e(deltaNote)}</p>
-      <p>${comparison(a)}</p></section>${articleHistory(a)}
+      <p>${comparison(a)}</p>${ageNote}</section>${articleHistory(a)}
       <small>${t("来源为 X 原帖公开数据，经 FxEmbed 读取。排名仅限本站，采样时间可能不同，收藏相同的文章并列。", "Public post counts are read via FxEmbed. Ranks cover this archive only. Sampling times vary. Equal counts share a rank.")}</small>
       <nav class="buttons">${sectionLink("method/", t("数据来源与更正", "Sources and corrections"))}${sectionLink("trends/", dailyLabel)}
       ${group}<a href="${trendUrl}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
@@ -1259,6 +1280,8 @@ emit(
     ] : []),
     "- [Claude Code vs Codex](" + site + "en/" + toolPath + ") · A verification task and a 63-post sample. These are reading statistics, with no product performance scores.",
     "- [Claude Code 和 Codex 怎么选](" + site + toolPath + ") · 同一任务的验收样例与 63 篇长文的收藏数据。统计仅涉及样本内的公开收藏和曝光。",
+    "- [Do X Articles still gain bookmarks after 90 days?](" + site + "en/" + agePath + ") · Five readings from Dec 25 to 29, 2026. Among 223 selected older posts, 52 gained bookmarks. The two leaders accounted for 93.4% of positive changes.",
+    "- [发布 90 天后，X 长文还会有人收藏吗？](" + site + agePath + ") · 2026 年 12 月 25 日至 29 日，223 篇旧文中有 52 篇收藏增加。两篇贡献了这 52 篇增量的 93.4%。",
     "- [X Article bookmark rates by topic](" + site + "en/" + ratesPath + ") · Selected articles only. Cite the observation date, size and metric. The median and the pooled ratio differ.",
     "- [每千次曝光的收藏数与行业比较](" + site + ratesPath + ") · 逐篇中位数和合并值仅限本站样本，引用时附上日期、篇数及指标。",
     "- [Study of 478 X Articles](" +

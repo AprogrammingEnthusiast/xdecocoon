@@ -36,6 +36,7 @@ const resourcePaths = {
   guide: "guides/find-x-articles/",
   "reading-guides": "guides/",
   "bookmark-rates": "research/bookmarks-per-1000-views/",
+  "study-article-age": "research/do-older-x-articles-gain-bookmarks/",
   "study-2026-12-26": "research/2026-12-26/",
   atom: "feed.xml",
 };
@@ -419,6 +420,18 @@ for (const file of files) {
       assert(html.includes("<b>" + (1000 * bookmarks / views).toFixed(2) + "</b>"));
       assert.equal(seen.size, records.length);
     }
+  } else if (key === "research/do-older-x-articles-gain-bookmarks/") {
+    const file = "data/2026-12-25-to-29-age.csv";
+    assert.equal(entity["@type"], "Dataset");
+    assert.equal(entity.url, url);
+    assert.equal(entity.distribution.contentUrl, root + file);
+    assert.equal(entity.license, url + "#citation");
+    assert.equal(entity.temporalCoverage, "2026-12-25/2026-12-29");
+    assert.equal(entity.version, digest(read(file)));
+    assert(html.includes('download href="' + root + file + '"'), url);
+    assert(dests.has(entity.isBasedOn) && html.includes('id="method"'));
+    assert(html.includes("93.4%") && html.includes("12,557") && html.includes("13,444"));
+    verifiedDownloads.add(root + file);
   } else if (key.startsWith("research/")) {
     assert.equal(
       entity.image,
