@@ -1,5 +1,6 @@
 import { toolStudy, toolCSV, toolPath } from "./tool-study.mjs";
 import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
+import { authorReading } from "./author-reading.mjs";
 import { articleFeed } from "./feed.mjs";
 import {
   bookmarkRates, fixedRates, rateTable, ratesPath, ratesCSV, fixedCSV,
@@ -588,7 +589,7 @@ ${main}
     ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), g.newest.title)}</p>` : ""}
     ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
   };
-  function publishList(prefix, title, description, header, rows, label) {
+  function publishList(prefix, title, description, header, rows, label, about) {
     const size = 24;
     const count = Math.ceil(rows.length / size);
     const path = (i) => prefix + (i ? "page/" + (i + 1) + "/" : "");
@@ -667,6 +668,7 @@ ${main}
         cards(segment, true) +
         pager;
       const json = collection(segment, post, displayTitle);
+      if (about) json.about = about;
       json.mainEntity.itemListOrder =
         "https://schema.org/ItemListOrderDescending";
       page(
@@ -820,17 +822,28 @@ ${main}
       `X破茧收录了 ${handle} 的 ${rows.length} 篇 X 长文，涉及${subjects}。收藏最多的一篇有 ${num(a.bookmarks)} 次原帖收藏。`,
       `${rows.length} X Articles by ${handle} on ${subjects}. The most bookmarked article in this archive has ${num(a.bookmarks)} bookmarks.`,
     );
+    const selection = authorReading(rows, en);
+    const route = selection
+      ? `<section class="author-start" aria-labelledby="reading-order">
+        <h2 id="reading-order">${t("X破茧选读 · 先读这三篇", "Three starting points selected by xdeCocoon")}</h2>
+        <ol>${selection.steps.map(s => `<li>${sectionLink(post(s.article), s.question)}<p>${e(s.task)}</p></li>`).join("")}</ol>
+      </section>`
+      : "";
+    const profileUrl = "https://x.com/" + a.handle;
     publishList(
       author(a),
-      excerpt(label, 42) + t(" 的 X 长文 | X破茧", " · X Articles | xdeCocoon"),
-      desc,
+      selection ? selection.title + " | " + idName
+                : excerpt(label, 42) + t(" 的 X 长文 | X破茧", " · X Articles | xdeCocoon"),
+      selection?.intro ?? desc,
       crumbFor(handle) +
-        hero(t("作者合集", "Author archive"), label, desc) +
-        `<a href="https://x.com/${a.handle}">${t("查看 X 主页 ↗", "Profile on X ↗")}</a>` +
+        hero(t("作者合集", "Author archive"), label, selection?.intro ?? desc) +
+        `<a href="${profileUrl}">${t("查看 X 主页 ↗", "Profile on X ↗")}</a>` +
+        route +
         guidesFor([...new Set(rows.flatMap(r => citedBy.get(r.id) || []))]) +
         context(rows),
       rows,
       handle,
+      selection ? { "@type": "Person", name: a.name, alternateName: handle, url: profileUrl } : undefined,
     );
   }
   const methodDesc = t(

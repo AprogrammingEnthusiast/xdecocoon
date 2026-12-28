@@ -1321,3 +1321,33 @@ html:lang(zh-CN) .source-lead h1 {
 .evidence h3 { font-size: 18px; margin-top: 20px; line-height: 1.42; }
 .evidence p { margin-top: 7px; }
 .reading-guide section[id] { scroll-margin-top: 12px; }
+
+.author-start { margin: 24px 0; }
+.author-start h2 { font-size: 18px; margin-bottom: 12px; line-height: 1.4; }
+.author-start ol {
+  list-style: none;
+  counter-reset: entry;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.author-start li {
+  counter-increment: entry;
+  padding: 12px 0 0;
+  border-top: 2px solid var(--edge);
+}
+.author-start li::before {
+  content: counter(entry, decimal-leading-zero);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 8px;
+  color: var(--sub);
+}
+.author-start a { font-weight: 650; }
+.author-start p { font-size: 15px; color: var(--sub); margin-top: 6px; line-height: 1.55; }
+@media (max-width: 740px) {
+  .author-start ol { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .author-start li { padding-top: 10px; }
+}

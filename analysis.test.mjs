@@ -1,4 +1,5 @@
 import test from "node:test";
+import { authorReading } from "./author-reading.mjs";
 import assert from "node:assert/strict";
 import {
   daily,
@@ -654,4 +655,20 @@ test("An alternate edition is linked only while both versions have the same orig
   assert.equal(publication.otherEdition(ja,current),null);
   current.set(en.id,{...en,handle:"not_the_author"});
   assert.equal(publication.otherEdition(ja,current),null);
+});
+
+test("Reading orders require the public source IDs and the original handle", () => {
+  const ids = ["2136723307953262903", "2122590683055993308", "2114604912520921136"];
+  const rows = ids.map(id => ({id, handle:"AddyOsmani"})).reverse();
+  const entries = authorReading(rows, true);
+  assert.match(entries.title, /Addy Osmani.*Claude Code/);
+  assert.deepEqual(entries.steps.map(s => s.article.id), ids);
+  assert.equal(entries.steps[0].article, rows[2]);
+  assert.match(authorReading(rows, false).steps[1].question, /测试/);
+  assert.notEqual(entries.steps[0].question, authorReading(rows, false).steps[0].question);
+  assert.equal(authorReading([], true), null);
+  assert.equal(authorReading(rows.slice(0, 2), true), null);
+  assert.equal(authorReading(rows.map(x => ({...x, handle:"other"})), false), null);
+  assert.equal(authorReading([...rows.slice(0,2),{...rows[2],handle:"notaddy"}], true), null);
+  assert.equal(authorReading([...rows.slice(0,2),rows[0]], true), null);
 });
