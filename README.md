@@ -35,6 +35,8 @@ Run `node verify.mjs` after generation. The hourly workflow skips unchanged snap
 - [12 月 27 日复测](https://articles.xdecocoon.com/research/2026-12-26/#follow-up)保留这 478 篇长文的原行号。可下载[三日数据](https://articles.xdecocoon.com/data/2026-12-25-to-27.csv)复算每个区间的收藏净变化。最后一列为各篇文章后两次采样的实际间隔秒数。[研究简报](https://articles.xdecocoon.com/data/2026-12-25-to-27.zh.md)列出两次净增前十的编号和数值，另有[对比图](https://articles.xdecocoon.com/assets/study-20261227-zh.png)。
 - 文章摘要为本站导读，作者和发布时间归属于 X 原文。引用观点请链接到原作者。引用数据请注明本站页面、采样日期和样本范围。
 
+- [四天的榜单对照](https://articles.xdecocoon.com/research/2026-12-26/#four-days)用同一批 478 篇文章的[五日数据](https://articles.xdecocoon.com/data/2026-12-25-to-29-age.csv)生成。每天取累计前十、净增前十，或累计前五加上净增排序中当天尚未选到的五篇。各自统计四天内不同的行号与作者组。编号沿用原表，跨天重现计为重复，不能由此推断读者行为。
+
 ## Reproducibility
 
 Topic comparisons reuse the same two closed sample dates as the daily report and require at least two matched articles. Where the largest gain is tied, the page names one example and reports the tie. Selected single-article topics have editorial reading questions. The companion text is separate from the topic count. A trend link opens the original post’s own chart on the live site.

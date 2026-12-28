@@ -495,7 +495,7 @@ ${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe
 <meta name="robots" content="max-image-preview:large">
 <link rel="icon" type="image/svg+xml" href="${site}assets/favicon.svg">
 <link rel="apple-touch-icon" sizes="512x512" href="${icon}">
-<link rel="stylesheet" href="${stylesheet}">
+<link rel="stylesheet" href="${stylesheet}">${path === researchPath ? `<link rel="stylesheet" href="${site}assets/reading-lists.css">` : ""}
 ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="https://pbs.twimg.com">' : ""}
 <meta property="og:site_name" content="xdeCocoon"><meta property="og:type" content="website">
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
@@ -1028,6 +1028,7 @@ ${main}
     idName, post, displayTitle, researchPath, num,
   });
   publishReports({
+    cohort: age.rows,
     ageLink: sectionLink(agePath, t("发布 90 天后的收藏变化", "Bookmarks after 90 days")),
     dailyExtract,
     displayTitle,
@@ -1293,6 +1294,8 @@ emit(
       site +
       researchPath +
       ")：附原始两日数据及 12 月 27 日同样本复测的三日数据。",
+    "- [Four days of daily top tens](" + site + "en/" + researchPath + "#four-days) · Dec 26–29, 2026, same 478 posts. Of 40 slots, 11 distinct articles ranked by total bookmarks, 18 by daily net gain.",
+    "- [每天看前十，四天看到多少篇不同文章？](" + site + researchPath + "#four-days) · 固定 478 篇，2026 年 12 月 26 至 29 日，累计榜出现 11 篇不同文章，净增榜有 18 篇。",
     "- [Research brief with the two top tens by net gain](" + site + "data/2026-12-25-to-27.en.md): Markdown, row IDs, limitations and source data.",
     "- [三日复测简报与榜单编号](" + site + "data/2026-12-25-to-27.zh.md)",
     "- [All archive URLs](" + site + "sitemap.xml)",

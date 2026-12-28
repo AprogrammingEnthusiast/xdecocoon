@@ -32,7 +32,7 @@ export function publishAge({
      <p>${t(`连续五天都有读数的 ${all.n} 篇文章，来自 ${all.authors} 位作者。按 12 月 29 日与原帖发布日期的日历日差分组。本站偏向收录高收藏文章，结果仅描述这个样本。`,
        `All ${all.n} articles from ${all.authors} authors have five readings. Age is the difference between the original publication date and December 29. This archive favors highly bookmarked posts. The results describe this sample only.`)}</p></figure>
      <nav class="jump"><a class="cta" download href="${site + ageCSV}">${t("下载 478 行数据 · CSV","Download all 478 rows · CSV")}</a>
-     <a href="#examples">${t("哪两篇？","Which two?")}</a><a href="#sensitivity">${t("换个天数看","Other cutoffs")}</a><a href="#method">${t("如何复算","Reproduce")}</a></nav>`;
+     ${sectionLink(researchPath+"#four-days",t("用这份数据对照四天的榜单","Compare four daily lists using this file"))}<a href="#examples">${t("哪两篇？","Which two?")}</a><a href="#sensitivity">${t("换个天数看","Other cutoffs")}</a><a href="#method">${t("如何复算","Reproduce")}</a></nav>`;
 
   const split = table(t("按首尾两次读数比较 · 12 月 25 日至 29 日","Endpoint comparison · Dec 25–29"),
     [t("文章年龄","Post age"),t("增加","Up"),t("持平","Flat"),t("减少","Down"),t("变化中位数","Median change")],

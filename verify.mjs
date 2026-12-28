@@ -458,6 +458,17 @@ for (const file of files) {
     assert.equal(csv.length, 479);
     assert(csv.slice(1).every((r) => /^\d+(,\d+){4}$/.test(r)));
     assert(html.includes("66,584") && html.includes("51,972"));
+    const follow = (en ? "en/" : "") + "research/do-older-x-articles-gain-bookmarks/";
+    assert.equal(data.citation["@id"], root + follow + "#sample");
+    assert(html.includes('href="#four-days"') && html.includes('href="' + root + 'assets/reading-lists.css"'));
+    const grids = html.split('id="four-days"')[1].split("</section>")[0];
+    assert(grids.includes('href="' + root + 'data/2026-12-25-to-29-age.csv"'));
+    for (const [mode, unique] of [["total", 11], ["mix", 15], ["gain", 18]]) {
+      const grid = grids.split('id="list-' + mode + '"')[1].split("</figure>")[0];
+      assert.equal(grid.match(/<li class="fresh"/g).length, unique);
+      assert.equal(grid.match(/<li class="seen"/g).length, 40 - unique);
+      assert.equal(grid.match(/<ol /g).length, 4);
+    }
     const supplement = data.hasPart;
     assert.equal(supplement["@type"], "Dataset");
     assert.equal(supplement.creator["@id"], publisher["@id"]);
@@ -775,8 +786,16 @@ assert(guide.includes("Author profiles on X identify the original writers"));
 for (const path of ["method/", "en/method/", "sitemap.xml"])
   assert(guide.includes(root + path));
 for (const [, dest] of guide.matchAll(/\]\((https:[^)]+)\)/g))
-  if (dest.startsWith(root))
-    assert(urls.has(dest) || verifiedDownloads.has(dest) || dest === root + "sitemap.xml", dest);
+  if (dest.startsWith(root)) {
+    if (dest.includes("#")) {
+      const [target, fragment, ...remaining] = dest.split("#");
+      assert(fragment && !remaining.length && urls.has(target), dest);
+      const html = read(decodeURIComponent(target.slice(root.length)) + "index.html");
+      assert.equal(html.split('id="' + decodeURIComponent(fragment) + '"').length, 2, dest);
+    } else {
+      assert(urls.has(dest) || verifiedDownloads.has(dest) || dest === root + "sitemap.xml", dest);
+    }
+  }
 const report = [
   "Verified " + urls.size + " bilingual archive pages.",
   "All pages reachable via HTML links. Canonicals, language pairs, structured data, sitemap and internal assets verified.",

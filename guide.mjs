@@ -249,6 +249,7 @@ export function publishGuide({
     const check = [sectionLink("", t("核对收藏榜首页", "Check the first page"))];
     for (let i = 2; i <= Math.ceil(scanned / size) && i <= 3; i++)
       check.push(sectionLink("page/" + i + "/", t(`第 ${i} 页`, `Page ${i}`)));
+    check.push(sectionLink(researchPath+"#four-days", t("四天能读到多少位作者？","How many authors appear in four days?")));
     example = `<div id="writer-comparison"><h3>${e(heading)}</h3><p>${e(explanation)}</p>
       <details class="study-entries"><summary>${t("查看新增作者与原榜位置", "Show additional writers and positions")}</summary>
       <ol class="writer-additions">${shown}</ol></details>

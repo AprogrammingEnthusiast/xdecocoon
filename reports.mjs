@@ -1,3 +1,5 @@
+import { readingLists } from "./lists-view.mjs";
+import { agePath } from "./age-study.mjs";
 import { dailyEvidence } from "./daily-data.mjs";
 import { guidePath } from "./guide.mjs";
 
@@ -35,6 +37,7 @@ export function trendBrief(report, t, num) {
 }
 
 export function publishReports({
+  cohort,
   ageLink,
   dailyExtract,
   displayTitle,
@@ -172,7 +175,7 @@ export function publishReports({
       comparison.html +
       `<section class="callout">${sectionLink(researchPath, t("查看固定样本研究 ↗", "Read the fixed sample study ↗"))}<span>${t("本榜每天重新筛选有连续读数的文章。研究页则持续比较同一批 478 篇长文。", "This ranking updates its sample daily. The study tracks the same 478 articles across all three dates.")}</span></section>` +
       notes() +
-      `<nav class="jump">${ageLink}${rateLink}${sectionLink("", t("查看累计收藏排行", "Browse by total bookmarks"))}
+      `<nav class="jump">${sectionLink(researchPath + "#four-days", t("四天的榜单会重复多少篇？","How often did posts repeat over four days?"))}${ageLink}${rateLink}${sectionLink("", t("查看累计收藏排行", "Browse by total bookmarks"))}
         ${sectionLink(guidePath, t("怎么看单篇文章的收藏趋势？", "How to check one article’s bookmark history"))}</nav>`;
     page(
       "trends/",
@@ -353,8 +356,9 @@ export function publishReports({
     summary(r) +
     `<section class="reading"><h2>${t("两种排名回答了不同的问题", "What the two rankings tell us")}</h2><p>${comparison}</p><p>${takeaway}</p>
     <h2>${t("为什么要看中位数？", "Why look at the median?")}</h2><p>${concentration}</p></section>
-    <nav class="jump">${ageLink}${rateLink}<a href="#follow-up">${t("12 月 27 日复测", "December 27 follow-up")}</a>${report ? sectionLink("trends/", t("查看最新变化", "Latest comparison")) : ""}<a href="#data">${t("获取对比数据", "Get the data")}</a><a href="#method">${t("研究方法", "Method")}</a></nav>` +
+    <nav class="jump">${ageLink}${rateLink}<a href="#follow-up">${t("12 月 27 日复测", "December 27 follow-up")}</a><a href="#four-days">${t("四天能看到几篇不同长文？", "Four days of top tens")}</a>${report ? sectionLink("trends/", t("查看最新变化", "Latest comparison")) : ""}<a href="#data">${t("获取对比数据", "Get the data")}</a><a href="#method">${t("研究方法", "Method")}</a></nav>` +
     followUpSection +
+    readingLists({rows:cohort,t,base,site}) +
     table(
       r.top,
       t(
@@ -385,6 +389,7 @@ export function publishReports({
     body,
     {
       "@type": "WebPage",
+      citation: { "@type":"Dataset", "@id":base + agePath + "#sample", url:base + agePath },
       hasPart: {
         "@type": "Dataset",
         "@id": panelLink,
