@@ -1,3 +1,4 @@
+import { toolPath } from "./tool-study.mjs";
 import { ratesPath, ratesCSV, fixedCSV, fixedDate } from "./rates.mjs";
 
 export function publishRates({
@@ -97,7 +98,7 @@ export function publishRates({
   const citation = `<section class="reading" id="citation"><h2>${t("数据使用与引用", "How to cite the data")}</h2>
     <p>${t("CSV 供复算与引用。请注明 X破茧、本页网址、采样日、篇数和采用的指标。引用当期数据时请保存下载文件，注明版本。固定样本只含行号、作者组编号和计数。本文的例子和计算由本站整理，原文与图片的权利归各自权利人。", "Download the CSVs to check and cite the calculations. Credit xdeCocoon, link to this page and include the observation date, sample size and metric. Keep the dated file and version for a rolling sample. The fixed file contains only row numbers, author groups and counts. Rights in original articles and images remain with their owners.")}</p>
     ` + (sample ? `<p class="hint">${t("当期数据版本", "Current data version")} · ${active.date} · SHA-256 <code>${version}</code></p>` : "") +
-    `<nav class="buttons">${sample ? link(ratesCSV,t("当期 CSV", "Current CSV")) : ""}${sectionLink("trends/",t("每日收藏变化", "Daily bookmark changes"))}${sectionLink("industries/",t("行业索引", "Topics"))}</nav></section>`;
+    `<nav class="buttons">${sectionLink(toolPath,t("换个指标，Claude Code 和 Codex 的文章排名如何变化？","How the metric changes the ranking of Claude Code and Codex articles"))}${sample ? link(ratesCSV,t("当期 CSV", "Current CSV")) : ""}${sectionLink("trends/",t("每日收藏变化", "Daily bookmark changes"))}${sectionLink("industries/",t("行业索引", "Topics"))}</nav></section>`;
   function dataset(label, description, when, path, current = false) {
     return {
       "@type": "Dataset", "@id": url + (current ? "#rates" : "#fixed"),

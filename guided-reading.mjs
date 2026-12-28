@@ -2,6 +2,27 @@
 // reviewed original. The build joins it only to a currently public byline.
 export const readingPaths = [
   {
+    slug: "claude-code-vs-codex", search: "Codex", topic: "软件开发",
+    category: ["工具对比", "Tool comparison"],
+    title: ["Claude Code 和 Codex 怎么选？拿同一个项目试一次", "Claude Code vs Codex on the same Git project"],
+    answer: [
+      "先看项目规则写在哪里，再让两款工具修同一个去重错误。下面给出可复用的输入和验收方法，并用 63 篇 X 长文解释为什么看收藏榜会得到两种答案。",
+      "Check which project instructions each tool reads, then try one deduplication bug in both. A sample of 63 X Articles shows why bookmark counts alone can mislead."
+    ],
+    prompt: ["用三条链接测一次去重", "Try a three-link deduplication test"],
+    steps: [
+      [["给出同一份任务", "Give both tools the same task"], ["给两个独立的工作目录相同的起点。要求从三个 X 链接路径中提取唯一的帖子编号，保留首次出现的顺序，忽略查询参数。提交最小改动和一个失败用例。", "Start both working directories at the same commit. Ask each tool to extract distinct post IDs from three X link paths, keep first-seen order and ignore query parameters. Request a minimal patch and a regression test."]],
+      [["保留两条不同记录", "Keep both distinct IDs"], ["第一条和第二条指向同一帖，第三条的编号只差一。把编号当作字符串保存。用 JavaScript 的 Number 转换这两个示例编号会得到相同的值，导致少收一篇。", "The first two paths identify the same post. The third ID differs by one. Keep IDs as strings. JavaScript Number converts these two sample IDs to the same value and silently drops a post."]],
+      [["比较验收成本", "Measure the review work"], ["先用原版本重现错误，再在两个补丁上分别运行测试。把第三条移到开头，确认返回顺序也改变。记下人工纠正次数、无关改动和复核用时，再决定哪种工作方式适合这项任务。", "Reproduce the bug on the original code and test each patch. Move the third path to the top and check that the answer reverses. Record human corrections, unrelated edits and review time before deciding which workflow fits this task."]]
+    ],
+    takeaway: ["这是供读者复用的测试设计。本站核验过样例的预期结果，没有对两款产品进行速度或性能评测。", "We checked the expected output of this example. It is a reusable test design. We have no timed performance benchmark for these products."],
+    sources: [
+      ["2051891231953920174", "先看 Codex 应用如何选择本地或云端项目，以及哪些操作需要批准。", "Start with project selection and approval prompts in the Codex app."],
+      ["2132737146096353512", "对照 Addy Osmani 给 Claude Code 提供可运行环境和验收反馈的方式。", "Compare how Addy Osmani gives Claude Code a running app and a way to verify its work."],
+      ["2025920521871716562", "再看同一位开发者如何把两种工具放在独立工作树中，并用同一套检查复核改动。", "See how a developer assigns agents separate worktrees and runs shared checks before merging."]
+    ]
+  },
+  {
     slug: "claude-code-review", search: "Claude Code", topic: "软件开发",
     category: ["代码审查", "Code review"],
     title: ["用 Claude Code 审查代码，怎样证明修复有效？", "How to review Claude Code changes before merging"],
@@ -64,6 +85,27 @@ export const readingPaths = [
     ]
   },
 
+  {
+    slug: "how-long-to-form-a-habit", search: "neuroplastic", topic: "心理学",
+    category: ["阅读研究", "Reading research"],
+    title: ["养成习惯需要多久？看懂 66 天和神经可塑性的证据", "How long does it take to form a habit? What 66 days means"],
+    answer: [
+      "一个动作要练多久，做起来才会感觉自然？一项研究给出的估计从 18 天到 254 天不等，中位数是 66 天。研究者用的是行为问卷，无法据此判断大脑在哪一天发生改变。",
+      "The often-cited 66 days was a median estimate in one habit study. Estimates ranged from 18 to 254 days. The researchers used self-reports of automaticity."
+    ],
+    prompt: ["用一次阅读练习分清三个问题", "Separate three questions using a reading habit"],
+    steps: [
+      [["重复了几次？", "How often did it happen?"], ["假设你连续五个工作日午饭后都打开一篇长文，其中三天靠提醒，两天自己想了起来。可以确认的是五次打开。", "Suppose you opened an article after lunch on five weekdays. You used reminders three times and remembered on your own twice. You have evidence of five openings."]],
+      [["多自然地做到了？", "How automatic did it feel?"], ["即便能分清哪天用了提醒，仍然不知道每次做这个动作费了多少心思。可以另外记录主观感受，和打开次数分开看。", "A reminder log says little about the effort it took to start reading. A separate note about how much thought the action required would capture another part of the experience."]],
+      [["哪些变化看不到？", "What remains unknown?"], ["这两份记录都没有测量脑结构，也没有测到理解程度。想知道是否读懂，可以试着第二天不看原文，写出一条论点和支持它的证据。", "Neither record measures brain structure or understanding. For a question about comprehension, try writing down one claim and its supporting evidence the next day without looking."]]
+    ],
+    takeaway: ["下次看到「坚持多少天」的结论，先找研究对象、观察时长和实际测量的结果。这是阅读示例，不能用来评估个人健康。", "When a headline gives a deadline, look for the participants, observation period and measured outcome. This reading example cannot assess anyone’s health."],
+    sources: [
+      ["2086051211271196886", "作者从重复说到日常行为。试着在原文里标出从研究结论转向生活建议的那一句。", "Notice where the essay moves from a research claim about repetition to a suggestion for daily life."],
+      ["2130437311183921494", "这篇葡语文章把两个研究放在同一条叙事里，可以逐项核对实验对象和观察结果。", "The Portuguese essay brings both studies into one story. Compare the participants and outcomes with the papers above."],
+      ["2046910720521158855", "Tim Denning 从个人经验讨论环境线索。想想需要怎样的对照，才能把这个经验推广到别人。", "Tim Denning writes about cues from experience. Consider what comparison would be needed to generalize that account."]
+    ]
+  },
   {
     slug: "remember-what-you-read", search: "@thedankoe", topic: "学习方法",
     category: ["阅读与记忆", "Reading and recall"],

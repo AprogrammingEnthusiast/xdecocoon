@@ -1,3 +1,4 @@
+import { toolStudy, toolCSV, toolPath } from "./tool-study.mjs";
 import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
 import { articleFeed } from "./feed.mjs";
 import {
@@ -9,6 +10,7 @@ import { readingPair } from "./readings.mjs";
 import {
   bookmarkRanges,
   readerCopy,
+  otherEdition,
   digest,
   readPrevious,
   pageRecord,
@@ -81,6 +83,8 @@ const panelCsv = readFileSync(
 const panel = followUp(panelCsv, study);
 const fixedTable = readFileSync(new URL("./research/2026-12-28-rates.csv", import.meta.url), "utf8");
 const baseline = fixedRates(fixedTable);
+const toolLabels = readFileSync(new URL("./research/2026-12-28-tools.csv", import.meta.url), "utf8");
+const toolReport = toolStudy(toolLabels, baseline);
 const panelPath = "data/2026-12-25-to-27.csv";
 if (
   !Array.isArray(items) ||
@@ -129,6 +133,7 @@ const revision = digest(
     study,
     panelCsv,
     fixedTable,
+    toolLabels,
   }),
 );
 const previous = await readPrevious(site);
@@ -236,6 +241,7 @@ const rateSample = bookmarkRates(items, full);
 const table = rateSample ? rateTable(rateSample, site, topic, xurl) : null;
 if (table) emit(ratesCSV, table);
 emit(fixedCSV, fixedTable);
+emit(toolCSV, toolReport.csv);
 emit(panelPath, panelCsv.trim().replace(/\r?\n/g, "\r\n") + "\r\n");
 emit(
   csvPath,
@@ -935,6 +941,7 @@ ${main}
     method,
   );
   publishReadingGuides({
+    site, toolReport,
     publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
     idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
   });
@@ -1068,6 +1075,10 @@ ${main}
     const originalTitle = copy.originalLanguage
       ? `<p class="source-title">${t("X 原题", "Original title")} · <span lang="${copy.originalLanguage}">${e(a.title)}</span></p>`
       : "";
+    const alternateEdition = otherEdition(a, byId);
+    const edition = alternateEdition
+      ? `<p class="source-title">${t("同一作者的另一版本", "Also by this author")} · ${sectionLink(post(alternateEdition),displayTitle(alternateEdition))}</p>`
+      : "";
     const note = copy.note
       ? `<aside id="reading-note" class="reading-note"><h2>${t("阅读提示 · X破茧", "Reading note · xdeCocoon")}</h2><p>${e(copy.note)}</p></aside>`
       : "";
@@ -1081,7 +1092,7 @@ ${main}
       <div class="source-lead">${badges(a)}<h1>${e(copy.heading)}</h1>${originalTitle}${byline}
       <div class="buttons">${source}${trendLink}</div></div>
       ${img ? `<img alt="${e(artworkLabel)}" src="${e(coverThumbnail(img))}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}</div>
-      ${note}${guidesFor(citedBy.get(a.id) ?? [])}<hr>
+      ${note}${edition}${guidesFor(citedBy.get(a.id) ?? [])}<hr>
       <section id="summary"><h2>${label} · xdeCocoon</h2><p>${textOf(a)}</p></section>
       <small>${t("以上为本站整理的导读。引用原作者观点时请核对并引用 X 原文。", "This is an archive summary. Check and cite the original X Article for the author’s claims.")}</small>
       <hr><section id="metrics"><h2>${dataTitle}</h2>
@@ -1114,6 +1125,7 @@ ${main}
       "@id": xurl(a),
       url: xurl(a),
       name: a.title,
+      ...(copy.originalLanguage ? { inLanguage: copy.originalLanguage } : {}),
       creator: {
         "@id": "https://x.com/" + a.handle,
         name: a.name,
@@ -1204,6 +1216,8 @@ emit(
       site +
       "en/trends/): only consecutive-day pairs in UTC+8.",
     "- [每日收藏变化](" + site + "trends/)",
+    "- [Claude Code vs Codex](" + site + "en/" + toolPath + ") · A verification task and a 63-post sample. These are reading statistics, with no product performance scores.",
+    "- [Claude Code 和 Codex 怎么选](" + site + toolPath + ") · 同一任务的验收样例与 63 篇长文的收藏数据。统计仅涉及样本内的公开收藏和曝光。",
     "- [X Article bookmark rates by topic](" + site + "en/" + ratesPath + ") · Selected articles only. Cite the observation date, size and metric. The median and the pooled ratio differ.",
     "- [每千次曝光的收藏数与行业比较](" + site + ratesPath + ") · 逐篇中位数和合并值仅限本站样本，引用时附上日期、篇数及指标。",
     "- [Study of 478 X Articles](" +

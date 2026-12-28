@@ -577,3 +577,81 @@ test("Fixed anonymous rate data keep their published results and fail closed on 
   assert.throws(() => rates.fixedRates("bad,header\n1,3,0,42\n"));
   assert.throws(() => rates.fixedRates("row,author_group,bookmarks,views\n1,1,3,0\n"));
 });
+
+import * as toolsStudy from "./tool-study.mjs";
+
+test("Tool names refer to whole terms in the original title, with both products counted only once", () => {
+  const pick = toolsStudy.titleGroup;
+  assert.equal(pick("A project for Claude Code"), "claude_code");
+  assert.equal(pick("ClaudeCode教程和 CODEX"), "both");
+  assert.equal(pick("第一篇Codex+排版"), "codex");
+  assert.equal(pick("Claude and Codex"), "codex");
+  assert.equal(pick("Claude Codecs, Claude Codex, codecs"), "codex");
+  assert.equal(pick("TheCodexProject and Claude Codebase"), null);
+  assert.equal(pick("A Claude app"), null);
+});
+
+test("The tool comparison joins the fixed sample by row and resists repeated posts and bad flags", () => {
+  const fixed = rates.fixedRates(readFileSync("research/2026-12-28-rates.csv", "utf8"));
+  const labels = readFileSync("research/2026-12-28-tools.csv","utf8");
+  const result = toolsStudy.toolStudy(labels, fixed);
+  assert.equal(result.rows.length, 63);
+  assert.equal(result.base, 884);
+  assert.deepEqual(result.groups.map(g => [g.name, g.total, g.han, g.authors, g.major]), [
+    ["claude_code",43,13,21,12],["codex",16,16,12,3],["both",4,2,3,2],
+  ]);
+  assert.deepEqual(result.groups.map(g => g.bookmarks), [5072,2159,20058]);
+  assert.deepEqual(result.groups.map(g => g.rate.toFixed(2)), ["6.33","7.20","9.79"]);
+  assert.deepEqual(result.groups.map(g => g.authorRate.toFixed(2)), ["6.00","7.30","6.74"]);
+  for(const [i, row] of result.rows.entries()){
+    assert.equal(row.bookmarks, fixed.rows[row.index - 1].bookmarks);
+    if(i)assert.ok(row.index > result.rows[i-1].index);
+  }
+  const invalid = [labels + "\n" + labels.trim().split("\n")[1], labels.replace(/,\d\n/,",3\n"),
+    labels.replace("codex","unknown"),labels.replace(/\n\d+,/,"\n900,")];
+  for(const input of invalid)assert.throws(()=>toolsStudy.toolStudy(input,fixed));
+});
+
+test("Translated titles give Portuguese and Japanese originals their own language on both sides", () => {
+  for(const [id,handle,lang] of [
+    ["2130437311183921494","corleoneYC","pt"], ["2134527099234865417","MaximLevoshin","ja"],
+    ["2126976884462567847","Akki_AI7","ja"],
+  ]){
+    const original=Object.freeze({id,handle,title:"untouched title",name:handle});
+    const en=publication.readerCopy(original,true), zh=publication.readerCopy(original,false);
+    assert.equal(en.originalLanguage,lang);
+    assert.equal(zh.originalLanguage,lang);
+    assert.match(zh.heading,/\p{Script=Han}/u);
+    assert.match(en.heading,/[A-Za-z]/);
+    assert.doesNotMatch(en.heading,/\p{Script=Han}/u);
+    assert.notEqual(en.heading,original.title);
+    assert.equal(publication.readerCopy({...original,handle:"new_owner"},true).heading,original.title);
+  }
+});
+test("Every suggested follow-up is a different, existing guide in the reader's language", () => {
+  const guides = guidePages.readingGuides(new Map(),(_,en)=>en);
+  const paths = new Set(guides.map(g=>g.path));
+  assert.ok(guides.find(g=>g.slug==="claude-code-review")?.related?.some(g=>g.slug==="claude-code-vs-codex"));
+  for(const entry of guides){
+    assert.ok(entry.related.length >= 1 && entry.related.length <= 2);
+    assert.equal(new Set(entry.related.map(r=>r.path)).size,entry.related.length);
+    for (const related of entry.related) {
+      assert.ok(paths.has(related.path));
+      assert.notEqual(related.path,entry.path);
+      assert.doesNotMatch(related.title,/\p{Script=Han}/u);
+    }
+  }
+});
+
+test("An alternate edition is linked only while both versions have the same original X author", () => {
+  const en = { id: "2134111191274328459", handle: "MaximLevoshin" };
+  const ja = { id: "2134527099234865417", handle: "maximlevoshin" };
+  const current = new Map([[en.id,en],[ja.id,ja]]);
+  assert.equal(publication.otherEdition(en,current),ja);
+  assert.equal(publication.otherEdition(ja,current),en);
+  assert.equal(publication.otherEdition({...ja,handle:"other"},current),null);
+  current.delete(en.id);
+  assert.equal(publication.otherEdition(ja,current),null);
+  current.set(en.id,{...en,handle:"not_the_author"});
+  assert.equal(publication.otherEdition(ja,current),null);
+});

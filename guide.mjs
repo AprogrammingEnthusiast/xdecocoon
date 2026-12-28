@@ -1,9 +1,26 @@
+import { habitEvidence } from "./evidence-page.mjs";
+import { toolSlug } from "./tool-study.mjs";
+import { comparisonBlocks } from "./tool-study-page.mjs";
 import { readingNotes } from "./reading-notes.mjs";
 import { readingPaths } from "./guided-reading.mjs";
 
 export const guideIndex = "guides/";
+// Hand-picked follow-ups. Keep a short list and avoid repeated sitewide links.
+const followUps = {
+  "claude-code-vs-codex": ["claude-code-review", "git-vs-github"],
+  "claude-code-review": ["claude-code-vs-codex", "agent-harness"],
+  "git-vs-github": ["claude-code-review"],
+  "tim-denning-38-dan-koe-30": ["dan-koe-one-day"],
+  "how-long-to-form-a-habit": ["remember-what-you-read"],
+  "remember-what-you-read": ["how-long-to-form-a-habit", "obsidian-claude"],
+  "claude-code-skills": ["agent-harness", "claude-code-review"],
+  "obsidian-claude": ["remember-what-you-read", "claude-code-skills"],
+  "agent-harness": ["claude-code-skills", "claude-code-vs-codex"],
+  "how-to-make-money-with-claude": ["claude-code-skills"],
+  "dan-koe-one-day": ["tim-denning-38-dan-koe-30", "how-long-to-form-a-habit"],
+};
 export function readingGuides(live, t) {
-  return readingPaths.map((g) => {
+  const paths = readingPaths.map((g) => {
     const seen = new Set();
     const sources = [];
     for (const [id, zh, en] of g.sources) {
@@ -27,6 +44,10 @@ export function readingGuides(live, t) {
       sources,
     };
   });
+  const directory = new Map(paths.map(({slug, title, path}) => [slug, {slug, title, path}]));
+  return paths.map(g => ({
+    ...g, related: (followUps[g.slug] ?? []).map(slug => directory.get(slug)).filter(Boolean),
+  }));
 }
 
 // The guide points to existing filters. The archive keeps its ordinary,
@@ -243,6 +264,7 @@ export function publishGuide({
 }
 
 export function publishReadingGuides({
+  site, toolReport,
   publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
   idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
 }) {
@@ -268,6 +290,15 @@ export function publishReadingGuides({
 
   for (const g of paths) {
     const url = base + g.path;
+    const detail = g.slug === toolSlug
+      ? comparisonBlocks({ study: toolReport, site, url, t, e, sectionLink, publisher })
+      : g.slug === "how-long-to-form-a-habit" ? habitEvidence(t, e) : null;
+    const jump = detail ? `<nav class="guide-sections" aria-label="${t("本页目录", "On this page")}">
+      ${detail.data ? `<a href="#observations">${t("63 篇长文的收藏数据","63-post comparison")}</a>` :
+        `<a href="#evidence">${t("三项研究","Three studies")}</a>`}
+      <a href="#exercise">${t("练习样例", "Worked example")}</a>
+      ${g.sources.length ? `<a href="#sources">${t("回到原文", "X Articles")}</a>` : ""}</nav>` : "";
+    const related = g.related.length ? `<nav class="also-read" aria-label="${t("继续阅读","Related reading")}"><strong>${t("继续阅读", "Read next")}</strong><div>${g.related.map(r=>sectionLink(r.path,r.title)).join("")}</div></nav>` : "";
     const steps = g.steps.map(([label, words]) =>
       `<li><h3>${e(label)}</h3><p>${e(words)}</p></li>`).join("");
     const originals = g.sources.map(({article: a, why}) =>
@@ -283,12 +314,14 @@ export function publishReadingGuides({
     const body = crumbFor(g.category) +
       `<article class="reading-guide">${hero(idName + " · " + g.category, g.title, g.answer)}
       <div class="guide-credit">${sectionLink(guideIndex, name)} · ${e(idName)} · <time datetime="${date}">${date}</time></div>
-      <section class="reading exercise"><h2>${e(g.prompt)}</h2>
-      <ol>${steps}</ol><p class="takeaway">${e(g.takeaway)}</p></section>
-      ${originals ? `<section class="guide-sources"><h2>${t("回到原文", "Read the sources")}</h2>
+      ${jump}${detail?.setup || ""}
+      <section class="reading exercise" id="exercise"><h2>${e(g.prompt)}</h2>
+      ${detail?.exercise || ""}<ol>${steps}</ol><p class="takeaway">${e(g.takeaway)}</p></section>
+      ${detail?.data || ""}
+      ${originals ? `<section class="guide-sources" id="sources"><h2>${t("回到原文", "Read the sources")}</h2>
       <p>${t("以上练习由 X破茧编写，标题链接到本站导读。引用作者观点时，请以 X 原文为准。", "The exercise above is by xdeCocoon. Titles open our reading notes. Cite the original X Articles for the writers’ own claims.")}</p>
       <ol>${originals}</ol></section>` : ""}
-      <nav class="callout">${readMore.join("")}</nav></article>`;
+      ${related}<nav class="callout">${readMore.join("")}</nav></article>`;
     page(g.path, g.title + " | " + idName, g.answer, body,
       {
         "@type": "WebPage",
@@ -304,6 +337,7 @@ export function publishReadingGuides({
           author: publisher,
           publisher: { "@id": publisher["@id"] },
           inLanguage: t("zh-CN", "en"),
+          ...detail?.schema,
           ...(g.sources.length ? {
             citation: g.sources.map(({article: a}) => ({
               "@type": "CreativeWork",

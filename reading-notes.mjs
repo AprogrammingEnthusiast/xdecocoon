@@ -1,6 +1,7 @@
 // Each entry covers one public X post, checked against the original article.
 // The title is a local reading title, never the name of the quoted work.
-// [author, language of the new title, title, Chinese note, English note].
+// [author, target language, localized title, Chinese note, English note].
+// A "both" entry has titles in both locales and the original language code.
 export const readingNotes = new Map([
   ["2074744543170469894", ["AdrianPunk115", "en",
     "Git vs GitHub for Beginners",
@@ -223,4 +224,32 @@ export const readingNotes = new Map([
     "Where AI Drafting Stops in a Three-Channel Publishing Routine",
     "原文在第七节单列了需要人确认的操作，例如改价和回复买家。对照开头的收入数字时，注意区分提现、平台收益和扣除成本后能留下的利润。",
     "This AI workflow reserves price changes and buyer replies for approval. The opening figures include withdrawals and platform earnings, each with a different meaning."]],
+  ["2130437311183921494", ["corleoneYC", "both",
+    {"zh": "为什么总回到老习惯？一篇葡语长文谈重复与情境", "en": "Why Old Habits Return and What Repetition Can Change", "originalLanguage": "pt"},
+    "作者把伦敦出租车司机研究和习惯形成研究放在一起讲。阅读时留意作者把哪种变化当作证据，一次脑成像和一份行为问卷回答的问题不同。",
+    "This Portuguese essay connects London taxi drivers with a study of daily habits. Check what the researchers measured in each case before comparing the claims."]],
+  ["2134527099234865417", ["MaximLevoshin", "both",
+    {"zh": "在 X 上从零寻找读者，作者日文版", "en": "Growing an Audience on X, the Japanese Edition", "originalLanguage": "ja"},
+    "这是原作者发布的日文译本。想了解为什么四行自我介绍能带来回应，可对照英文原稿第四节。两次发布的日期和收藏数分别计算。",
+    "This is the author’s Japanese translation. Compare the four-line introduction in section four with the English edition. Each post has its own counts."]],
+  ["2126976884462567847", ["Akki_AI7", "both",
+    {"zh": "用 Muse 分开项目对话、定时任务和审批", "en": "Organizing Project Chats, Schedules and Approvals in Muse", "originalLanguage": "ja"},
+    "这篇日文教程把不同项目分到独立对话，再讨论定时任务。先看末尾列出的权限和审批限制，再决定哪些日常工作适合交给工具。",
+    "This Japanese tutorial separates Muse projects into side chats. Read the section on access and approvals before scheduling work with external apps."]],
+  ["2134111191274328459", ["MaximLevoshin", "zh",
+    "在 X 上从零寻找读者，作者英文原稿",
+    "作者对比了早期发帖与后来一则四行自我介绍的效果。读到增长倍数时，先区分整体表现和一条典型帖子的表现，再看时间跨度。",
+    "The essay compares years of posting with a four-line introduction. Separate aggregate growth from what happened to a typical post over the same period."]],
+  ["2046910720521158855", ["Tim_Denning", "zh",
+    "Tim Denning 谈重复练习、习惯与神经可塑性",
+    "Tim Denning 把改变环境当作打断旧习惯的一种做法。读到个人经历时，可以先记录作者实际做了什么，再单独判断哪些结论需要研究支持。",
+    "Tim Denning discusses changing the cues around an old habit. Separate his personal examples from claims about brain changes that need independent evidence."]],
+  ["2118317430665613741", ["EianLu", "en",
+    "Planning a Seedance Video with Claude Code and Codex, Chinese Edition",
+    "从故事梗概到分镜，作者先确定镜头、构图和颜色。可以先看一组连续画面，记录换镜头后哪些细节还需要保持一致。",
+    "Eian’s Chinese walkthrough moves from a story outline to a shot list. Check which details have to survive a change of camera angle in two consecutive shots."]],
+  ["2118687582355865848", ["EianLu", "zh",
+    "用 Claude Code、Codex 和 Seedance 从创意做到成片，英文版",
+    "这是作者的英文版制作记录。先找一处从剧情切换到分镜的例子，再对照中文版中对景别和色彩的描述。两次发布的数据分别采样。",
+    "The English edition follows the same production from story to film. Compare the storyboard instructions with the Chinese version. Each post has its own counts."]],
 ]);

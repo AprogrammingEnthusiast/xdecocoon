@@ -131,11 +131,28 @@ export function excerpt(value, max) {
 export function readerCopy(a, en) {
   const copy = readingNotes.get(a.id);
   const approved = copy && copy[0].toLowerCase() === a.handle.toLowerCase();
+  const pair = approved && copy[1] === "both" ? copy[2] : null;
   const localized = approved && copy[1] === (en ? "en" : "zh");
   return {
-    heading: localized ? copy[2] : a.title,
-    originalLanguage: localized ? (en ? "zh-CN" : "en") : "",
+    heading: pair ? pair[en ? "en" : "zh"] : localized ? copy[2] : a.title,
+    originalLanguage: pair ? pair.originalLanguage : localized ? (en ? "zh-CN" : "en") : "",
     note: approved ? copy[en ? 4 : 3] || "" : "",
     byline: a.handle.toLowerCase() === "thedankoe" && approved ? "Dan Koe" : a.name,
   };
+}
+
+// Public links to another version by the same X account. Only use pairs
+// checked against both originals. Neither publication inherits the other's metrics.
+const editions = [
+  ["maximlevoshin", "2134111191274328459", "2134527099234865417"],
+  ["eianlu", "2118317430665613741", "2118687582355865848"],
+];
+export function otherEdition(a, byId) {
+  const handle = a.handle.toLowerCase();
+  for (const [author, first, second] of editions) {
+    if (author !== handle || (a.id !== first && a.id !== second)) continue;
+    const alternate = byId.get(a.id === first ? second : first);
+    if (alternate?.handle.toLowerCase() === handle) return alternate;
+  }
+  return null;
 }

@@ -56,3 +56,9 @@ The optional IndexNow ownership file is generated from a repository secret and k
 [行业对比与计算方法](https://articles.xdecocoon.com/research/bookmarks-per-1000-views/)使用最近成功全量刷新所在的北京时间自然日。每篇保留一组当天有效读数，排除曝光为零的记录。行业至少有 10 篇和 3 个不同作者，行业之间允许重叠。固定研究只保存 2026-12-28 的 884 行编号与读数，作者组编号只在这份表内有效。
 
 [Bookmark rates by topic](https://articles.xdecocoon.com/en/research/bookmarks-per-1000-views/) distinguishes a per-post median from the ratio of totals. Divide each cumulative bookmark count by the matching view count and multiply by 1,000 before taking the median. The current CSV has a version digest, links to the source posts and topic URLs separated by a vertical bar. The fixed file has no post text or names. Both samples cover selected long-form posts only.
+
+### Reproducing the December 28 reading comparison
+
+The [Claude Code and Codex guide](https://articles.xdecocoon.com/en/guides/claude-code-vs-codex/) includes a 63-post subset of the 884 observations in `research/2026-12-28-rates.csv`. Join `research/2026-12-28-tools.csv` by row number. The original-title classification is in `tool-study.mjs`. The two CSVs allow a reader to recompute the summaries without identifying posters. Rerunning the title classifier requires the original public feed for that date. Do not use a newer feed for a historical label.
+
+For each group, compute each row’s bookmarks per 1,000 views before taking a median. For the author-weighted comparison, take the median of each author’s rates, then the median across authors. Both calculations use the full precision of the source counts. These are samples of selected X posts. They cannot establish the performance or adoption of either product.

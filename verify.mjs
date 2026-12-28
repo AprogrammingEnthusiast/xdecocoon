@@ -1,3 +1,4 @@
+import { readingNotes } from "./reading-notes.mjs";
 import assert from "node:assert/strict";
 import { digest } from "./publishing.mjs";
 import { feedLimit } from "./feed.mjs";
@@ -235,7 +236,10 @@ for (const file of files) {
     assert(head.includes("<h1>") && head.includes(originalTitle), url);
     assert(head.includes('href="' + source.url + '"'), url);
     if (!head.includes("<h1>" + originalTitle + "</h1>")) {
-      const from = en ? "zh-CN" : "en";
+      const info = readingNotes.get(key.split("/")[1]);
+      const from = info?.[1] === "both" ? info[2].originalLanguage : (en ? "zh-CN" : "en");
+      assert(["zh-CN", "en", "ja", "pt"].includes(from), url);
+      assert.equal(source.inLanguage, from, url);
       assert(head.includes('<span lang="' + from + '">' + originalTitle + "</span>"), url);
     }
     assert(html.includes('id="summary"') && html.includes('id="metrics"'));
@@ -292,6 +296,26 @@ for (const file of files) {
     assert.equal(entity.mainEntityOfPage["@id"], data["@id"]);
     assert.equal(entity.inLanguage, data.inLanguage);
     assert(html.includes('datetime="' + entity.datePublished + '"'));
+    for (const ref of entity.isBasedOn ?? []) {
+      assert(new URL(ref.url).protocol === "https:" && html.includes('href="' + ref.url + '"'), ref.url);
+    }
+    if (key === "guides/claude-code-vs-codex/") {
+      assert(html.includes('href="#observations"') && html.includes('id="observations"'), url);
+      const csv = "data/2026-12-28-tools.csv";
+      assert.equal(entity.hasPart.distribution.contentUrl, root + csv);
+      assert(html.includes('download href="' + root + csv + '"'));
+      const data = read(csv).trim().split(/\r?\n/).slice(1);
+      assert.equal(data.length, 63);
+      const orig = read("data/2026-12-28-rates.csv").trim().split(/\r?\n/);
+      const unique = new Set();
+      for (const row of data) {
+        const [n, group, hasHan, author, bookmarks, views] = row.split(",");
+        assert(!unique.has(n) && /^(?:claude_code|codex|both)$/.test(group));
+        unique.add(n);
+        assert.equal([n, author, bookmarks, views].join(","), orig[+n]);
+        assert(/^[01]$/.test(hasHan));
+      }
+    }
     const citations = entity.citation ?? [];
     assert.equal(new Set(citations.map(c => c.url)).size, citations.length);
     const prefix = en ? "en/" : "";
