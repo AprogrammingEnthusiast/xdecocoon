@@ -54,6 +54,22 @@ export function readingGuides(live, t) {
 // crawlable links for readers without the interactive app.
 export const guidePath = "guides/find-x-articles/";
 
+// Reproduce the visible bookmark order. Positions refer to the ordering of
+// cards, so two equally bookmarked posts can have different positions.
+export function discoverWriters(ranked, size = 24) {
+  if (!Number.isSafeInteger(size) || size < 1 || ranked.length <= size) return null;
+  const seen = new Set(), extra = [];
+  for (const [i, article] of ranked.entries()) {
+    const handle = article.handle.toLowerCase();
+    if (seen.has(handle)) continue;
+    seen.add(handle);
+    if (i >= size) extra.push({ article, position: i + 1 });
+    if (seen.size === size)
+      return extra.length ? { size, unique: size - extra.length, scanned: i + 1, extra } : null;
+  }
+  return null; // Too few distinct writers to make a same-length comparison.
+}
+
 export function publishGuide({
   publisher,
   base,
@@ -71,6 +87,11 @@ export function publishGuide({
   topic,
   historical,
   num,
+  ranked,
+  pageSize,
+  post,
+  displayTitle,
+  stamp,
 }) {
   const name = t("找长文指南", "Reading guide");
   const title = t(
@@ -84,7 +105,7 @@ export function publishGuide({
   const link = (suffix, label) =>
     '<a href="' + e(live + suffix) + '">' + e(label) + " ↗</a>";
   const items = [];
-  const add = (id, h, copy, links = []) =>
+  const add = (id, h, copy, links = [], example = "") =>
     items.push(
       '<section id="' +
         id +
@@ -92,6 +113,7 @@ export function publishGuide({
         e(h) +
         "</h2>" +
         copy.map((v) => "<p>" + e(v) + "</p>").join("") +
+        example +
         (links.length ? '<nav class="jump">' + links.join("") + "</nav>" : "") +
         "</section>",
     );
@@ -203,6 +225,31 @@ export function publishGuide({
       ),
     ],
   );
+  const discovery = discoverWriters(ranked, pageSize);
+  let example = "";
+  if (discovery) {
+    const { size, unique, scanned, extra } = discovery;
+    const days = ranked.slice(0, scanned).map(a => stamp(a.sampled).slice(0, 10)).sort();
+    const date = days[0] === days.at(-1) ? days[0] : days[0] + " – " + days.at(-1);
+    const heading = t(
+      `同样读 ${size} 篇，怎样多认识 ${extra.length} 位作者？`,
+      `How to find ${extra.length} more ${extra.length === 1 ? "writer" : "writers"} with a ${size}-article reading list`,
+    );
+    const explanation = t(
+      `按累计收藏排序，X破茧前 ${size} 篇长文来自 ${unique} 个账号。每个账号只留收藏最多的一篇，顺着榜单读到第 ${scanned} 篇，刚好能凑齐 ${size} 位作者。下面列出因此加入书单的作者和文章，序号沿用原榜单。`,
+      `The first ${size} entries in the xdeCocoon bookmark ranking come from ${unique} accounts. Keep the most bookmarked article from each account and continue to entry ${scanned} to reach ${size} writers. The additions below keep their original positions in the archive.`,
+    );
+    const shown = extra.map(({ article, position }) =>
+      `<li value="${position}"><strong>@${e(article.handle)}</strong> · ${sectionLink(post(article), displayTitle(article))}</li>`,
+    ).join("");
+    const check = [sectionLink("", t("核对收藏榜首页", "Check the first page"))];
+    for (let i = 2; i <= Math.ceil(scanned / size) && i <= 3; i++)
+      check.push(sectionLink("page/" + i + "/", t(`第 ${i} 页`, `Page ${i}`)));
+    example = `<div id="writer-comparison"><h3>${e(heading)}</h3><p>${e(explanation)}</p>
+      <details class="study-entries"><summary>${t("查看新增作者与原榜位置", "Show additional writers and positions")}</summary>
+      <ol class="writer-additions">${shown}</ol></details>
+      <p class="hint">${t("采样日期", "Sampled")} ${e(date)} UTC+8 · ${check.join(" · ")}</p></div>`;
+  }
   add(
     "reading-list",
     t(
@@ -211,8 +258,8 @@ export function publishGuide({
     ),
     [
       t(
-        "打开一篇已读长文的摘要页，查看「相关长文」，从不同作者中挑一位。也可以从作者索引进入对方的文章合集。一个作者只有一篇收录时，索引直接指向那篇文章。",
-        "Open an article summary you know and look at Related articles. Pick a writer you haven’t read. In the author index, an author with multiple entries has a collection. A writer with one entry links straight to it.",
+        "从一篇你喜欢的长文开始，在摘要页底部找「相关长文」。这些文章至少共用一个行业标签。可选作者足够时，每位作者只推荐一篇。想继续读某位作者的作品，可以打开作者索引。",
+        "Start with an article you like and scroll to Related articles on its summary page. Each suggestion shares at least one topic with the original. When there are enough writers, each appears only once. Use the author index to explore more of their work.",
       ),
       t(
         "主站不登录也能浏览和筛选。登录后点卡片上的书签图标，就能加入「我的收藏」。个人收藏夹按你保存的日期筛选。页面上的 X 收藏数来自原帖，和你的个人列表分开计算。",
@@ -223,6 +270,7 @@ export function publishGuide({
       sectionLink("authors/", t("作者索引", "Author index")),
       link("", t("打开主站", "Explore xdeCocoon")),
     ],
+    example,
   );
   const content =
     crumbFor(name) +

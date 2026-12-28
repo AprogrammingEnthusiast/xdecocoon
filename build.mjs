@@ -188,6 +188,7 @@ const iso = (n) => new Date(n * 1000).toISOString();
 const stamp = (n) =>
   new Date((n + 28800) * 1000).toISOString().slice(0, 16).replace("T", " ");
 const num = (n) => (n == null ? "—" : n.toLocaleString("en-US"));
+const pageSize = 24;
 const post = (a) => "articles/" + a.id + "/";
 const topic = (t) =>
   "industries/" + encodeURIComponent(t).replaceAll("'", "%27") + "/";
@@ -204,7 +205,8 @@ for (const a of items) {
 const author = (a) => "authors/" + a.handle.toLowerCase() + "/";
 const links = [];
 const globalRanks = ranks(items);
-const relatedTo = relatedIndex(items, groups);
+const relatedTo = relatedIndex(items, groups, a =>
+  readerCopy(a, true).heading + " " + readerCopy(a, false).heading);
 const groupInfo = new Map(
   groups.map(([key, rows]) => [
     key,
@@ -598,7 +600,7 @@ ${main}
     ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
   };
   function publishList(prefix, title, description, header, rows, label, about) {
-    const size = 24;
+    const size = pageSize;
     const count = Math.ceil(rows.length / size);
     const path = (i) => prefix + (i ? "page/" + (i + 1) + "/" : "");
     // Short collections already link to every page from the first pager.
@@ -985,6 +987,11 @@ ${main}
     topic,
     historical,
     num,
+    ranked: items,
+    pageSize,
+    post,
+    displayTitle,
+    stamp,
   });
   publishRates({
     sample: rateSample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,

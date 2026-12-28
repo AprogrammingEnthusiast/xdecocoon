@@ -1359,3 +1359,27 @@ html:lang(zh-CN) .source-lead h1 {
 .paired-ranks { color: var(--sub); font-variant-numeric: tabular-nums; }
 #by-total { margin: 20px 0; }
 #by-total summary { font-size: 1rem; }
+
+#writer-comparison {
+  border-top: 1px solid var(--edge);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+#writer-comparison h3 {
+  margin: 0;
+  font-size: clamp(17px, 2.2vw, 21px);
+  line-height: 1.4;
+}
+.writer-additions {
+  padding-inline-start: 2.4em;
+  max-width: 54em;
+  line-height: 1.65;
+}
+.writer-additions li {
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.writer-additions li::marker {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}

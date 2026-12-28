@@ -179,6 +179,41 @@ test("Median, shared ranks and distinct comparisons", () => {
     ["4", "2"],
   );
 });
+test("Related articles keep the closest match and introduce different writers before repeats", () => {
+  const row = (id, handle, title = "Notes on rendering", tags = ["web"]) =>
+    ({ id, handle, title, tags, created: +id });
+  const a = row("1", "alex", "Debugging GitHub rendering");
+  const same = row("2", "ALEX", a.title);
+  const next = row("3", "Alex", a.title);
+  const last = row("4", "alex", a.title);
+  const pat = row("5", "pat");
+  const lee = row("6", "lee");
+  const unrelated = row("7", "kim", a.title, ["sports"]);
+  const feed = [a, same, next, last, pat, lee, unrelated];
+  const find = relatedIndex(feed, [["web",feed.slice(0,-1)],["sports",[unrelated]]]);
+  assert.deepEqual(find(a),[same,pat,lee]);
+  assert.deepEqual(find(a,1),[same]);
+  assert.deepEqual(find(a,4),[same,pat,lee,next]);
+  assert.deepEqual(find(a,0),[]);
+  assert.deepEqual(find(unrelated),[]);
+  assert.deepEqual(find({...a}),[same,pat,lee]);
+  const few = [a,same,next,pat];
+  assert.deepEqual(relatedIndex(few,[["web",few]])(a),[same,pat,next]);
+});
+test("A checked translation helps choose among same-topic alternatives without moving the lead", () => {
+  const rows = [
+    ["a","a","Search Obsidian for citations"],
+    ["b","a","Search Obsidian for citations"],
+    ["c","a","Search Obsidian for citations"],
+    ["d","a","Search Obsidian for citations"],
+    ["e","b","整理笔记的习惯"],
+    ["f","c","搭建资料库"],
+    ["g","d","黑曜石如何检索引用"],
+  ].map(([id,handle,title],i)=>({id,handle,title,created:i,tags:["tools"]}));
+  const guide = relatedIndex(rows,[["tools",rows]], r => r.id === "g" ? "Find citations in Obsidian" : r.title);
+  assert.deepEqual(guide(rows[0]).map(a => a.id), ["b","g","e"]);
+});
+
 test("The published study can be independently reconstructed", () => {
   const data = JSON.parse(
     readFileSync(new URL("./research/2026-12-26.json", import.meta.url)),
@@ -786,4 +821,43 @@ test("Daily data retains negative counts and ties, and never infers a top ten fr
   assert.equal(result.stayed,null);
   assert.equal(result.coverage,"2026-12-26/2026-12-27");
   assert.match(result.csv,/status\/1,4,0,120,119,-4,1,1,,,,,,\r\n/);
+});
+
+test("A reading list skips repeated handles and reports their replacements at original positions", () => {
+  const { discoverWriters } = guidePages;
+  const rows = ["Alice","ALICE","Ben","Ben","Cai","alice","Dan","Eli"]
+    .map((handle,i) => ({ handle, id: String(i+1) }));
+  assert.deepEqual(discoverWriters(rows,4), {
+    size: 4, unique: 2, scanned: 7,
+    extra: [{ article: rows[4], position: 5 }, { article: rows[6], position: 7 }],
+  });
+  assert.deepEqual(discoverWriters(rows.slice(1),3), {
+    size: 3, unique: 2, scanned: 4, extra: [{ article: rows[4], position: 4 }],
+  });
+  assert.equal(rows[1].handle, "ALICE");
+  assert.equal(discoverWriters(rows,0), null);
+  assert.equal(discoverWriters(rows), null);
+  assert.equal(discoverWriters(rows.slice(3),3), null);
+  assert.equal(discoverWriters(rows.slice(0,6),4), null);
+});
+
+test("Specific shared subject matter in summaries beats a generic tag and a recent date", () => {
+  const posts = [
+    ["a", "alex", "Learning", "An essay about cognitive surrender to machines"],
+    ["b", "alex", "Learning", "An essay about cognitive surrender"],
+    ["c", "alex", "Learning", "A long introduction"],
+    ["d", "bob", "Writing", "An essay about making a presentation"],
+    ["e", "kim", "Computers", "Ways to refer to cognitive biases with machines"],
+    ["f", "lee", "Thinking", "Thinking about cognitive surrender to machines"],
+  ].map(([id,handle,title,summaryEn],i)=>({id,handle,title,summaryEn,created:i,tags:["AI"]}));
+  const find = relatedIndex(posts,[["AI",posts]]);
+  assert.deepEqual(find(posts[0],2).map(a => a.id), ["b","f"]);
+});
+
+test("An exact tie on topic, title and date keeps the previous ID order", () => {
+  const entries = ["c","b","a"].map(id => ({
+    id, handle:id, title:"Weather maps", tags:["weather"], created:20,
+  }));
+  const find = relatedIndex(entries,[["weather",entries]]);
+  assert.equal(find(entries[1],1)[0].id, "a");
 });

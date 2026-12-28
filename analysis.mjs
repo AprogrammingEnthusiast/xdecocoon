@@ -220,12 +220,36 @@ function tokens(title) {
       ) || [],
   );
 }
-export function relatedIndex(items, groups) {
+export function relatedIndex(items, groups, readingTitle = a => a.title) {
   const frequency = new Map(groups.map(([k, rows]) => [k, rows.length]));
   const tags = new Map(items.map((a) => [a.id, new Set(a.tags)]));
   const terms = new Map(items.map((a) => [a.id, tokens(a.title)]));
+  // A cross-language title can tell us two articles share the same tool or
+  // technique. Use this evidence only when a repeated author frees a slot.
+  const common = new Set((
+    "can step one full complete using use make how like new here best today work tips first into " +
+    "all more simple most someone only their has doing every everything way things year years get " +
+    "build building need learn tutorial day days time money without made about are was article author"
+  ).split(" "));
+  const termsFor = text => [...tokens(text)].map(k => k.replace(/[.-]+$/, ""))
+    .filter(k => k.length > 2 && !common.has(k));
+  const localized = new Map(), subjects = new Map(), frequencyByWord = new Map();
+  for (const a of items) {
+    const heading = new Set(termsFor(readingTitle(a)));
+    const words = new Set([...heading, ...termsFor(a.summaryEn ?? "")]);
+    localized.set(a.id, heading);
+    subjects.set(a.id, words);
+    for (const term of words)
+      frequencyByWord.set(term, (frequencyByWord.get(term) ?? 0) + 1);
+  }
+  // Downweight frequent words and cap the bonus so a long summary cannot
+  // overwhelm a specific shared topic. This only affects replacement links.
+  const weight = new Map([...frequencyByWord].map(([term, n]) =>
+    [term, Math.min(1.5, Math.log(items.length / n) / 3)]));
   const byTag = new Map(groups);
+  const writer = a => a.handle.toLowerCase();
   return (a, count = 3) => {
+    if (count <= 0) return [];
     const alternatives = new Set(a.tags.flatMap((k) => byTag.get(k) || []));
     alternatives.delete(a);
     const rating = (b) => {
@@ -234,18 +258,51 @@ export function relatedIndex(items, groups) {
         if (tags.get(b.id).has(k))
           score += 1 + Math.log(1 + items.length / frequency.get(k));
       for (const k of terms.get(a.id)) if (terms.get(b.id).has(k)) score += 2;
-      if (a.handle.toLowerCase() === b.handle.toLowerCase()) score += 0.75;
+      if (writer(a) === writer(b)) score += 0.75;
       return score;
     };
-    return [...alternatives]
-      .map((b) => [b, rating(b)])
-      .sort(
-        ([b, l], [c, r]) =>
-          r - l ||
-          Math.abs(a.created - b.created) - Math.abs(a.created - c.created) ||
-          b.id.localeCompare(c.id),
-      )
-      .slice(0, count)
-      .map(([b]) => b);
+    const sorted = [...alternatives]
+      .filter(b => a.id !== b.id)
+      .map(b => ({ article: b, score: rating(b) }))
+      .sort((b,c) => c.score - b.score ||
+        Math.abs(a.created - b.article.created) - Math.abs(a.created - c.article.created) ||
+        b.article.id.localeCompare(c.article.id));
+    const original = sorted.slice(0, count).map(row => row.article);
+    const writers = new Set();
+    const result = [];
+    for (const article of original) {
+      if (writers.has(writer(article))) continue;
+      writers.add(writer(article));
+      result.push(article);
+    }
+    if (result.length === original.length) return result;
+
+    // Retain each distinct writer from the original ranking, including its
+    // first choice. Use only candidates from an actual shared industry.
+    const eligible = sorted.slice(count).filter(row => !writers.has(writer(row.article)));
+    for (const row of eligible) {
+      const id = row.article.id;
+      let matches = 0, highlights = 0, relevance = 0;
+      for (const term of subjects.get(a.id)) {
+        if (!subjects.get(id).has(term)) continue;
+        if (localized.get(a.id).has(term)) {
+          if (localized.get(id).has(term)) matches++;
+          else highlights += weight.get(term);
+        } else if (localized.get(id).has(term)) highlights += weight.get(term) / 2;
+        relevance += weight.get(term);
+      }
+      row.score += Math.min(2, matches) * 2 + Math.min(2, highlights) * 0.7 +
+        Math.min(3.5, relevance);
+    }
+    for (const {article} of eligible.sort((a,b) => b.score - a.score)) {
+      if (writers.has(writer(article))) continue;
+      writers.add(writer(article));
+      result.push(article);
+      if (result.length === original.length) return result;
+    }
+    // Small topics can have fewer writers than slots. Keep their relevant
+    // articles available, even when the same writer appears twice.
+    const kept = new Set(result);
+    return result.concat(original.filter(b => !kept.has(b))).slice(0, count);
   };
 }

@@ -105,6 +105,8 @@ const nav = new Map(),
   descriptions = new Map();
 const warnings = [];
 const topicFeatures = new Map();
+const articleLinks = new Map(), membersByTopic = new Map();
+const writerLists = new Map();
 function checkText(values, text, url) {
   assert(text?.trim(), url);
   const key = text.trim().replace(/\s+/g, " ").toLowerCase();
@@ -261,6 +263,15 @@ for (const file of files) {
     assert(html.includes('rel="author" href="' + source.creator.url + '"'), url);
     assert.notEqual(source.creator["@id"], publisher["@id"]);
     const handle = new URL(source.creator.url).pathname.slice(1);
+    const topics = data.about.map(row => row.url);
+    for (const topic of topics) {
+      if (!membersByTopic.has(topic)) membersByTopic.set(topic, []);
+      membersByTopic.get(topic).push(url);
+    }
+    const suggestions = [...html.matchAll(/<a class="image"[^>]+href="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(new Set(suggestions).size, suggestions.length, url);
+    assert(!suggestions.includes(url), url);
+    articleLinks.set(url, { writer: handle.toLowerCase(), topics, suggestions });
     const link = publisherUrl + (en ? "en/" : "") +
       "#q=" + encodeURIComponent("@" + handle) + "&amp;trend=" + key.split("/")[1];
     assert(head.includes('href="' + link + '"'), url + " links to its own trend");
@@ -280,6 +291,9 @@ for (const file of files) {
     );
     assert.equal(data.breadcrumb.itemListElement.at(-1).item, url);
   } else if (key === "guides/find-x-articles/") {
+    const list = html.match(/<ol class="writer-additions">(.+?)<\/ol>/)?.[1] ?? "";
+    const rows = [...list.matchAll(/<li value="(\d+)"><strong>@([^<]+)<\/strong> · <a href="([^"]+)"/g)];
+    writerLists.set(en ? "en/" : "", rows.map(([, n, h, link]) => [+n, h.toLowerCase(), link]));
     assert.equal(entity["@type"], "Article");
     assert.equal(entity.author.name, "xdeCocoon");
     assert.equal(entity.author["@id"], publisher["@id"]);
@@ -604,6 +618,45 @@ for (const file of files) {
     for (const row of entity.itemListElement)
       assert(dests.has(row.url), row.url);
   }
+}
+// Audit the actual static cards in both languages independently from their scorer.
+for (const [url, { topics, suggestions }] of articleLinks) {
+  const selected = new Set();
+  for (const link of suggestions) {
+    const target = articleLinks.get(link);
+    assert(target && target.topics.some(t => topics.includes(t)), url + " -> " + link);
+    selected.add(target.writer);
+  }
+  const available = new Set(), writers = new Set();
+  for (const topic of topics) {
+    for (const other of membersByTopic.get(topic)) {
+      if (url === other) continue;
+      available.add(other);
+      writers.add(articleLinks.get(other).writer);
+      if (writers.size === 3) break;
+    }
+    if (writers.size === 3) break;
+  }
+  assert.equal(suggestions.length, Math.min(3, available.size), url);
+  assert.equal(selected.size, writers.size, url);
+  if (url.startsWith(root + "articles/")) {
+    const en = link => root + "en/" + link.slice(root.length);
+    assert.deepEqual(articleLinks.get(en(url)).suggestions, suggestions.map(en), url);
+  }
+}
+// Recompute the guide's example from the published card order and bylines.
+for (const prefix of ["", "en/"]) {
+  const size = [...read(prefix + "index.html").matchAll(/<article class="card">/g)].length;
+  const distinct = new Set(), extras = [];
+  for (const [i, id] of ids.entries()) {
+    const link = root + prefix + "articles/" + id + "/";
+    const byline = articleLinks.get(link).writer;
+    if (distinct.has(byline)) continue;
+    distinct.add(byline);
+    if (i >= size) extras.push([i + 1, byline, link]);
+    if (distinct.size === size) break;
+  }
+  assert.deepEqual(writerLists.get(prefix), distinct.size === size ? extras : [], prefix + "guide");
 }
 for (const [path, targets] of topicFeatures) {
   assert.equal(targets.length, 2, path);
