@@ -541,6 +541,14 @@ for (const file of files) {
       if (guides) {
         assert.equal(entity.numberOfItems, 1);
         assert(companion && companion !== entity.itemListElement[0].url, url);
+        const primary = html.match(/<p class="reading-primary">.*?<a href="([^"]+)">@\w+ · /);
+        assert(primary && primary.index < guides.index, url);
+        assert.equal(primary[1], entity.itemListElement[0].url, url);
+        assert.equal(data.relatedLink, companion, url);
+        assert(!data.description.endsWith("…"), url);
+        assert(single(/<title>([^<]+)<\/title>/g).startsWith(single(/<h1>([^<]+)<\/h1>/g)), url);
+        if (companion.startsWith(langRoot + "articles/"))
+          assert.match(intro, />@[\w]+ · /, url);
         assert(html.includes(en ? "xdeCocoon · Reading guide" : "X破茧 · 专题导读"));
       } else {
         assert(entity.numberOfItems >= 2, url);

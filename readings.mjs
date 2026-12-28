@@ -5,6 +5,8 @@ const readings = new Map([
   ["数据系统", {
     source: "2003525933534179480",
     pair: "2011814697889316930",
+    credits: ["JayaGup10", "hwchase17"],
+    heading: ["订单系统和 AI 记忆不一致，该信哪一份？", "When should an order system override AI memory?"],
     question: [
       "客户刚改过地址，订单系统和助手的记忆各存了一份。发货前该读哪一份？把上下文图里的事实来源和助手记忆的更新方式放在一起看。",
       "A customer changes their address. Both the order system and an assistant have a copy. Which one should shipping trust? Compare how a context graph records facts with how an assistant updates its memory.",
@@ -14,6 +16,8 @@ const readings = new Map([
   ["决策追踪", {
     source: "2003525933534179480",
     pair: "2088562056580464764",
+    credits: ["JayaGup10", "0xHvdes"],
+    heading: ["一次例外退款，该怎样记录决策依据？", "What should a refund decision record include?"],
     question: [
       "一笔破例批准的退款，账上只有金额。半年后要判断能否沿用这个先例，还需要留下哪些依据？读完决策记录，再回看当时采用的判断原则。",
       "A refund was approved as an exception. Six months later, what would you need beyond the amount to decide whether the precedent applies? Read the account of decision traces alongside a guide to the reasoning behind a choice.",
@@ -23,6 +27,8 @@ const readings = new Map([
   ["网络配置", {
     source: "2101993381303820704",
     pair: "2086694377016131669",
+    credits: ["gkxspace", "gengdaJ"],
+    heading: ["网页打不开，如何读懂 DNS 和延迟记录？", "How do DNS and latency reports explain a failed page?"],
     question: [
       "网页打不开时，域名解析失败、连接慢和服务商返回拒绝提示是三种不同的现象。读个人排查记录时，哪些现象有测量结果支持，哪些只是对原因的猜测？",
       "A failed DNS lookup, a slow connection and an explicit refusal from a service look different. Which symptoms did the writer measure, and which explanations are still guesses?",
@@ -32,6 +38,8 @@ const readings = new Map([
   ["海外基础设施", {
     source: "2101993381303820704",
     pair: "2057607672875385264",
+    credits: ["gkxspace", "hezhiyan7"],
+    heading: ["海外网站上线后，还有哪些长期工作？", "What does an international site need after launch?"],
     question: [
       "把一次性的设备准备和长期的运营工作分开列。面向海外用户的网站上线三个月后，哪些开支和维护工作还会继续？",
       "Separate one-time setup from recurring work. Three months after a site launches overseas, which costs and maintenance tasks will the team still have?",
@@ -41,6 +49,8 @@ const readings = new Map([
   ["家庭教育", {
     source: "2104223930253021355",
     pair: "2130276085396889927",
+    credits: ["longhaiqwe123", "longhaiqwe123"],
+    heading: ["每天催孩子出门，怎样从一个动作开始改变？", "How can one small change shape a morning routine?"],
     question: [
       "孩子每天出门都要催。读到「根、干、枝、叶」的比喻时，试着把「自己准备好」拆成孩子明早就能完成的一小步。大人要怎样回应这一步？",
       "A child needs reminders every morning. As you read the tree analogy, break “get ready on your own” into one small step the child could manage tomorrow. How might a parent respond to that step?",
@@ -50,6 +60,8 @@ const readings = new Map([
   ["家庭关系", {
     source: "2104223930253021355",
     pair: "2130945041426444700",
+    credits: ["longhaiqwe123", "longhaiqwe123"],
+    heading: ["孩子说不想做，大人接下来该怎么回应？", "How do you respond when a child says no?"],
     question: [
       "孩子说「我不想做」时，大人接下来的第一句话给孩子留下了哪些选择？用同一段对话，对照两篇文章怎样讨论安全感和自主性。",
       "A child says, “I don’t want to.” What choices does the adult’s first reply leave open? Use that exchange to compare how the two writers approach trust and autonomy.",
@@ -59,6 +71,8 @@ const readings = new Map([
   ["计算复杂度", {
     source: "2127466258744365467",
     pair: "2081797628552270027",
+    credits: ["tarunyaa_", "dexhorthy"],
+    heading: ["从理论可行到完成编程任务，还差什么？", "When does a theoretical result translate to working code?"],
     question: [
       "原文列举了几种假设情景。哪些判断只讨论理论上的可行性，哪些需要实际运行记录？对照一项长期编程评测，看看它能回答哪类问题。",
       "The essay considers several hypothetical scenarios. Which claims concern feasibility in principle, and which would need observations from real runs? Compare them with the questions a long-running coding benchmark can address.",
@@ -68,6 +82,8 @@ const readings = new Map([
   ["工程", {
     source: "2127466258744365467",
     pair: "2079654423828304282",
+    credits: ["tarunyaa_", "ClaudeDevs"],
+    heading: ["代码迁移除了改写，还需要验证什么？", "What needs testing after a code migration?"],
     question: [
       "把文章里的假设放进一次代码迁移。即使改写代码只用一瞬间，谁来确认行为没有变化，谁来决定何时切换？",
       "Apply the essay’s thought experiment to a code migration. If a rewrite were instant, who would still check that behavior stayed the same and decide when to switch?",
@@ -77,6 +93,8 @@ const readings = new Map([
   ["数据清洗", {
     source: "2115006510979801566",
     pair: "2126350662892138733",
+    credits: ["miles_mazy", "JamesZhu1102"],
+    heading: ["录音和文字稿对不上，怎样追踪一个数字？", "How do you check a number in a transcript?"],
     question: [
       "录音和文字稿对同一个数字记得不一样。沿着原文的清洗流程找一遍，哪一步保留原始证据？这种分歧能否成为一道检验清洗质量的测试题？",
       "A recording and its transcript disagree on a number. Where in the cleanup process is the original evidence kept? Could that disagreement become a test case for the next batch?",
@@ -86,6 +104,8 @@ const readings = new Map([
   ["数据处理", {
     source: "2115006510979801566",
     pair: "2101454284927959080",
+    credits: ["miles_mazy", "LangChain"],
+    heading: ["视频拆分处理后，怎样对齐画面、声音和文字？", "How do you align video, audio and text after processing?"],
     question: [
       "一段视频被拆成画面、语音和文字后，下游程序怎样把三者还原到同一时刻？再看评估工具返回的结构化结果，找出两处交接都需要的字段。",
       "Once a video is split into frames, speech and text, how can another program match them to the same instant? Compare those handoffs with the fields a tool needs when it returns a structured evaluation.",
@@ -95,6 +115,8 @@ const readings = new Map([
   ["语言学习", {
     source: "2078766646001561670",
     pair: "2094075106096009695",
+    credits: ["AdrianPunk115", "0xHvdes"],
+    heading: ["今天改对的英语表达，明天还会用吗？", "How do you test recall after a language correction?"],
     question: [
       "挑一句今天被纠正的表达，明天换个情境再说一次。哪些词不用提示也能想起来？用这个小测试分辨即时反馈和隔天记忆。",
       "Take a phrase corrected today and use it in a different situation tomorrow. Which words come back without a hint? Compare what immediate feedback tells you with what you recall the next day.",
@@ -104,6 +126,8 @@ const readings = new Map([
   ["口语训练", {
     source: "2078766646001561670",
     pair: "2129102757449879856",
+    credits: ["AdrianPunk115", "Re7_AI"],
+    heading: ["用 AI 练英语口语，怎样比较两次情景练习？", "How can you compare two English role-play sessions?"],
     question: [
       "选定一个场景，例如临时改签机票。分别用两篇文章的练习方式试讲一次，记录第一次卡住的位置，再看第二轮能否换种说法把要求讲清楚。",
       "Try the same speaking task twice, such as changing a flight at short notice. Use one practice routine per attempt. Where did you first get stuck, and could you rephrase the request on the second try?",
@@ -113,6 +137,8 @@ const readings = new Map([
   ["数据统计", {
     source: "2099746344466579566",
     pair: "study",
+    credits: ["lieflat_3", null],
+    heading: ["283 万字的语料能代表多少位作者？", "How many authors does a large text sample represent?"],
     question: [
       "283 万字可以来自少数几位作者，也可以来自很多作者。换成按作者计数，结论还一样吗？对照本站追踪的 478 篇长文，看看固定样本能回答什么。",
       "A corpus of 2.83 million Chinese characters could come from a handful of writers or from thousands. Would weighting each writer equally change the result? Compare the limits of that sample with our fixed set of 478 articles.",
@@ -122,6 +148,8 @@ const readings = new Map([
   ["语言学", {
     source: "2099746344466579566",
     pair: "2099030779141783567",
+    credits: ["lieflat_3", "EianLu"],
+    heading: ["破折号的使用频率能说明文风吗？", "What can an em dash reveal about writing style?"],
     question: [
       "破折号在访谈和说明书里承担的作用一样吗？读语料统计前，先把文本按体裁分组，再找一位作者在不同场景里反复使用的句式。",
       "Does a dash do the same work in an interview and a manual? Sort the examples by genre, then look for sentence patterns one writer uses across several settings.",
@@ -131,6 +159,8 @@ const readings = new Map([
   ["前端开发", {
     source: "2125643199158817074",
     pair: "2084538166577602899",
+    credits: ["ZacharyZhang", "AdrianPunk115"],
+    heading: ["文章卡片从桌面到手机，怎样检查布局？", "How do you test an article card on desktop and mobile?"],
     question: [
       "把同一张文章卡片放进桌面三栏和手机单栏。标题多出一行时，哪条布局规则能让按钮仍然好找？按组件逐个检查标题、配图和操作区。",
       "Place the same article card in a three-column desktop layout and a single mobile column. If the headline wraps, which layout rule keeps the button easy to find? Check the heading, image and actions in turn.",
@@ -140,6 +170,8 @@ const readings = new Map([
   ["设计规范", {
     source: "2125643199158817074",
     pair: "2128824110746878115",
+    credits: ["ZacharyZhang", "ianneo_ai"],
+    heading: ["如何把留白要求写成可检查的设计规范？", "How can you make a spacing rule testable?"],
     question: [
       "把「留白大一点」改写成一条可检查的间距规则，再和一句只描述风格的简短提示对照。哪些决定需要全站一致，哪些可以交给具体页面？",
       "Turn “give it more room” into a spacing rule you can check. Compare it with a short prompt that only names a style. Which choices need to stay consistent across a site, and which can vary by page?",
@@ -149,6 +181,8 @@ const readings = new Map([
   ["咨询风设计", {
     source: "2062080784572534958",
     pair: "2115059764887720204",
+    credits: ["AdrianPunk115", "Frederickkk07"],
+    heading: ["给客户和团队看的首张幻灯片有何不同？", "What belongs on the first slide for a client?"],
     question: [
       "同一份演示文稿，给客户决策和给团队复盘时，第一页应该保留哪一句结论？把视觉模板和实际交付前的需求沟通放在一起读。",
       "Imagine presenting the same deck to a client making a decision and to a team reviewing its work. Which sentence belongs on the first slide for each? Compare the visual template with the questions a designer asks before delivery.",
@@ -158,6 +192,8 @@ const readings = new Map([
   ["信息图制作", {
     source: "2062080784572534958",
     pair: "study",
+    credits: ["AdrianPunk115", null],
+    heading: ["怎样画出两份前十榜的重合项？", "How can a chart show overlap between two top tens?"],
     question: [
       "把图表标题遮住，读者能从标注看出两份前十榜用的是同一批文章吗？用本站的对照图试读一次，再决定样本量、时间和重合项各放在哪里。",
       "Cover the chart title. Can a reader tell from the labels that both top tens use the same articles? Try this with our comparison chart before deciding where to put the sample size, dates and overlapping entries.",
@@ -167,6 +203,8 @@ const readings = new Map([
   ["手机卡", {
     source: "2042542080757543114",
     pair: "2096959902820282869",
+    credits: ["AI_Jasonyu", "AI_Jasonyu"],
+    heading: ["对比手机卡，先看设备还是套餐？", "Does your phone fit the plan you are comparing?"],
     question: [
       "先列出设备是否支持 eSIM、主要使用地和每月用量。拿这些条件对照两地的选卡经验，哪些比较标准可以通用，哪些受当地运营商限制？",
       "Start with eSIM support, where the phone will be used and monthly usage. Compare the UK and US examples. Which criteria travel well, and which depend on the local carrier?",
@@ -176,6 +214,8 @@ const readings = new Map([
   ["保号", {
     source: "2042542080757543114",
     pair: "2065630185945243954",
+    credits: ["AI_Jasonyu", "AI_Jasonyu"],
+    heading: ["保留手机号码的费用怎样拆开看？", "How do you compare the costs of keeping a phone number?"],
     question: [
       "首笔充值、维持号码有效的条件和日常通信费用要分开核对。对照两篇英国手机卡使用记录时，先看估算覆盖了多长时间，再以运营商现行条款为准。",
       "Check the initial top-up, activity required to keep the number and everyday usage costs separately. Compare the periods used in the two UK SIM estimates, then check the carrier’s current terms.",
@@ -185,6 +225,8 @@ const readings = new Map([
   ["网络基础", {
     source: "2083195661353394227",
     pair: "2086694377016131669",
+    credits: ["gengdaJ", "gengdaJ"],
+    heading: ["流量、速率和延迟的单位有什么区别？", "How do traffic, speed and latency units differ?"],
     question: [
       "界面上显示的累计流量、当前速率和等待时间分别用什么单位？把每个数字对应到一个具体问题，看看哪个能描述文件大小，哪个能描述响应快慢。",
       "What units describe total data, transfer speed and waiting time? Match each number to a question. Which describes the size of a transfer, and which tells you how quickly a response begins?",
@@ -194,6 +236,8 @@ const readings = new Map([
   ["代理工具", {
     source: "2083195661353394227",
     pair: "2084538166577602899",
+    credits: ["gengdaJ", "AdrianPunk115"],
+    heading: ["怎样从网络工具界面分辨状态和操作？", "Which network controls show status and which change it?"],
     question: [
       "把这个工具的界面当作一个设计案例。哪些标签显示当前状态，哪些控件会改变设置？如果只看文字和图标，第一次使用的人能区分它们吗？",
       "Read the interface as a design case. Which labels report the current state, and which controls change a setting? Could a first-time reader tell them apart using the text and icons alone?",
@@ -203,6 +247,8 @@ const readings = new Map([
   ["社交网络", {
     source: "2087909492272836893",
     pair: "2119431663642153128",
+    credits: ["0xHvdes", "DeepSeekHarness"],
+    heading: ["一个插件项目如何把使用者和贡献者联系起来？", "How do users become contributors to a plugin?"],
     question: [
       "从一个插件项目出发，沿着作者、使用者和后来贡献者之间的关系画一条线。原先互不认识的人，第一次是通过什么具体工作产生联系的？",
       "Trace a path from a plugin author to a user and then to another contributor. What piece of work first connected people who had never met?",
@@ -212,6 +258,8 @@ const readings = new Map([
   ["人际关系", {
     source: "2087909492272836893",
     pair: "2011827303962329458",
+    credits: ["0xHvdes", "thedankoe"],
+    heading: ["一次简短交谈后，对方记住了什么？", "What does someone remember after a short conversation?"],
     question: [
       "回想一次和陌生人的短交谈。对方第二天能否准确复述你在做的事？读完弱联系的例子后，试着把自己的介绍缩成一句容易转述的话。",
       "Think of a brief conversation with someone new. Could they explain your work to a friend the following day? After reading about weak ties, try one sentence they could easily repeat.",
@@ -221,6 +269,8 @@ const readings = new Map([
   ["网络基础知识", {
     source: "2086694377016131669",
     pair: "2130561917404209582",
+    credits: ["gengdaJ", "suversal"],
+    heading: ["实时语音翻译慢了两秒，时间花在哪儿？", "Where can live voice translation lose two seconds?"],
     question: [
       "实时翻译慢了两秒，等待发生在传输、语音识别还是翻译环节？对照一次实际体验和网络概念，看看仅凭总耗时能判断到哪一步。",
       "If a live translation arrives two seconds late, how much time went into transmission, speech recognition or translation? Compare a user’s experience with the network terminology and ask what the total delay alone can tell you.",
@@ -230,6 +280,8 @@ const readings = new Map([
   ["出海赚钱", {
     source: "2086694377016131669",
     pair: "2099415429831876747",
+    credits: ["gengdaJ", "momo_peggy"],
+    heading: ["海外网站能访问后，怎样检验真实需求？", "How do you test demand for an international website?"],
     question: [
       "海外读者能顺利打开一个页面，和他们愿意付费解决一个问题，需要不同的证据。把访问体验和需求调研放在一起读，哪条搜索词能说清用户在找什么？",
       "A page loading quickly overseas tells you little about what someone would pay for. Read the network primer alongside the demand research. Which search phrase describes a problem a visitor actually wants to solve?",
@@ -239,6 +291,8 @@ const readings = new Map([
   ["可观测性", {
     source: "2064051835636498924",
     pair: "2053231239721885918",
+    credits: ["akshay_pachaar", "addyosmani"],
+    heading: ["智能体误读了订单，怎样定位错误环节？", "Why did an agent act on a cancelled order?"],
     question: [
       "助手把一张已取消的订单当作待发货。要区分它读到了旧数据、选错了工具，还是误读了工具返回值，运行记录里得保留哪些证据？对照另一篇里的提示、工具和运行环境逐项检查。",
       "An agent marks a cancelled order as ready to ship. What evidence in its trace would distinguish stale data, the wrong tool and a misread result? Compare the prompt, tools and environment in the companion article.",
@@ -248,11 +302,618 @@ const readings = new Map([
   ["调试循环", {
     source: "2064051835636498924",
     pair: "2107220247396626756",
+    credits: ["akshay_pachaar", "businessbarista"],
+    heading: ["修复一个智能体错误，怎样检查有没有误伤？", "How can an agent fix avoid a new regression?"],
     question: [
       "修复了助手误发已取消订单的问题，怎么知道它没把正常订单也拦住？用两笔只有订单状态不同的输入，分别写下应该执行和不应执行的操作，再对照评估方法检查修复结果。",
       "A fix prevents an agent from shipping a cancelled order. Could it also block valid orders? Create a second test case that changes only the order status, write down the expected action for each case and compare your checks with the evaluation guide.",
     ],
     label: ["用评估用例验证智能体行为", "A guide to evaluation-driven development"],
+  }],
+  ["神经科学", {
+    source: "2018735498622087346",
+    pair: "2012956603297964167",
+    credits: ["DrDominicNg", "thedankoe"],
+    heading: ["为什么下班后连喜欢的事都不想做？", "Why is it so hard to focus after work?"],
+    question: [
+      "下班前就定好项目的第一个动作，晚饭后只需打开选好的文档。读完疲劳这篇，再看每天一小时的项目计划，哪一步最适合提前做决定？",
+      "Pick the first task before you leave work. If the file is already open, how much of a one-hour session can you spend on the project itself?",
+    ],
+    label: ["每天一小时，怎样推进自己的项目", "A personal project in one hour a day"],
+  }],
+  ["量化交易", {
+    source: "2017314080395296995",
+    pair: "2031292099384008810",
+    credits: ["RohOnChain", "MrRyanChi"],
+    heading: ["Polymarket 上的五美分价差从哪里来？", "What does a five-cent gap on Polymarket mean?"],
+    question: [
+      "两篇都用 62 美分和 33 美分举例。两者相加是 95 美分。要判断那 5 美分能否兑现，还要核对两笔成交的时间和费用。同一算例重复出现，只算一个例子。",
+      "Both writers use 62¢ plus 33¢. The 5¢ gap is arithmetic. Timing and fees still matter, and the repeated example supplies only one case.",
+    ],
+    label: ["用中文读同一算例的成交条件", "The same example and its execution assumptions in Chinese"],
+  }],
+  ["心理建设", {
+    source: "2136994379936256395",
+    pair: "2134986577772253229",
+    credits: ["awilkinson", "ChaoAzen"],
+    heading: ["担心破产时，账面财富说明了什么？", "Why did Andrew Wilkinson fear going broke?"],
+    question: [
+      "Wilkinson 开篇就说明自己没有破产。把他当时担心的事和另一个账户实际发生的回撤放在一起读，分清预想中的损失、账面变动和现金压力。",
+      "Wilkinson says he did not go broke. Compare his fear about cash with a trader’s recorded drawdown. Which losses had happened and which were still feared?",
+    ],
+    label: ["一个交易账户八个月的起落", "Eight months of swings in one trading account"],
+  }],
+  ["决策科学", {
+    source: "2088562056580464764",
+    pair: "2016200242690195509",
+    credits: ["0xHvdes", "thedankoe"],
+    heading: ["做决策时，怎样找出最值得检验的假设？", "Which assumption could change your decision?"],
+    question: [
+      "假设新店靠午间客流，先写下需要的订单量，再反问什么会让预估失效。工作日中午的人流记录，比周末整条街的客流更能检验这个判断。",
+      "A shop depends on lunch orders. Set the number it needs, then ask what would break the plan. A weekday noon count tests more than a busy weekend photo.",
+    ],
+    label: ["从反面审视一项策略", "Testing a strategy from the opposite direction"],
+  }],
+  ["本地营销", {
+    source: "2095896040155340809",
+    pair: "2132955238823043308",
+    credits: ["bloggersarvesh", "whotfiszackk"],
+    heading: ["用 ChatGPT 写本地商家页面，先核实什么？", "What belongs on a local service page written with ChatGPT?"],
+    question: [
+      "顾客问周日能不能上门，页面就要交代时段和服务范围。先从真实咨询里找问题，再对照排班表核对 AI 写的答案。",
+      "If customers ask about Sunday visits, verify the hours and service area against the schedule. Let real inquiries shape the prompt.",
+    ],
+    label: ["从客户抱怨里找需求", "Finding unmet needs in customer complaints"],
+  }],
+  ["系统工程", {
+    source: "2101037514945597645",
+    pair: "2101932146416075073",
+    credits: ["akshay_pachaar", "xmglab"],
+    heading: ["Jev 适合处理哪些重复判断？", "Which recurring decisions suit Jev?"],
+    question: [
+      "把客服消息分成紧急和普通，先写出判断标准，再挑几条容易误判的消息核对结果。读完 Jev 的原理，再看它如何接入开发工具，分别检查判断质量和调用过程。",
+      "An inbox triage rule needs tricky examples as well as a working connection. Compare Jev’s decision model with the steps to call it from a coding tool.",
+    ],
+    label: ["把 Jev 接入 Claude Code 和 Codex", "Connecting Jev to Claude Code and Codex"],
+  }],
+  ["算法交易", {
+    source: "2031292099384008810",
+    pair: "2088562056580464764",
+    credits: ["MrRyanChi", "0xHvdes"],
+    heading: ["算法如何识别预测市场里的条件冲突？", "When do two prediction markets actually conflict?"],
+    question: [
+      "先把两道题的地点、时段和结算条件写在一起。只有一个事件必然包含另一个，才能用包含关系检查价格。换个截止时间，原先的推断还成立吗？",
+      "Compare the place, deadline and settlement rules first. A claim that one event implies the other can fall apart when just one deadline changes.",
+    ],
+    label: ["从基本条件重建推理", "Rebuilding a decision from first principles"],
+  }],
+  ["企业内训", {
+    source: "2111356255889723723",
+    pair: "2056078124346228860",
+    credits: ["long_jingai", "addyosmani"],
+    heading: ["两小时 AI 内训后，怎样检查员工能否独立使用？", "How can a team test learning after an AI workshop?"],
+    question: [
+      "换一份匿名材料，让学员独立写提示词，再标出答案里没有出处的句子。隔天换个任务复测，记录同一类错误是否再次出现。",
+      "Give trainees an anonymized document and ask them to flag unsupported claims in a generated answer. Try a fresh task the next day and compare errors.",
+    ],
+    label: ["怎样把学习过程留给自己", "Keeping the learning in your own hands"],
+  }],
+  ["本地知识库", {
+    source: "2057365060977390037",
+    pair: "2026628809424781787",
+    credits: ["ai_xiaomu", "jameesy"],
+    heading: ["Obsidian 本地知识库怎样保留笔记出处？", "How can an Obsidian vault preserve sources?"],
+    question: [
+      "给一段摘记保留原文链接，再把自己的推论另起一段。让 Claude 根据笔记写作时，回到本地文件检查每个判断出自谁。",
+      "Keep the source link beside the excerpt and put your inference in a separate paragraph. Can you still identify who said what after Claude drafts a reply?",
+    ],
+    label: ["用 Obsidian 和 Claude 组织写作材料", "Organizing notes for writing with Obsidian and Claude"],
+  }],
+  ["沟通技巧", {
+    source: "2098902833525391716",
+    pair: "2011827303962329458",
+    credits: ["callumhyman24", "thedankoe"],
+    heading: ["怎么把复杂想法讲清楚？", "How can you tell if an explanation is clear?"],
+    question: [
+      "先用一句话写下想让人记住的判断，再请对方用自己的话复述。两句话差在哪儿，就从哪里补例子。把表达框架和持续写作结合起来练。",
+      "Write the point in one sentence and ask a reader to restate it. Add an example where the two versions diverge, then try it in your next post.",
+    ],
+    label: ["通过持续写作练习表达", "Developing clarity through regular writing"],
+  }],
+  ["财务思维", {
+    source: "2130850737311850597",
+    pair: "2136994379936256395",
+    credits: ["Hamburgerai", "awilkinson"],
+    heading: ["“只需要富一次”里的自由指什么？", "What freedom does getting rich once buy?"],
+    question: [
+      "一篇译文把财富和选择权联系起来，另一篇回忆账面财富很高时的现金压力。读到“自由”时，可以问，当事人当时能拒绝哪项工作或开支？",
+      "One essay links wealth to freedom. Wilkinson recalls anxiety about cash despite his paper wealth. Which commitments could each person actually decline?",
+    ],
+    label: ["Andrew Wilkinson 回忆对破产的恐惧", "Andrew Wilkinson on the fear of going broke"],
+  }],
+  ["阅读", {
+    source: "2131528568395997514",
+    pair: "2094075106096009695",
+    credits: ["MoritzW42", "0xHvdes"],
+    heading: ["收藏的 28 篇好文章，怎样挑一篇重读？", "Which saved article is worth rereading first?"],
+    question: [
+      "从书单里挑一个你能说出标题、却说不出理由的观点。先合上原文，写出它的一个例子，再回去核对。遗漏的那一步，就是这次重读的重点。",
+      "Pick an essay whose title you remember. Write one example of its argument from memory, then revisit the part you could not reconstruct.",
+    ],
+    label: ["主动练习与学习反馈", "Learning through practice and feedback"],
+  }],
+  ["招聘", {
+    source: "2128157456505413692",
+    pair: "2104854926535073885",
+    credits: ["eriktorenberg", "momo_peggy"],
+    heading: ["创业团队应该先找人，还是先写岗位？", "Should a startup start with a role or a person?"],
+    question: [
+      "从候选人做过的项目反推他能解决的第一个问题，再和岗位要求对照。海外产品的求职案例可以提醒招聘方，简历里哪些证据最容易被漏看。",
+      "Start with a candidate’s past project and name the first problem they could solve. Now compare the job description with a job seeker’s own work sample.",
+    ],
+    label: ["求职者怎样准备海外 AI 产品岗位", "Preparing for an international AI product role"],
+  }],
+  ["成本优化", {
+    source: "2022309334483677654",
+    pair: "2019591232083874179",
+    credits: ["akshay_pachaar", "app_sail"],
+    heading: ["OpenClaw 费用降低 95% 是怎么算的？", "What does a 95% cut in OpenClaw cost mean?"],
+    question: [
+      "以 100 美元为例，降低 95% 后还剩 5 美元。一篇记录换模型后的账单变化，另一篇分别估算输入量和单价。比较前先确认两边算的是哪部分费用。",
+      "A 95% cut takes $100 to $5. One writer reports a model switch. The other estimates input volume and unit price separately. Which fees does each include?",
+    ],
+    label: ["用 QMD 和 ZenMux 拆解用量与单价", "QMD and ZenMux estimates for volume and unit price"],
+  }],
+  ["图文卡片", {
+    source: "2059812895803011449",
+    pair: "2136058094501380329",
+    credits: ["op7418", "Yooeec3"],
+    heading: ["小红书图文卡片的首图该放什么？", "What should the first Xiaohongshu slide show?"],
+    question: [
+      "把首图缩成信息流里的大小，遮住正文，看看还能不能说出这组图解决了谁的什么问题。先核对选题承诺，再挑卡片模板。",
+      "Shrink the first slide to feed size and hide the caption. Can a reader name the problem and who it affects? Check that promise before picking a layout.",
+    ],
+    label: ["从读者需求出发选择小红书选题", "Choosing a Xiaohongshu topic around a reader’s need"],
+  }],
+  ["强化学习", {
+    source: "2029212227438518406",
+    pair: "2049037299334472015",
+    credits: ["akshay_pachaar", "_avichawla"],
+    heading: ["强化学习微调中，谁来判断模型答得好不好？", "Who judges a model’s answers during fine-tuning?"],
+    question: [
+      "假设两条答案都通顺，其中一条编造了来源。对照微调过程和评分提示词，找出哪一条规则能区分它们，再试一对训练时没见过的答案。",
+      "Two fluent answers differ by one invented source. Which line in the scoring prompt could tell them apart? Test it on a fresh pair of answers.",
+    ],
+    label: ["把系统提示词用于奖励评分", "How system prompts can shape rewards"],
+  }],
+  ["游戏理论", {
+    source: "2104932967865073906",
+    pair: "2016200242690195509",
+    credits: ["HussainIbarra", "thedankoe"],
+    heading: ["博弈论里的对手，会怎样回应你的选择？", "What changes when the other player can respond?"],
+    question: [
+      "两家店都能降价。先写下只有一家降价的结果，再写下两家都跟进的结果。换到对方的位置看，同一个策略还划算吗？",
+      "Two shops can cut prices. Sketch what happens if only one does, then let the other match it. Which decision changes when you take the other owner’s seat?",
+    ],
+    label: ["换个立场推演策略", "Considering the other side of a strategy"],
+  }],
+  ["金融科技", {
+    source: "2123030650559299611",
+    pair: "2124804490977218852",
+    credits: ["Pluvio9yte", "app_sail"],
+    heading: ["一笔 Infini Lite 付款记录能说明什么？", "What does one Infini Lite payment establish?"],
+    question: [
+      "一笔成功记录说明当时那条支付路径走通了。把日期、商户和扣款渠道写在一起，再查案例是否也记录了下次续费，避免把首次扣款结果当作长期表现。",
+      "A successful charge records one route on one date. Match the merchant and billing channel, then check whether the writer also observed a renewal.",
+    ],
+    label: ["不同 AI 订阅的计费渠道", "Billing channels in AI subscription accounts"],
+  }],
+  ["销售", {
+    source: "2112198119672959413",
+    pair: "2132955238823043308",
+    credits: ["HussainIbarra", "whotfiszackk"],
+    heading: ["销售文案里，哪一句来自真实需求？", "Which sales claims reflect a real customer need?"],
+    question: [
+      "先把产品介绍里的形容词都划掉，再找一句能和顾客原话对应的承诺。比如“每周少抄一次表”，就能追问谁在抄、花了多久。",
+      "Remove the adjectives. Which promise matches a real complaint? For “one fewer report each week,” ask who prepares it and how long it takes.",
+    ],
+    label: ["从反复出现的问题里发现商机", "Recognizing opportunities in recurring complaints"],
+  }],
+  ["抖音", {
+    source: "2111642497927798995",
+    pair: "2135699273698464196",
+    credits: ["zureA255062", "AllenZhanai"],
+    heading: ["抖音视频破百万播放，离验证带货效果还差什么？", "What can a million Douyin views tell you about sales?"],
+    question: [
+      "一篇记录知识视频的播放量，另一篇讨论电商投放。要从观看推到销售，还缺同一条视频带来的订单、退货和投入。两篇里的数字不能拼成转化率。",
+      "One case reports views and the other tracks commerce. A conversion rate needs orders from the very same video. Returns and costs matter for profit too.",
+    ],
+    label: ["用订单和投入检验抖音带货", "Testing sales against spend on Douyin"],
+  }],
+  ["政治与政策分析", {
+    source: "2120746927100715509",
+    pair: "2089331487342829862",
+    credits: ["VesselGhost1984", "JensenHuang"],
+    heading: ["讨论芯片政策时，怎样区分当事人观点与外部推测？", "Whose claims are in the AI chip policy debate?"],
+    question: [
+      "把评论里关于黄仁勋的判断和他自己谈基础设施的文章分开读。芯片和电力需求可以找到直接表述，涉及个人动机的推断还需要单独的证据。",
+      "Read Jensen Huang’s remarks on chips and power next to the commentary. Which points did he state himself? Claims about motives need separate evidence.",
+    ],
+    label: ["黄仁勋谈 AI 基础设施的需求", "Jensen Huang on infrastructure for AI"],
+  }],
+  ["支付方式", {
+    source: "2124804490977218852",
+    pair: "2123030650559299611",
+    credits: ["app_sail", "Pluvio9yte"],
+    heading: ["比较 AI 订阅支付方式时，怎样看懂账单？", "How do AI subscription billing routes differ?"],
+    question: [
+      "先看收款方是应用商店还是服务商，再看卡片记录里有没有对应的一笔扣款。这样可以把付款方式清单里的渠道名称和具体交易逐一对应。",
+      "Identify who issued the receipt, an app store or the service itself. Then match the receipt to one charge in the cardholder’s account.",
+    ],
+    label: ["一次 Claude 订阅的持卡人记录", "A cardholder’s account of paying for Claude"],
+  }],
+  ["副业", {
+    source: "2136821930057470015",
+    pair: "2134684640925667346",
+    credits: ["pamelaaaaa1218", "yes_iam_harry"],
+    heading: ["读完 30 个副业案例，怎样判断第一个客户从哪来？", "Where did the first customer for a side project come from?"],
+    question: [
+      "给每个想法补上三行，谁遇到问题、他们在哪里找答案、作者怎样拿到第一次反馈。单人软件公司的经历可以用来检查清单里缺了哪一步。",
+      "For each idea, name a buyer, where they look for help and how the founder got feedback. Compare the gaps with a solo software founder’s distribution story.",
+    ],
+    label: ["一个人经营软件业务的获客经验", "Distribution lessons from a solo software founder"],
+  }],
+  ["自我激励", {
+    source: "2074618289150738691",
+    pair: "2101361833940791607",
+    credits: ["joinxacademy", "thedankoe"],
+    heading: ["90 天专注计划结束后，什么习惯还能留下？", "Which routines survive a 90-day focus challenge?"],
+    question: [
+      "把“暂时退出社交平台”和“每天固定写一页”分开记录。前者有结束日期，后者可以在第 91 天继续。两位作者各自依靠什么提醒自己？",
+      "Track a break from social feeds separately from a daily page of writing. One has an end date. What cue would keep the other going on day 91?",
+    ],
+    label: ["从每天接触的信息谈自律", "How daily inputs shape self-discipline"],
+  }],
+  ["支付", {
+    source: "2011642544468434981",
+    pair: "2123030650559299611",
+    credits: ["app_sail", "Pluvio9yte"],
+    heading: ["绑上 Apple Pay，为什么还要看商户扣款记录？", "What comes after adding a card to Apple Pay?"],
+    question: [
+      "钱包显示一张卡、商户接受付款、订阅完成续费，各自对应不同记录。两篇经历使用的卡和商户有差别，比较时先标出每篇实际走到了哪一步。",
+      "A wallet entry, a merchant charge and a renewal leave different records. The two writers used different cards. Which step can each account document?",
+    ],
+    label: ["另一张卡的实际付款经历", "A payment experience with a different card"],
+  }],
+  ["网页设计", {
+    source: "2084538166577602899",
+    pair: "2110649301257060368",
+    credits: ["AdrianPunk115", "yanliudreamer"],
+    heading: ["如何用网页设计术语描述一个喜欢的页面？", "How do you describe a web layout you like?"],
+    question: [
+      "选一张参考图，先标出导航、主内容和主要操作，再写下窗口变窄时每一块移到哪里。这样就能把“看起来很干净”说成可检查的布局要求。",
+      "Mark the navigation, main content and primary action on a reference page. Describe where each moves on a narrow screen to turn taste into a layout brief.",
+    ],
+    label: ["从十个设计灵感网站里选参考", "Finding references across ten design collections"],
+  }],
+  ["图像生成", {
+    source: "2040196196388762028",
+    pair: "2125857648683933907",
+    credits: ["XCreators", "TuyetloanP81840"],
+    heading: ["用 Grok Imagine 生成图像，怎样比较两种配色？", "How can you compare color palettes in Grok Imagine?"],
+    question: [
+      "用同一张有权使用的参考图，保留主体和构图，只替换描述光线与颜色的短语。对比两次生成时，也标出被模型意外改动的细节。",
+      "Keep the subject and composition in one reference you can use. Change the lighting and color words, then mark any other details that drift between images.",
+    ],
+    label: ["把色彩和光线写进画面描述", "Describing light and color in an image prompt"],
+  }],
+  ["社区建设", {
+    source: "2119431663642153128",
+    pair: "2033953579824758855",
+    credits: ["DeepSeekHarness", "GoogleCloudTech"],
+    heading: ["社区插件怎么写，别人才容易复用？", "What makes a community plugin reusable?"],
+    question: [
+      "给第一次使用插件的人一份最小输入和预期输出。对照社区案例与技能设计方法，检查对方能否看懂何时调用、会改动什么、失败时如何识别。",
+      "Give a new user one sample input and its expected output. Can they tell when the plugin should run, what it can change and how to spot a failed call?",
+    ],
+    label: ["Google Cloud 的五种智能体技能设计方法", "Five agent skill patterns from Google Cloud"],
+  }],
+  ["金融系统", {
+    source: "1994854381267947640",
+    pair: "2129601701812592963",
+    credits: ["kenchangh", "satyanadella"],
+    heading: ["投身加密行业八年后，作者为何重新审视产品价值？", "Why question a product after eight years in crypto?"],
+    question: [
+      "作者最初想改变金融服务，后来开始追问人们究竟拿产品做什么。读下一篇谈 AI 的文章时，也可以分别记下技术能做的事和用户真正采用的事。",
+      "The writer contrasts an early financial ideal with what users actually did. Try the same comparison for AI by separating capability from observed use.",
+    ],
+    label: ["萨提亚·纳德拉谈能力与实际价值", "Satya Nadella on capabilities and practical value"],
+  }],
+  ["短视频制作", {
+    source: "2112525216924807210",
+    pair: "2127094045239566601",
+    credits: ["guanmo_ai", "tuanle"],
+    heading: ["知识短视频怎样把一个问题讲到结尾？", "What keeps a short explainer moving?"],
+    question: [
+      "给脚本标出第一次提出问题、给出线索和揭晓答案的时间。要是开头问的是“为什么”，结尾只出现一个数字，观众还少听了哪一步解释？",
+      "Mark the question, clue and reveal on a timeline. If the video opens with “why” and ends on a number, which part of the explanation is still missing?",
+    ],
+    label: ["改变叙事方式的短视频案例", "A creator’s experiment with video storytelling"],
+  }],
+  ["安全技术", {
+    source: "2118769501332463762",
+    pair: "2010044779225329688",
+    credits: ["UberEng", "hwchase17"],
+    heading: ["AI 智能体误用工具后，需要留下哪些记录？", "What should an agent trace show after a wrong tool call?"],
+    question: [
+      "按时间排出用户请求、授权判断、工具参数和执行结果。授权规则可以说明哪些行为应该被拦下，运行记录则能帮助找出实际发生了哪一步。",
+      "Line up the request, permission check, tool inputs and outcome. A policy describes what should have been blocked. A trace shows which step ran.",
+    ],
+    label: ["从运行记录还原智能体的行为", "Reconstructing an agent run from traces"],
+  }],
+  ["烹饪", {
+    source: "2107670111486419311",
+    pair: "2127667770653594102",
+    credits: ["longhaiqwe123", "momoai_daily"],
+    heading: ["炒菜总是出水，怎样找出是哪一步出了问题？", "Why do vegetables release so much water in the pan?"],
+    question: [
+      "原文提到沥水程度和一次下锅的分量。下次选同一种蔬菜，先只比较每锅分量，记录出水时间和口感。保留其他条件，反馈才指得向具体步骤。",
+      "Keep drainage and vegetables the same. Change the batch size and record when liquid appears and how the texture changes.",
+    ],
+    label: ["在真实练习里及时纠错", "Correcting errors during real practice"],
+  }],
+  ["环境科学", {
+    source: "2012232833109315965",
+    pair: "2089331487342829862",
+    credits: ["AndrewYNg", "JensenHuang"],
+    heading: ["数据中心用电量能直接说明当地电价吗？", "What does data center power demand tell local residents?"],
+    question: [
+      "把项目所需的电力容量、实际耗电量和居民账单分开看。两位作者分别讨论资源需求与环境影响。哪项判断还缺当地电网和计费数据？",
+      "Separate planned capacity, actual energy use and household bills. Which claim about a project would still need local grid and billing records?",
+    ],
+    label: ["AI 基础设施需要哪些资源", "The resources an AI facility needs"],
+  }],
+  ["设计工具", {
+    source: "2044634498432962806",
+    pair: "2084538166577602899",
+    credits: ["op7418", "AdrianPunk115"],
+    heading: ["AI 生成的 Logo 缩到导航栏里还清楚吗？", "Will an AI logo still work in a navigation bar?"],
+    question: [
+      "把标志分别放进网页导航和 16 像素的标签页图标，比较轮廓、留白和辨识度。展示稿里的细节，哪些会在真正使用时消失？",
+      "Try the mark in a site header and as a 16-pixel favicon. Compare the silhouette and gaps. Which details from the presentation disappear in use?",
+    ],
+    label: ["导航栏和页面组件的视觉词典", "A visual glossary of navigation and page components"],
+  }],
+  ["知识管理", {
+    source: "2052326975034048754",
+    pair: "2057365060977390037",
+    credits: ["_avichawla", "ai_xiaomu"],
+    heading: ["AI 第二大脑怎样从结论回到原始笔记？", "Can an AI second brain point back to the original note?"],
+    question: [
+      "选一条知识图谱里的关联，沿链接回到本地笔记，找出支持它的原句和日期。原文改过一次之后，再看摘要和关联有没有一起更新。",
+      "Follow one connection in the graph back to a dated source note. Edit that note and check whether both the summary and the connection still hold.",
+    ],
+    label: ["在本地建立 Obsidian 笔记库", "Setting up a local Obsidian vault"],
+  }],
+  ["调色", {
+    source: "2125857648683933907",
+    pair: "2040196196388762028",
+    credits: ["TuyetloanP81840", "XCreators"],
+    heading: ["调色提示词里的冷暖对比应该怎么写？", "How do you describe warm and cool light in a prompt?"],
+    question: [
+      "“暖色”可以指灯光，也可以指整张图的底色。把提示词改成“桌面有暖光，窗外是冷色”，再用参考图检查明暗区域有没有一起改变。",
+      "“Warm” might refer to one lamp or a whole frame. Try “warm light on the desk, cool light outside” and compare the shadows with a fixed reference image.",
+    ],
+    label: ["Grok Imagine 的参考图用法", "Working with reference images in Grok Imagine"],
+  }],
+  ["科技趋势分析", {
+    source: "2071943432709558343",
+    pair: "2116337749171360048",
+    credits: ["vijaypande", "oran_ge"],
+    heading: ["技术泡沫破裂后，哪些投入还能继续使用？", "What survives a technology bubble?"],
+    question: [
+      "一篇关注退潮后留下的基础设施，另一篇质疑眼下的投入能产生多少价值。把建成的设备、实际使用率和付费需求分列，哪些证据可以检验两种看法？",
+      "One essay looks for lasting infrastructure. The other questions current returns. Compare what was built, how much is used and who pays for it.",
+    ],
+    label: ["从硬件投入看 AI 泡沫的争论", "The AI bubble debate through hardware spending"],
+  }],
+  ["虚拟电商", {
+    source: "2128115172355326325",
+    pair: "2108563595676299429",
+    credits: ["liyuuuing", "HussainIbarra"],
+    heading: ["小红书虚拟商品的成本还漏算了什么？", "What does a digital product cost after launch?"],
+    question: [
+      "把做出第一份商品的时间和每笔订单的交付、更新、客服时间分开记。读销量故事时，用一次退款或改版检查哪些工作还得自己完成。",
+      "Separate production time from delivery, updates and support per order. Walk through one refund or revision to see what work remains after launch.",
+    ],
+    label: ["一个人制作和销售数字产品", "Building and selling a digital product solo"],
+  }],
+  ["交易", {
+    source: "2134986577772253229",
+    pair: "2130708744694632482",
+    credits: ["ChaoAzen", "NoLimitGains"],
+    heading: ["交易账户大涨又回落，复盘时从哪里看起？", "What changed as a trading account grew and fell back?"],
+    question: [
+      "作者说账户八个月后几乎回到原点。先标出资金规模变化的时点，再对照他当时保留的习惯。哪些原因有交易记录支持，哪些属于事后解释？",
+      "The writer says the account nearly returned to its starting value. Map changes in size against trading habits. Which explanations have dated evidence?",
+    ],
+    label: ["另一位作者对亏损心理的反思", "A second perspective on the psychology of losses"],
+  }],
+  ["个性化学习", {
+    source: "2129092760196223379",
+    pair: "2132214273338228872",
+    credits: ["jexchan", "gregisenberg"],
+    heading: ["如何读懂 Alpha School 的两小时课程和成绩？", "What do Alpha School’s two-hour lessons measure?"],
+    question: [
+      "两小时描述的是课程安排。看成绩时，还需要知道学生起点、比较对象和测量时间。读另一篇个性化教学案例时，也可以用这三个问题检查比较是否公平。",
+      "Two hours describes a schedule. What were the starting levels, comparison group and test dates? Check both learning accounts against those questions.",
+    ],
+    label: ["用 AI 设计个性化学习材料", "Using AI to create personalized lessons"],
+  }],
+  ["观测性技术", {
+    source: "2010044779225329688",
+    pair: "2101454284927959080",
+    credits: ["hwchase17", "LangChain"],
+    heading: ["智能体的运行记录和评估分数有什么区别？", "How do agent traces and evaluation scores differ?"],
+    question: [
+      "同一任务跑两次，结果都通过，其中一次多调了三个工具。评估分数说明它满足了哪些标准，运行记录能帮你定位多出来的步骤。",
+      "Two runs pass, yet one calls three extra tools. A score tells you which criteria were met. The trace shows where the paths diverged.",
+    ],
+    label: ["LangChain 怎样用 Jev 评估智能体", "How LangChain uses Jev for agent evaluations"],
+  }],
+  ["推理优化", {
+    source: "2071201619530956863",
+    pair: "2031021906254766128",
+    credits: ["_avichawla", "akshay_pachaar"],
+    heading: ["KV 缓存与提示词缓存，分别复用了什么？", "How do KV caching and prompt caching differ?"],
+    question: [
+      "生成下一段文字时，可以复用前面词元的计算。下一次请求能否复用相同开头的计算，还取决于服务如何识别和保留前缀。读两篇时先标出请求边界。",
+      "Mark where each request begins. A model can reuse earlier token states during generation. Reusing a prefix across requests also depends on the serving system.",
+    ],
+    label: ["提示词缓存里的固定前缀和变化部分", "Fixed prefixes and changing text in prompt caching"],
+  }],
+  ["分镜技能", {
+    source: "2121053387030733037",
+    pair: "2129467182274822190",
+    credits: ["TuyetloanP81840", "zhouluobo"],
+    heading: ["一段 AI 短剧为什么要拆成 60 个镜头？", "Why split a short AI drama into 60 shots?"],
+    question: [
+      "试着删去一个反应镜头。观众还能知道是谁听见了那句话、谁感到意外吗？先确定每一镜新增的信息，再挑能把它拍清楚的运镜方式。",
+      "Remove one reaction shot. Can viewers still tell who heard the line and who was surprised? Decide what the shot adds before choosing a camera move.",
+    ],
+    label: ["从镜头任务选择运镜提示词", "Choosing camera prompts for a particular shot"],
+  }],
+  ["工具开发", {
+    source: "2074728162018152817",
+    pair: "2087569590268391897",
+    credits: ["op7418", "dexhorthy"],
+    heading: ["文章配图工具怎样把一段说明变成有用的图？", "What makes a generated illustration useful?"],
+    question: [
+      "给同一段文字各做一张插图和结构图。遮住正文，请读者指出图里哪两个部件有联系。想讲关系时，比较两张图里能直接读出的信息。",
+      "Turn a paragraph into an illustration and a diagram. Hide the text and ask which parts connect. Which relationships can a reader recover from each image?",
+    ],
+    label: ["用紧凑的结构图解释代码", "Compact diagrams for explaining code"],
+  }],
+  ["税务处理", {
+    source: "2042607436134056164",
+    pair: "2122590683055993308",
+    credits: ["leopardracer", "addyosmani"],
+    heading: ["Claude Code 辅助报税，怎样逐项核对结果？", "How can you check a Claude Code tax filing example?"],
+    question: [
+      "把作者的材料整理、表单核对和最终退税额分开看。选一个数字，沿着表单回到原始凭证。只有这一次申报记录，无法算出换一种方法会多退或少退多少。",
+      "Follow one number from the form back to a record. A single return shows one refund. It cannot tell us how much a different workflow would have changed it.",
+    ],
+    label: ["Claude Code 团队如何验证输出", "How the Claude Code team checks its work"],
+  }],
+  ["审美提升", {
+    source: "2110649301257060368",
+    pair: "2084538166577602899",
+    credits: ["yanliudreamer", "AdrianPunk115"],
+    heading: ["逛设计灵感网站时，怎样练习审美判断？", "How do you turn a design gallery into practice?"],
+    question: [
+      "找两个完成同一任务的界面，记下你先看到哪里、下一步点哪里。再用布局和导航词典描述差别，具体说出哪个位置或间距影响了选择。",
+      "Choose two interfaces for the same task. Record what you notice first and where you would click. Name the spacing or placement that changed your choice.",
+    ],
+    label: ["一份网页布局与导航词典", "A glossary of web layouts and navigation"],
+  }],
+  ["机器人及供应链", {
+    source: "2071139607752634577",
+    pair: "2089331487342829862",
+    credits: ["SUOHA_AI", "JensenHuang"],
+    heading: ["机器人供应链分析里，什么算供货证据？", "What supports a claim about a robotics supplier?"],
+    question: [
+      "某个环节需要一类传感器，与某家公司已经拿到订单，是两个需要分别核实的判断。对照一篇基础设施需求文章，检查哪一步从技术需求推到了具体公司。",
+      "A need for a sensor and an order for one supplier require separate evidence. Where does a description of a technical need turn into a claim about a company?",
+    ],
+    label: ["从 AI 基础设施出发看硬件需求", "Hardware demand in an AI infrastructure account"],
+  }],
+  ["信息安全", {
+    source: "2119982061004210635",
+    pair: "2118769501332463762",
+    credits: ["ai_xiaomu", "UberEng"],
+    heading: ["幼儿园资料存到本地后，谁可以查看？", "Who can see a kindergarten record stored locally?"],
+    question: [
+      "给两组虚构家长各建一条测试记录，分别核对检索、预览和导出范围。设备放在哪里和用户能读到哪些文件，需要分开检查。",
+      "Use two fictional families to test search, previews and exports. Where a file lives and which records each account can read are separate questions.",
+    ],
+    label: ["Uber 工程团队如何检查智能体的访问边界", "How Uber engineers check agent access"],
+  }],
+  ["科技周期", {
+    source: "2116337749171360048",
+    pair: "2003192654545539400",
+    credits: ["oran_ge", "ivanhzhao"],
+    heading: ["怎样判断 AI 热潮里的技术变化会留下来？", "Which changes could outlast the AI boom?"],
+    question: [
+      "先找出作者对近期成本的判断，再看蒸汽与钢铁的类比谈的是多长时间。把价格变化和工作方式的改变放在各自的时间范围里检验。",
+      "Compare the cost argument with the time span of the steam and steel analogy. A price spike and a lasting change in work call for different evidence.",
+    ],
+    label: ["从蒸汽和钢铁看技术如何改变工作", "How steam and steel changed work"],
+  }],
+  ["浏览器技术", {
+    source: "2016947809300468114",
+    pair: "2068394292796871019",
+    credits: ["app_sail", "addyosmani"],
+    heading: ["用 Chrome 里的 Gemini 比价，怎样核对跨页结果？", "How do you check a Gemini comparison across Chrome tabs?"],
+    question: [
+      "同一种商品可能有不同容量和地区价格。逐页核对已选规格，再看侧栏表格对应的是哪一行。加载后更新的页面内容尤其值得重查。",
+      "Check the selected size and region in each tab against the sidebar’s table. Pay particular attention to prices that changed after the page loaded.",
+    ],
+    label: ["浏览器怎样加载和更新网页", "How a browser loads and updates a page"],
+  }],
+  ["投资理财", {
+    source: "2062221146830069892",
+    pair: "2042607436134056164",
+    credits: ["app_sail", "leopardracer"],
+    heading: ["读海外券商开户经验时，要先看哪些记录？", "What do brokerage application stories actually show?"],
+    question: [
+      "把文中的机构名称、签约主体和申请日期逐一对应。再读另一位作者的报税记录，留意每个结论所依据的个人文件。两段经历不能互相代替。",
+      "Match each institution to its agreement and application date. Then look at a separate tax filing. Which conclusions depend on documents unique to that person?",
+    ],
+    label: ["另一份以个人文件为依据的报税记录", "One tax filing and the documents behind it"],
+  }],
+  ["上下文工程", {
+    source: "2116553654857867330",
+    pair: "2132405033723379929",
+    credits: ["hwchase17", "chasen_liao"],
+    heading: ["上下文工程怎样处理过期的智能体记忆？", "How should context engineering handle stale memories?"],
+    question: [
+      "用户先说偏好英文，后来要求改成中文。分别检查当前对话、长期记忆和下一次检索结果。如果仍用英文回答，在哪一步还能看到旧偏好？",
+      "A user switches from English to Chinese. Check the conversation, stored preference and next retrieval. At which step does the old value still appear?",
+    ],
+    label: ["智能体怎样在会话后整理记忆", "How an agent revises memory between sessions"],
+  }],
+  ["抖音运营", {
+    source: "2135699273698464196",
+    pair: "2122893489885397274",
+    credits: ["AllenZhanai", "Formulasearch"],
+    heading: ["抖音带货测 ROI 时，脚本变化怎么记？", "How can a Douyin ROI test isolate a script change?"],
+    question: [
+      "给两个脚本版本各留一份记录，把商品、投放时段、费用和订单列在一起。假如连价格也改了，订单差异就很难单独归到开头那句话。",
+      "Keep a record of the product, run dates, spend and orders for each script. If the price changed too, what can you still attribute to the opening line?",
+    ],
+    label: ["商业广告片怎样从创意走到脚本", "Taking an ad from concept to script"],
+  }],
+  ["影视制作", {
+    source: "2133249490949914831",
+    pair: "2121053387030733037",
+    credits: ["Diko1021", "TuyetloanP81840"],
+    heading: ["可灵多参考视频怎样检查镜头连续性？", "How do you check continuity in a Kling video?"],
+    question: [
+      "选取相邻两镜，分别标出人物朝向、道具位置和光线。逐项对照分镜表和自己有权使用的参考图，找出第一个出现偏差的画面。",
+      "Mark direction, props and light in two adjacent shots. Compare the frames with your storyboard and original references to find the first mismatch.",
+    ],
+    label: ["从剧本拆出可逐镜核对的分镜表", "Turning a script into a shot list"],
+  }],
+  ["科幻文学", {
+    source: "2136307479030149436",
+    pair: "2009320195848872014",
+    credits: ["Khazix0918", "thedankoe"],
+    heading: ["“大睡理论”里的等待，什么时候反而更快？", "When could waiting for a better tool save time?"],
+    question: [
+      "假设今天动手要 100 天，等 30 天后用新工具只需 10 天，总共是 40 天。这个科幻式推演最值得追问的是，等待期间能做什么来检验新工具真的会出现？",
+      "A 100-day job might take 10 days after a 30-day wait. That makes 40 days if the tool arrives. What could you learn while waiting to test that assumption?",
+    ],
+    label: ["面对技术变化如何保持主动", "Keeping agency as technology changes"],
   }],
 ]);
 
@@ -261,8 +922,12 @@ export function readingPair(key, rows, byId, translate) {
   if (!entry || rows.length !== 1 || rows[0].id !== entry.source) return null;
   const study = entry.pair === "study";
   const other = study ? null : byId.get(entry.pair);
-  if (!study && !other) return null;
+  // Keep a comparison off the page if the credited account changes.
+  const matches = (row, handle) => row?.handle?.toLowerCase() === handle.toLowerCase();
+  if (!matches(rows[0], entry.credits[0])) return null;
+  if (!study && !matches(other, entry.credits[1])) return null;
   return {
+    heading: translate(...entry.heading),
     question: translate(...entry.question),
     label: translate(...entry.label),
     other,

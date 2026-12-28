@@ -48,8 +48,8 @@ test("Topic summaries use only matched posts in the closed daily comparison", ()
 
 test("A reading pair needs its original article and a published companion", () => {
   const zh = (s) => s, en = (_, s) => s;
-  const source = { id: "2104223930253021355" };
-  const book = { id: "2130276085396889927" };
+  const source = { id: "2104223930253021355", handle: "longhaiqwe123" };
+  const book = { id: "2130276085396889927", handle: "longhaiqwe123" };
   const articles = new Map([[book.id, book]]);
   const guide = (key, rows, t) => readingPair(key, rows, articles, t);
   assert.equal(guide("家庭教育", [source], zh).other, book);
@@ -59,15 +59,15 @@ test("A reading pair needs its original article and a published companion", () =
   assert.equal(guide("家庭教育", [source, book], zh), null);
   assert.equal(guide("家庭关系", [source], en), null);
   assert.equal(guide("其他", [source], zh), null);
-  const study = guide("数据统计", [{ id: "2099746344466579566" }], en);
+  const study = guide("数据统计", [{ id: "2099746344466579566", handle: "lieflat_3" }], en);
   assert.equal(study.other, null);
   assert.match(study.label, /478/);
 });
 
 test("One agent article offers different next readings for observability and debugging", () => {
-  const source = { id: "2064051835636498924" };
-  const trace = { id: "2053231239721885918" };
-  const evals = { id: "2107220247396626756" };
+  const source = { id: "2064051835636498924", handle: "akshay_pachaar" };
+  const trace = { id: "2053231239721885918", handle: "addyosmani" };
+  const evals = { id: "2107220247396626756", handle: "businessbarista" };
   const articles = new Map([trace, evals].map(a => [a.id, a]));
   const zh = s => s, en = (_, s) => s;
   const a = readingPair("可观测性", [source], articles, zh);
@@ -891,4 +891,26 @@ test("The review example counts real declines and exact zeroes only from a close
   assert(note(report).includes('href="https://example.org/en/trends/#data"'));
   assert(!note({...report, complete:false}).includes("14 articles"));
   assert(!note(null).includes("14 articles"));
+});
+
+test("An editorial comparison follows the credited sources and stays separate from the topic count", () => {
+  const source = { id: "2022309334483677654", handle: "akshay_pachaar" };
+  const companion = { id: "2019591232083874179", handle: "app_sail" };
+  const articles = new Map([[companion.id, companion]]);
+  const read = (rows, language) => readingPair("成本优化", rows, articles, language);
+  const zh = s => s, en = (_, s) => s;
+  const guide = read([source], en);
+  assert.equal(guide?.other, companion);
+  assert.match(guide.question, /95%.*\$5/);
+  assert.match(read([source], zh).question, /95%.*5 美元/);
+  assert.match(guide.label, /QMD/);
+  assert.match(guide.heading, /OpenClaw/);
+  assert.match(read([source], zh).heading, /费用/);
+  assert.equal(read([{ ...source, handle: "AKSHAY_PACHAAR" }], en).other, companion);
+  assert.equal(read([source, companion], zh), null);
+  assert.equal(read([{ ...source, handle: "wrongAccount" }], en), null);
+  articles.set(companion.id, { ...companion, handle: "otherAccount" });
+  assert.equal(read([source], zh), null);
+  articles.clear();
+  assert.equal(read([source], en), null);
 });

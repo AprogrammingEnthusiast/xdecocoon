@@ -417,7 +417,7 @@ for (const en of [false, true]) {
           : t("X 原文封面 · ", "Cover of the original X Article · ") + crumb;
     // A reading note or short summary is already written for this page.
     // Keep complete sentences and any qualifications at the end of the text.
-    const description = data.isBasedOn
+    const description = data.isBasedOn || data.relatedLink
       ? desc.trim().replace(/\s+/gu, " ")
       : excerpt(desc, en ? 162 : 95);
     const alternates = [
@@ -595,14 +595,21 @@ ${main}
             `目前只有一篇符合此分类的公开长文。采样时间为 ${stamp(rows[0].sampled)} UTC+8，样本不足以比较行业趋势。`,
             `Only one public article currently carries this label. It was sampled at ${stamp(rows[0].sampled)} UTC+8. One article cannot establish an industry trend.`,
           );
+    const reading = (kind, prompt, row, title) => {
+      const link = row
+        ? sectionLink(post(row), "@" + row.handle + " · " + title)
+        : sectionLink(researchPath, title);
+      return `<p class="reading-${kind}">${prompt} · ${link}</p>`;
+    };
     const alongside = pair
-      ? `<p class="reading-pair">${t("对照阅读", "Read alongside")} · ${sectionLink(pair.other ? post(pair.other) : researchPath, pair.label)}</p>`
+      ? reading("primary", t("本篇", "Start here"), rows[0], displayTitle(rows[0])) +
+        reading("pair", t("对照阅读", "Read alongside"), pair.other, pair.label)
       : "";
-    return `<aside class="context"><p>${e(text)}</p>${alongside}${key ? dailyTopic(key) + topicRate(key) : ""}
+    return `<aside class="context">${alongside}<p>${e(text)}</p>${key ? dailyTopic(key) + topicRate(key) : ""}
     ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), displayTitle(g.newest))}</p>` : ""}
     ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
   };
-  function publishList(prefix, title, description, header, rows, label, about) {
+  function publishList(prefix, title, description, header, rows, label, about, pair) {
     const size = pageSize;
     const count = Math.ceil(rows.length / size);
     const path = (i) => prefix + (i ? "page/" + (i + 1) + "/" : "");
@@ -682,6 +689,8 @@ ${main}
         pager;
       const json = collection(segment, post, displayTitle);
       if (about) json.about = about;
+      // A suggested reading is separate from the entries classified under this topic.
+      if (pair) json.relatedLink = base + (pair.other ? post(pair.other) : researchPath);
       json.mainEntity.itemListOrder =
         "https://schema.org/ItemListOrderDescending";
       page(
@@ -793,10 +802,7 @@ ${main}
       stats = groupInfo.get(k);
     const pair = readingPair(k, g, byId, t);
     const desc = pair
-      ? t(
-          `${label}专题 · 读 @${g[0].handle} 的 X 长文。${pair.question}`,
-          `${label} · A reading guide to an X Article by @${g[0].handle}. ${pair.question}`,
-        )
+      ? pair.question
       : t(
           `${label}专题收录了 ${stats.authors} 位作者的 ${g.length} 篇 X 长文。${g.length > 1 ? "收藏最多的是" : "目前收录"} @${g[0].handle} 的《${displayTitle(g[0])}》。`,
           `${label} on X. ${countLabel(g.length, "article", "articles")} by ${countLabel(stats.authors, "author", "authors")}. ${g.length > 1 ? "Most bookmarked" : "Selected post"} by @${g[0].handle} — ${displayTitle(g[0])}`,
@@ -814,15 +820,19 @@ ${main}
     }
     publishList(
       topic(k),
-      label + t(" · X 长文精选 | X破茧", " · X Articles | xdeCocoon"),
+      pair
+        ? pair.heading + " | " + idName
+        : label + t(" · X 长文精选 | X破茧", " · X Articles | xdeCocoon"),
       desc,
       crumbFor(label) +
-        hero(eyebrow, label, pair?.question ?? desc) +
+        hero(eyebrow, pair?.heading ?? label, desc) +
         guidesFor(paths.filter(path => path.topic === k)) +
         context(g, k, pair) +
         extra,
       g,
       label,
+      null,
+      pair,
     );
   }
   for (const rows of profiles) {
