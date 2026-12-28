@@ -463,3 +463,42 @@ test("Reading notes distinguish the age essays and preserve names across both la
   assert.match(original.note, /project/i);
   assert.equal(original.byline, "Dan Koe");
 });
+
+import * as guidePages from "./guide.mjs";
+
+test("Reading guides include each live source once, ignore reassigned authors and remove unavailable links", () => {
+  const live = new Map([
+    ["2074744543170469894", { id: "2074744543170469894", handle: "adrianpunk115", title: "GitHub 小白零基础从 0 到 1 教程" }],
+    ["2104039563719262546", { id: "2104039563719262546", handle: "xaiwind", title: "万字长文 ｜超详细的 GitHub 教程，从入门到精通" }],
+  ]);
+  const zh = (chinese) => chinese;
+  const en = (_, english) => english;
+  const links = (lang) => guidePages.readingGuides?.(live, lang)
+    .find(x => x.slug === "git-vs-github");
+  assert.deepEqual(links(zh)?.sources.map(x => x.article.id), ["2074744543170469894", "2104039563719262546"]);
+  assert.deepEqual(links(en).sources.map(x => x.article.id), ["2074744543170469894", "2104039563719262546"]);
+  assert.notEqual(links(zh).title, links(en).title);
+  assert.notEqual(links(zh).sources[0].why, links(en).sources[0].why);
+  live.get("2074744543170469894").handle = "someone_else";
+  assert.deepEqual(links(en).sources.map(x => x.article.id), ["2104039563719262546"]);
+  live.clear();
+  assert.deepEqual(links(en).sources, []);
+  assert.ok(links(en).steps.length >= 3, "a reader still has a worked example");
+});
+test("A bilingual reading index has distinct destinations and practical text on both sides", () => {
+  const select = n => (...versions) => versions[n];
+  const [cn, en] = [0,1].map(n => guidePages.readingGuides?.(new Map(), select(n)) ?? []);
+  assert.ok(cn.some(g=>g.slug==="claude-code-review"));
+  assert.equal(cn.length, new Set(cn.map(g=>g.slug)).size);
+  assert.deepEqual(cn.map(g=>g.slug),en.map(g=>g.slug));
+  for(const [i,g]of cn.entries()){
+    assert.match(g.slug,/^[a-z0-9-]+$/);
+    assert.match(g.title + g.answer,/\p{Script=Han}/u);
+    assert.doesNotMatch(en[i].title + en[i].answer,/\p{Script=Han}/u);
+    assert.equal(g.steps.length,en[i].steps.length);
+    assert.ok(g.steps.length>=3);
+    for(const [step, words]of en[i].steps){
+      assert.ok(step && words.length>15);
+    }
+  }
+});

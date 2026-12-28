@@ -219,6 +219,7 @@ footer,
   overflow-wrap: anywhere;
 }
 .card h3 a {
+  display: block;
   color: var(--ink);
 }
 .copy p {
@@ -1088,4 +1089,137 @@ html:lang(zh-CN) .source-lead h1 {
   .detail .copy .source-title {
     font-size: 14px;
   }
+}
+
+/* Worked examples and their primary sources */
+.reading-index, .guide-sources ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 12px 0 32px;
+}
+.reading-index li, .guide-sources li {
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  border-radius: 16px;
+  padding: clamp(20px, 3vw, 30px);
+  overflow-wrap: anywhere;
+}
+.reading-index h2, .guide-sources h3 {
+  font-size: clamp(18px, 2.3vw, 21px);
+  line-height: 1.4;
+  margin: 10px 0;
+  text-wrap: pretty;
+}
+.reading-index li { position: relative; }
+.reading-index h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.reading-index li:hover, .reading-index li:focus-within {
+  border-color: var(--accent);
+}
+.reading-index h2 a, .guide-sources h3 a {
+  display: block;
+  color: var(--ink);
+}
+.reading-index p, .guide-sources p, .guide-credit {
+  color: var(--sub);
+  font-size: 15px;
+}
+.reading-guide .hero {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+.reading-guide .hero p, .exercise li p {
+  max-width: 75ch;
+}
+.reading-guide h1 {
+  max-width: 32ch;
+  text-wrap: balance;
+}
+.exercise ol {
+  padding: 0;
+  list-style: none;
+  counter-reset: example;
+  margin: 24px 0;
+}
+.exercise li {
+  position: relative;
+  counter-increment: example;
+  padding-left: 46px;
+}
+.exercise li::before {
+  content: counter(example);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+}
+.exercise li + li {
+  margin-top: 24px;
+}
+.exercise li p {
+  margin-top: 4px;
+}
+.reading .takeaway {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.guide-sources ol {
+  margin-top: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px,100%), 1fr));
+}
+.guide-sources li {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+.guide-sources p {
+  margin-bottom: 16px;
+}
+.guide-sources .source-by {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.read-original {
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: auto;
+}
+.also-read {
+  align-items: baseline;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-top: 18px;
+  font-size: 15px;
+  gap: 6px 16px;
+}
+.also-read div {
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .reading-index, .also-read { grid-template-columns: minmax(0, 1fr); }
+  .exercise li { padding-left: 0; }
+  .exercise h3 { padding-left: 39px; }
+  .exercise li p { margin-top: 9px; }
+  .guide-credit { font-size: 13px; }
 }

@@ -30,6 +30,7 @@ const resourcePaths = {
   authors: "authors/",
   trends: "trends/",
   guide: "guides/find-x-articles/",
+  "reading-guides": "guides/",
   "study-2026-12-26": "research/2026-12-26/",
   atom: "feed.xml",
 };
@@ -272,6 +273,37 @@ for (const file of files) {
     assert(html.includes("#sort=new&amp;range=7"));
     assert(dests.has(root + (en ? "en/" : "") + "trends/"), url);
     assert.equal(entity.inLanguage, data.inLanguage);
+  } else if (key === "guides/") {
+    assert.equal(data["@type"], "CollectionPage");
+    assert.equal(entity["@type"], "ItemList");
+    const targets = new Set(entity.itemListElement.map(g => g.url));
+    assert.equal(targets.size, entity.numberOfItems);
+    const prefix = root + (en ? "en/" : "") + "guides/";
+    assert(targets.has(prefix + "find-x-articles/"));
+    for (const target of urls) {
+      if (target.startsWith(prefix) && target !== prefix) {
+        assert(targets.has(target) && dests.has(target), target);
+      }
+    }
+  } else if (key.startsWith("guides/")) {
+    assert.equal(entity["@type"], "Article");
+    assert.equal(entity.author["@id"], publisher["@id"]);
+    assert.equal(entity.mainEntityOfPage["@id"], data["@id"]);
+    assert.equal(entity.inLanguage, data.inLanguage);
+    assert(html.includes('datetime="' + entity.datePublished + '"'));
+    const citations = entity.citation ?? [];
+    assert.equal(new Set(citations.map(c => c.url)).size, citations.length);
+    const prefix = en ? "en/" : "";
+    assert(dests.has(root + prefix + "guides/"));
+    assert.equal(html.match(/class="read-original"/g)?.length ?? 0, citations.length);
+    for (const c of citations) {
+      const id = c.url.split("/").at(-1);
+      const path = prefix + "articles/" + id + "/";
+      assert(ids.includes(id) && dests.has(root + path), url);
+      assert.equal(c.url, c.creator.url + "/status/" + id);
+      assert(html.includes('href="' + c.url + '"'), url);
+      assert(read(path + "index.html").includes('href="' + url + '"'), path);
+    }
   } else if (key.startsWith("research/")) {
     assert.equal(
       entity.image,

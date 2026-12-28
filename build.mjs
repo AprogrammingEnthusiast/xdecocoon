@@ -1,4 +1,4 @@
-import { guidePath, publishGuide } from "./guide.mjs";
+import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
 import { articleFeed } from "./feed.mjs";
 import { publishReports } from "./reports.mjs";
 import { readingPair } from "./readings.mjs";
@@ -142,6 +142,7 @@ const sectionsAvailable = [
   "authors",
   "trends",
   "guide",
+  "reading-guides",
   "study-2026-12-26",
   "atom",
 ];
@@ -304,7 +305,23 @@ for (const en of [false, true]) {
     guidePath,
     t("怎么找高收藏长文？", "How to find the most saved articles"),
   );
+  const paths = readingGuides(byId, t);
+  const guidesLabel = t("专题导读", "Reading guides");
+  const guidesFor = (items) => {
+    if (!items.length) return "";
+    const links = items.map(g => sectionLink(g.path, g.title)).join("");
+    return `<nav class="also-read" aria-label="${guidesLabel}"><strong>${guidesLabel}</strong><div>${links}</div></nav>`;
+  };
+  const citedBy = new Map();
+  for (const g of paths) {
+    for (const { article } of g.sources) {
+      const linked = citedBy.get(article.id) ?? [];
+      linked.push(g);
+      citedBy.set(article.id, linked);
+    }
+  }
   const siteLinks = [
+    sectionLink(guideIndex, guidesLabel),
     sectionLink("industries/", topicLabel),
     sectionLink("authors/", authorsLabel),
     sectionLink("trends/", dailyLabel),
@@ -754,6 +771,7 @@ ${main}
       desc,
       crumbFor(label) +
         hero(eyebrow, label, pair?.question ?? desc) +
+        guidesFor(paths.filter(path => path.topic === k)) +
         context(g, k, pair) +
         extra,
       g,
@@ -779,6 +797,7 @@ ${main}
       crumbFor(handle) +
         hero(t("作者合集", "Author archive"), label, desc) +
         `<a href="https://x.com/${a.handle}">${t("查看 X 主页 ↗", "Profile on X ↗")}</a>` +
+        guidesFor([...new Set(rows.flatMap(r => citedBy.get(r.id) || []))]) +
         context(rows),
       rows,
       handle,
@@ -891,6 +910,10 @@ ${main}
     null,
     method,
   );
+  publishReadingGuides({
+    publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
+    idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
+  });
   publishGuide({
     publisher,
     base,
@@ -1029,7 +1052,7 @@ ${main}
       <div class="source-lead">${badges(a)}<h1>${e(copy.heading)}</h1>${originalTitle}${byline}
       <div class="buttons">${source}${trendLink}</div></div>
       ${img ? `<img alt="${e(artworkLabel)}" src="${e(coverThumbnail(img))}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}</div>
-      ${note}<hr>
+      ${note}${guidesFor(citedBy.get(a.id) ?? [])}<hr>
       <section id="summary"><h2>${label} · xdeCocoon</h2><p>${textOf(a)}</p></section>
       <small>${t("以上为本站整理的导读。引用原作者观点时请核对并引用 X 原文。", "This is an archive summary. Check and cite the original X Article for the author’s claims.")}</small>
       <hr><section id="metrics"><h2>${dataTitle}</h2>
@@ -1140,6 +1163,8 @@ emit(
       guidePath +
       ")",
     "- [按行业和收藏量找 X 长文](" + site + guidePath + ")",
+    "- [专题导读与实例](" + site + guideIndex + ")",
+    "- [Reading guides and worked examples](" + site + "en/" + guideIndex + ")",
     "- [English authors](" + site + "en/authors/)",
     "- [中文作者索引](" + site + "authors/)",
     "- [All industries](" + site + "en/industries/)",

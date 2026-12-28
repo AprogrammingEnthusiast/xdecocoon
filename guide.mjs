@@ -1,3 +1,34 @@
+import { readingNotes } from "./reading-notes.mjs";
+import { readingPaths } from "./guided-reading.mjs";
+
+export const guideIndex = "guides/";
+export function readingGuides(live, t) {
+  return readingPaths.map((g) => {
+    const seen = new Set();
+    const sources = [];
+    for (const [id, zh, en] of g.sources) {
+      const article = live.get(id);
+      const handle = readingNotes.get(id)?.[0];
+      if (!handle || article?.handle?.toLowerCase() !== handle.toLowerCase() || seen.has(id)) continue;
+      sources.push({ article, why: t(zh, en) });
+      seen.add(id);
+    }
+    return {
+      slug: g.slug,
+      path: guideIndex + g.slug + "/",
+      search: g.search,
+      topic: g.topic,
+      title: t(...g.title),
+      category: t(...g.category),
+      prompt: t(...g.prompt),
+      answer: t(...g.answer),
+      steps: g.steps.map(([label, body]) => [t(...label), t(...body)]),
+      takeaway: t(...g.takeaway),
+      sources,
+    };
+  });
+}
+
 // The guide points to existing filters. The archive keeps its ordinary,
 // crawlable links for readers without the interactive app.
 export const guidePath = "guides/find-x-articles/";
@@ -209,4 +240,80 @@ export function publishGuide({
     null,
     name,
   );
+}
+
+export function publishReadingGuides({
+  publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
+  idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
+}) {
+  const name = t("专题导读", "Reading guides");
+  const title = t("从一个问题开始读 X 长文", "Explore X Articles through worked examples");
+  const answer = t(
+    "从编程、学习或职业选择中的一个具体问题出发。先试一个例子，再回到原文，比较不同作者的经验和判断。",
+    "Start with a practical question about coding, learning or work. Try a short exercise, then compare the original writers’ reasoning on X.",
+  );
+  const entries = [...paths, {
+    path: guidePath,
+    category: t("使用指南", "Using the archive"),
+    title: t("怎么看 X 长文的收藏排行和增长趋势？", "How to find the most bookmarked X Articles by topic"),
+    prompt: t("用真实数据读懂两种榜单", "Compare two rankings using real data"),
+  }];
+  const directory = entries.map(g =>
+    `<li><span class="eyebrow">${e(g.category)}</span><h2>${sectionLink(g.path, g.title)}</h2><p>${e(g.prompt)}</p></li>`
+  ).join("");
+  page(guideIndex, name + " · " + title + " | " + idName, answer,
+    crumbFor(name) + hero(idName + " · " + name, title, answer) +
+      `<ul class="reading-index">${directory}</ul>`,
+    collection(entries, g => g.path, g => g.title), null, name);
+
+  for (const g of paths) {
+    const url = base + g.path;
+    const steps = g.steps.map(([label, words]) =>
+      `<li><h3>${e(label)}</h3><p>${e(words)}</p></li>`).join("");
+    const originals = g.sources.map(({article: a, why}) =>
+      `<li><div class="source-by"><a href="https://x.com/${a.handle}">@${e(a.handle)}</a><time datetime="${e(a.date)}">${e(a.date)}</time></div>
+        <h3>${sectionLink(post(a),displayTitle(a))}</h3><p>${e(why)}</p>
+        <a class="read-original" href="${e(xurl(a))}">${t("在 X 读原文", "Read on X")} ↗</a></li>`).join("");
+    const readMore = [
+      sectionLink(guideIndex, t("全部专题", "All guides")),
+      groups.some(([label]) => g.topic === label) ? sectionLink(topic(g.topic), topicName(g.topic)) : "",
+      `<a href="${e(live + "#q=" + encodeURIComponent(g.search))}">${t("在主站搜索", "Search the collection")} · ${e(g.search)} ↗</a>`,
+    ];
+    const date = "2026-12-29";
+    const body = crumbFor(g.category) +
+      `<article class="reading-guide">${hero(idName + " · " + g.category, g.title, g.answer)}
+      <div class="guide-credit">${sectionLink(guideIndex, name)} · ${e(idName)} · <time datetime="${date}">${date}</time></div>
+      <section class="reading exercise"><h2>${e(g.prompt)}</h2>
+      <ol>${steps}</ol><p class="takeaway">${e(g.takeaway)}</p></section>
+      ${originals ? `<section class="guide-sources"><h2>${t("回到原文", "Read the sources")}</h2>
+      <p>${t("以上练习由 X破茧编写，标题链接到本站导读。引用作者观点时，请以 X 原文为准。", "The exercise above is by xdeCocoon. Titles open our reading notes. Cite the original X Articles for the writers’ own claims.")}</p>
+      <ol>${originals}</ol></section>` : ""}
+      <nav class="callout">${readMore.join("")}</nav></article>`;
+    page(g.path, g.title + " | " + idName, g.answer, body,
+      {
+        "@type": "WebPage",
+        mainEntity: {
+          "@type": "Article",
+          "@id": url + "#guide",
+          mainEntityOfPage: { "@id": url + "#webpage" },
+          headline: g.title,
+          description: g.answer,
+          datePublished: date,
+          isAccessibleForFree: true,
+          image: homeImage,
+          author: publisher,
+          publisher: { "@id": publisher["@id"] },
+          inLanguage: t("zh-CN", "en"),
+          ...(g.sources.length ? {
+            citation: g.sources.map(({article: a}) => ({
+              "@type": "CreativeWork",
+              name: a.title,
+              url: xurl(a),
+              datePublished: a.date,
+              creator: { "@type": "Person", name: a.name, url: "https://x.com/" + a.handle },
+            })),
+          } : {}),
+        },
+      }, null, g.category);
+  }
 }
