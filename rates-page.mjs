@@ -15,7 +15,7 @@ export function publishRates({
   const title = t("X 长文每千次曝光有多少次收藏？", "How many bookmarks do X Articles get per 1,000 views?");
   const intro = t(
     `${active.date}，X破茧收录的 ${num(active.total)} 篇样本长文中，每千次曝光的收藏次数中位数为 ${number(active.middle)}。合并全部曝光和收藏后，每千次曝光对应 ${number(active.pooled)} 次收藏。${sample ? "样本偏向高收藏长文。" : ""}`,
-    `On ${active.date}, the median was ${number(active.middle)} bookmarks per 1,000 views across ${num(active.total)} selected X Articles. Pooling all views gave ${number(active.pooled)} per 1,000. The sample favours highly saved posts.`
+    `On ${active.date}, ${num(active.total)} selected X Articles had a median of ${number(active.middle)} bookmarks per 1,000 views, or ${number(active.pooled)} pooled. The archive favors highly saved posts.`
   );
   const link = (file, label) => `<a class="cta" download href="${site + file}">${e(label)}</a>`;
   const heading = t("每千次曝光收藏数", "Bookmarks per 1,000 views");

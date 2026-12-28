@@ -335,12 +335,21 @@ for (const file of files) {
     for (const ref of entity.isBasedOn ?? []) {
       assert(new URL(ref.url).protocol === "https:" && html.includes('href="' + ref.url + '"'), ref.url);
     }
-    if (["git-vs-github", "claude-code-review", "claude-code-skills", "remember-what-you-read"].includes(key.split("/")[1])) {
+    if (["git-vs-github", "claude-code-review", "claude-code-skills", "remember-what-you-read", "codex-skills", "claude-code-subagents", "openclaw-vs-claude-code"].includes(key.split("/")[1])) {
       const section = html.split('id="checks">')[1]?.split("</section>")[0];
       assert(section?.includes("<caption>") && html.includes('href="#checks"'), url);
       assert(entity.isBasedOn?.length, url);
       for (const ref of entity.isBasedOn)
         assert(section.includes('href="' + ref.url + '"'), ref.url);
+    }
+    if (key === "guides/codex-skills/") {
+      const file = "data/audit-bookmark-changes." + (en ? "en" : "zh") + ".md";
+      const example = read(file).trim();
+      assert(example.startsWith("---\nname: audit-bookmark-changes\ndescription: "));
+      assert(html.includes('download="SKILL.md" href="' + root + file + '"'));
+      assert(html.includes("<pre><code>"+example+"</code></pre>"));
+      assert(!example.includes("://"));
+      verifiedDownloads.add(root+file);
     }
     if (key === "guides/claude-code-vs-codex/") {
       assert(html.includes('href="#observations"') && html.includes('id="observations"'), url);

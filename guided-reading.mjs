@@ -1,3 +1,5 @@
+import { agentGuides } from "./agent-guides.mjs";
+
 // xdeCocoon's original reading exercises. Each source note points to one
 // reviewed original. The build joins it only to a currently public byline.
 export const readingPaths = [
@@ -28,7 +30,7 @@ export const readingPaths = [
     title: ["用 Claude Code 审查代码，怎样证明修复有效？", "How to review Claude Code changes before merging"],
     answer: [
       "让提交者给出一条改动前会失败、改动后能通过的检查。再让审查者找一个补丁作者没考虑到的输入。两个人如果只看同一条成功路径，同一个遗漏很容易通过两轮审查。",
-      "Start a Claude Code review with a case that fails on the old version and passes on the patch. Then have the reviewer choose a second input independently. Two reviews of the same happy path can miss the same bug."
+      "Start a Claude Code review with one test that fails before the patch and passes after it. Have a reviewer choose a second input independently."
     ],
     prompt: ["用收藏榜的一次改动试试", "A worked example from a bookmark chart"],
     steps: [
@@ -49,7 +51,7 @@ export const readingPaths = [
     title: ["Git 和 GitHub 有什么区别？从第一次提交到 Pull Request", "Git vs GitHub explained with your first pull request"],
     answer: [
       "Git 在本地记录文件的版本。GitHub 托管远程仓库，团队可以在上面讨论和审阅改动。想知道同事为什么看不到你刚改的文件，先确认改动走到了哪一步。",
-      "Git records versions of your files locally. GitHub hosts a remote repository and gives collaborators a place to review changes. If a teammate can’t see your work, first locate the last step you completed."
+      "Git records file versions locally. GitHub hosts a remote repository for collaboration. Follow one change from a local edit to a pull request."
     ],
     prompt: ["改正 README 里的一处错字", "You fixed a typo in a README. Who can see it?"],
     steps: [
@@ -68,8 +70,8 @@ export const readingPaths = [
     category: ["职业选择", "Career choices"],
     title: ["「我 38 岁了」和「我 30 岁了」分别是谁写的？", "Tim Denning’s “I’m 38” and Dan Koe’s “I’m 30” compared"],
     answer: [
-      "写给二三十岁读者的「我 38 岁了」来自 Tim Denning。写给二十多岁仍感到迷茫的读者的「我 30 岁了」来自 Dan Koe。前一篇问你推迟选择有什么代价，后一篇建议先做一件能得到反馈的东西。",
-      "Tim Denning wrote “I’m 38” for readers in their twenties and thirties. Dan Koe wrote “I’m 30” for people who feel lost in their twenties. Denning asks what delaying a choice costs. Koe suggests building something that gives you feedback."
+      "Tim Denning 的「我 38 岁了」讨论推迟选择的代价。Dan Koe 的「我 30 岁了」写给二十多岁感到迷茫的读者，建议先做一件能得到反馈的事。",
+      "Tim Denning wrote “I’m 38” about the cost of delaying choices. Dan Koe wrote “I’m 30” for readers feeling lost in their twenties. Compare their advice."
     ],
     prompt: ["如果你在犹豫要不要转做设计", "Suppose you’re considering a move into design"],
     steps: [
@@ -112,7 +114,7 @@ export const readingPaths = [
     title: ["读完就忘怎么办？用一段改稿检验自己读懂了什么", "How to remember what you read by using one idea"],
     answer: [
       "带着一个正在做的任务去读。合上文章，用自己的话写出一条能改变做法的建议，马上用一次。回看原文时，分开检查两件事。你记住了作者的意思吗？这条建议对手里的任务有用吗？",
-      "Pick a task before you open the article. Close the tab, write one idea from memory and use it on that task. Reopen the source to check two things. Did you capture the author’s point? Did it help with the work?"
+      "Read with a task in mind. Close the tab, recall one idea and try it on that task. Reopen the article to check your memory against the source."
     ],
     prompt: ["用一条写作建议改活动通知", "Try an editing tip on an event invitation"],
     steps: [
@@ -133,7 +135,7 @@ export const readingPaths = [
     title: ["Claude Code Skills 怎么写？用一份 SKILL.md 起草更新日志", "How to write a Claude Code skill with a SKILL.md example"],
     answer: [
       "在 SKILL.md 开头写明任务名称和用途，正文列出输入、输出和需要人工确认的情况。下面用三条模拟变更演示如何起草更新日志，再用重复和空白输入检查遗漏。",
-      "Start a SKILL.md with the name and purpose of the task. Specify the inputs, output and exceptions that need a human decision. This example drafts release notes from three changes and checks duplicate and empty inputs."
+      "Write a Claude Code SKILL.md to draft release notes. Test it on three changes, a duplicate and an empty input. Decide which exceptions need a person."
     ],
     prompt: ["试写一条更新日志", "Design a skill that drafts a changelog"],
     steps: [
@@ -154,7 +156,7 @@ export const readingPaths = [
     title: ["Obsidian 和 Claude 怎么配合，才能找回笔记的出处？", "How to use Obsidian with Claude and keep sources traceable"],
     answer: [
       "给每条笔记留一个原始链接，把自己的推断单独写清。先用两条可以公开分享的笔记，请 Claude 为结论标出依据，再用 Obsidian 的双向链接回到原文核对。",
-      "Keep a source URL in each Obsidian note and label your own inferences separately. Give Claude two notes you can share publicly. Ask it to name the evidence for each conclusion, then check the links in your vault."
+      "Save a source link in each Obsidian note. Give Claude two public notes that disagree, ask for evidence and check each link in your vault."
     ],
     prompt: ["两份读书会通知，场地到底在哪？", "Two reading club notices disagree. Where is the meeting?"],
     steps: [
@@ -175,7 +177,7 @@ export const readingPaths = [
     title: ["什么是 Agent Harness？用一次中断的采集任务看懂它", "What is an agent harness? A retry example from a reading app"],
     answer: [
       "Agent Harness 是围绕模型运行的一套程序。它规定模型能调用哪些工具、每一步留下什么状态、结果怎么验收，以及中断后从哪里恢复。把同一个任务执行两次，最容易看出这些规则有没有写清楚。",
-      "An agent harness is the software around a model that runs its tools, keeps state, checks results and decides what to do after an interruption. Run the same job twice to see where those responsibilities sit."
+      "An agent harness runs tools, keeps state and checks results around a model. Interrupt a job and restart it to see who handles unfinished work."
     ],
     prompt: ["保存了两篇文章，第三篇超时了", "A reading list times out after two saves"],
     steps: [
@@ -196,7 +198,7 @@ export const readingPaths = [
     title: ["用 Claude 做付费服务，怎么验证有没有人愿意买？", "Can you make money with Claude? How to test a service idea"],
     answer: [
       "从客户现在已经在做的一件事开始。约定一份可以验收的交付物，拿虚构材料演示，再确认对方愿不愿意为下一份付费。创作者自述的收入不能用来预测你能赚多少。",
-      "Start with a job someone already does. Agree on a deliverable, demonstrate it with fictional inputs and ask whether they would pay for the next one. A creator’s self-reported revenue cannot predict your earnings."
+      "Test a service with fictional inputs and ask a buyer what they would pay for the next delivery. One creator’s earnings cannot predict yours."
     ],
     prompt: ["试做一份上门维修的报价草稿", "Test a quote-drafting service for a repair shop"],
     steps: [
@@ -217,7 +219,7 @@ export const readingPaths = [
     title: ["Dan Koe 的一天重启法，早中晚分别做什么？", "Dan Koe’s “How to fix your entire life in 1 day” explained"],
     answer: [
       "Dan Koe 在原文第六节提出一个用一天重新审视选择的练习。早上写出不愿重复的生活，白天观察自己何时又回到习惯里，晚上选一件明天可以改变的事。一天能完成的是这次复盘。",
-      "In section VI, Dan Koe proposes a one-day review. Describe a future you want to avoid in the morning, notice automatic choices during the day and decide what to change tomorrow in the evening. The review is what fits in a day."
+      "Dan Koe’s section VI is a one-day review. Picture a future to avoid, notice automatic choices and decide what to change tomorrow."
     ],
     prompt: ["一个总想写作却迟迟没动笔的例子", "A worked example for someone who keeps postponing writing"],
     steps: [
@@ -231,5 +233,6 @@ export const readingPaths = [
       ["2010042119121957316", "同一作者谈兴趣太多时如何用写作组织想法。", "Compare Koe’s suggestion for organizing multiple interests through writing."],
       ["2015003038088573403", "对照 Tim Denning 的晨间时间安排，想想自己实际能留出多少时间。", "Compare Tim Denning’s morning routine with the time you actually have available."]
     ]
-  }
+  },
+  ...agentGuides,
 ];

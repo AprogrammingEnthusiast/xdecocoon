@@ -1,3 +1,4 @@
+import { auditFile, auditSkill } from "./agent-examples.mjs";
 import { dailyCSV, dailyDownload } from "./daily-data.mjs";
 import { toolStudy, toolCSV, toolPath } from "./tool-study.mjs";
 import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
@@ -427,11 +428,9 @@ for (const en of [false, true]) {
               "xdeCocoon · X Articles, in context.",
             )
           : t("X 原文封面 · ", "Cover of the original X Article · ") + crumb;
-    // A reading note or short summary is already written for this page.
-    // Keep complete sentences and any qualifications at the end of the text.
-    const description = data.isBasedOn || data.relatedLink
-      ? desc.trim().replace(/\s+/gu, " ")
-      : excerpt(desc, en ? 162 : 95);
+    // Descriptions are editorial leads or bounded summaries. Leave whole sentences,
+    // titles and qualifications intact in HTML, social previews and linked data.
+    const description = desc.trim().replace(/\s+/gu, " ");
     const alternates = [
       ["zh-CN", site + path],
       ["en", site + "en/" + path],
@@ -1022,6 +1021,7 @@ ${main}
     sample: rateSample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,
     crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath, num, digest, rules,
   });
+  emit(auditFile(en ? "en" : "zh"), auditSkill(t) + "\n");
   publishAge({
     data: age, links: ageLinks, version: digest(ageTable),
     publisher, base, site, t, e, page, hero, sectionLink, crumbFor,

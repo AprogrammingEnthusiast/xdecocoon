@@ -14,9 +14,12 @@ const followUps = {
   "tim-denning-38-dan-koe-30": ["dan-koe-one-day"],
   "how-long-to-form-a-habit": ["remember-what-you-read"],
   "remember-what-you-read": ["how-long-to-form-a-habit", "obsidian-claude"],
-  "claude-code-skills": ["agent-harness", "claude-code-review"],
+  "claude-code-skills": ["codex-skills", "claude-code-subagents"],
+  "codex-skills": ["claude-code-skills", "claude-code-vs-codex"],
+  "claude-code-subagents": ["claude-code-review", "agent-harness"],
+  "openclaw-vs-claude-code": ["claude-code-subagents", "agent-harness"],
   "obsidian-claude": ["remember-what-you-read", "claude-code-skills"],
-  "agent-harness": ["claude-code-skills", "claude-code-vs-codex"],
+  "agent-harness": ["claude-code-skills", "openclaw-vs-claude-code"],
   "how-to-make-money-with-claude": ["claude-code-skills"],
   "dan-koe-one-day": ["tim-denning-38-dan-koe-30", "how-long-to-form-a-habit"],
 };
@@ -342,7 +345,7 @@ export function publishReadingGuides({
     const detail = g.slug === toolSlug
       ? comparisonBlocks({ study: toolReport, site, url, t, e, sectionLink, publisher })
       : g.slug === "how-long-to-form-a-habit" ? habitEvidence(t, e) : null;
-    const practice = practiceNote(g.slug, { t, e, base, report });
+    const practice = practiceNote(g.slug, { t, e, base, report, site });
     const jump = detail || practice ? `<nav class="guide-sections" aria-label="${t("本页目录", "On this page")}">
       ${detail ? (detail.data ? `<a href="#observations">${t("63 篇长文的收藏数据","63-post comparison")}</a>` :
         `<a href="#evidence">${t("三项研究","Three studies")}</a>`) : ""}

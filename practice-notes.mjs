@@ -1,6 +1,8 @@
+import { agentExample } from "./agent-examples.mjs";
+
 // Keep editorial exercises separate from the bylines and statements of X authors.
 // Only public counts from a completed window may appear in the review example.
-export function practiceNote(slug, { t, e, base, report }) {
+export function practiceNote(slug, { t, e, base, report, site }) {
   const paragraph = (zh, en) => "<p>" + e(t(zh, en)) + "</p>";
   const code = text => "<pre><code>" + e(text) + "</code></pre>";
   const table = (caption, columns, rows) =>
@@ -141,5 +143,5 @@ export function practiceNote(slug, { t, e, base, report }) {
       ],
     );
   }
-  return null;
+  return agentExample(slug, { t, e, base, site, paragraph, code, table, section });
 }
