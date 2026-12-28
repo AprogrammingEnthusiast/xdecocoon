@@ -177,6 +177,9 @@ const out = "_dist/";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
 cpSync("assets", out + "assets", { recursive: true });
+// Keep the stable path for older HTML while updating the browser cache key
+// whenever the actual style rules change, independent of sitemap dates.
+const stylesheet = site + "assets/site.css?v=" + digest(readFileSync(out + "assets/site.css")).slice(0, 16);
 const e = (v) =>
   String(v ?? "")
     .replaceAll("&", "&amp;")
@@ -481,7 +484,7 @@ ${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe
 <meta name="robots" content="max-image-preview:large">
 <link rel="icon" type="image/svg+xml" href="${site}assets/favicon.svg">
 <link rel="apple-touch-icon" sizes="512x512" href="${icon}">
-<link rel="stylesheet" href="${site}assets/site.css">
+<link rel="stylesheet" href="${stylesheet}">
 ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="https://pbs.twimg.com">' : ""}
 <meta property="og:site_name" content="xdeCocoon"><meta property="og:type" content="website">
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
@@ -1278,7 +1281,7 @@ emit(
 );
 emit(
   "404.html",
-  `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>未找到页面 · Page not found | xdeCocoon</title><link rel="stylesheet" href="${site}assets/site.css"></head>
+  `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>未找到页面 · Page not found | xdeCocoon</title><link rel="stylesheet" href="${stylesheet}"></head>
 <body><main class="wrap hero"><h1>404</h1><p>页面不存在或文章已下架。<a href="${site}">返回长文索引</a> · <a href="${app}/">在主站搜索</a></p>
 <p lang="en">Page unavailable. <a href="${site}en/">Browse the archive</a> or <a href="${app}/en/">search the live site</a>.</p></main></body></html>`,
 );

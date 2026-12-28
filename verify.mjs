@@ -13,6 +13,9 @@ const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 );
 const urls = new Set(sitemap);
 const verifiedDownloads = new Set();
+const stylesheet = root + "assets/site.css?v=" + digest(read("assets/site.css")).slice(0, 16);
+const stylesheetTag = '<link rel="stylesheet" href="' + stylesheet + '">';
+assert(read("404.html").includes(stylesheetTag), "404 stylesheet version");
 assert(read("robots.txt").includes("Sitemap: " + root + "sitemap.xml"));
 assert(read("llms.txt").includes(root + "sitemap.xml"));
 assert.match(read("llms.txt"), /free to browse/i);
@@ -115,6 +118,7 @@ function checkText(values, text, url) {
 }
 for (const file of files) {
   const html = read(file);
+  assert(html.includes(stylesheetTag), file + " stylesheet version");
   if (root === "https://articles.xdecocoon.com/")
     assert(
       !html.includes("https://aprogrammingenthusiast.github.io/xdecocoon/"),
@@ -215,7 +219,7 @@ for (const file of files) {
       assert.equal(html.split('id="' + decodeURIComponent(dest.slice(1)) + '"').length, 2, url + dest);
       continue;
     }
-    if (!dest.startsWith(root)) continue;
+    if (!dest.startsWith(root) || dest === stylesheet) continue;
     const [target, fragment] = dest.split("#");
     const path = decodeURIComponent(target.slice(root.length)) + (target.endsWith("/") ? "index.html" : "");
     assert(existsSync("_dist/" + path), dest);
