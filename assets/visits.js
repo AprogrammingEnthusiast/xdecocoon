@@ -50,18 +50,44 @@
       authors:"author",research:"research",trends:"research"})[type]||"archive";
   }
   const pending=new Set();
+  const accountEndpoint=base+"/api/participation";
+  const options={credentials:"include",referrerPolicy:"no-referrer",redirect:"error",cache:"no-store"};
+  const postOptions={...options,method:"POST",headers:{"X-Xde":"1","Content-Type":"application/json"}};
+  async function settingsRequest(options){
+    const controller=new AbortController();
+    const cancel=setTimeout(()=>controller.abort(),10000);
+    try {
+      const response=await fetch(accountEndpoint,{...options,signal:controller.signal});
+      return {status:response.status,data:response.ok?await response.json():null};
+    }finally{clearTimeout(cancel)}
+  }
+  let state=null,reading=null,version=0,saving=false,paused=false;
+  const signed=()=>state?.scope==="account";
+  function reset(next){
+    state=next;ready=null;sent.clear();
+  }
+  function changed(){
+    version++;reading=null;paused=false;reset(null);close();
+    resume();
+  }
   function send(data){
-    const request=fetch(base+"/api/visits",{
-      method:"POST",headers:{"X-Xde":"1","Content-Type":"application/json"},
-      credentials:"include",referrerPolicy:"no-referrer",redirect:"error",
-      keepalive:true,body:JSON.stringify(data)
-    }).then(response=>response.status===204).catch(()=>false);
+    const account=signed()&&data.action!=="forget";
+    const intent=state;
+    const request=fetch(account?accountEndpoint:base+"/api/visits",{
+      ...postOptions,keepalive:true,
+      body:JSON.stringify(account?{...data,proof:intent.proof}:data)
+    }).then(response=>{
+      if(response.status===409&&intent===state)changed();
+      return response.status===204;
+    }).catch(()=>false);
+    if(account)return request;
     pending.add(request);
     request.then(()=>pending.delete(request));
     return request;
   }
   const visible=()=>document.visibilityState==="visible"&&!document.prerendering;
-  const permitted=()=>!policy&&choice()==="yes"&&!excluded();
+  const allowed=()=>signed()?state.choice:choice();
+  const permitted=()=>state&&!policy&&!paused&&!saving&&allowed()==="yes"&&!excluded();
   const sent=new Set();
   let ready=null,day=-1;
   function start(){
@@ -70,20 +96,25 @@
     if(day!==today){day=today;sent.clear();ready=null}
     if(!ready){
       const meta={entry:entry(),channel:source()};
+      const intent=state;
       ready=send({...meta,action:"visit"}).then(ok=>{
-        if(!ok) {ready=null;return false}
-        return true;
+        if(intent!==state)return false;
+        if(!ok)ready=null;
+        return ok;
       });
     }
   }
   function event(action){
     if(!permitted()||(!ready&&!visible()))return;
+    if(!signed()&&(action==="save"||action==="library"))return;
     start();
     if(!ready||sent.has(action))return;
     sent.add(action);
+    const intent=state;
     ready.then(ok=>{
+      if(intent!==state)return;
       if(!ok||!permitted()){sent.delete(action);return}
-      send({entry:entry(),channel:source(),action}).then(accepted=>{if(!accepted)sent.delete(action)});
+      send({entry:entry(),channel:source(),action}).then(accepted=>{if(!accepted&&state===intent)sent.delete(action)});
     });
   }
   let panel,back,placement;
@@ -111,9 +142,9 @@
     });
     return removal;
   }
-  function settings(manual=false){
+  function settings(manual=false,unavailable=false){
     close();
-    const on=choice()==="yes", blocked=excluded();
+    const account=signed(),on=allowed()==="yes",blocked=excluded();
     panel=document.createElement("aside");
     panel.setAttribute("data-nosnippet","");
     panel.setAttribute("aria-label",t("访问统计设置","Analytics preferences"));
@@ -157,42 +188,97 @@
     link.href=base+"/privacy.html"+t("#stats","#en");
     link.target="_blank";link.rel="noopener noreferrer";
     link.textContent=t("了解详情","Details");
-    const prompt=blocked?t("浏览器已开启隐私保护，本站会跳过回访统计。","Your browser privacy signal disables return analytics."):
-      on?t("已允许两站统计回访。关闭将删除这个浏览器的统计记录。","Return analytics are enabled on both sites. Opting out deletes this browser’s analytics records."):
-      t("允许主站和文章站用 90 天的 Cookie 统计回访和功能使用吗？不关联登录账号。","Allow a 90-day cookie to measure return visits and feature usage across both sites? We keep this separate from sign-in.");
+    const ask=account?
+      t("是否允许按当前账号统计两站登录后的回访和功能使用？跨设备去重，保留 90 天。访客记录始终分开。","Allow 90 days of signed-in analytics across devices on both sites? Guest visits stay separate."):
+      t("允许两站用 90 天的 Cookie 统计此浏览器未登录时的回访和功能使用吗？访客记录不关联账号。","Allow a 90-day cookie to measure signed-out visits and feature use on both sites? Guest data stays separate from accounts.");
+    const active=account?
+      t("已允许账号统计。关闭后将删除该账号在所有设备上的统计记录，保留收藏和访客设置。","Account analytics are on. Turning them off erases these records across devices. Bookmarks and guest preferences stay unchanged."):
+      t("已允许访客统计。关闭后将删除这个浏览器的访客统计记录。","Guest analytics are on. Opting out erases this browser’s guest records.");
+    const prompt=blocked?t("浏览器已开启隐私保护，本站会跳过回访统计。","Your browser privacy signal disables return analytics.")+(on?" "+active:""):on?active:ask;
+    if(!unavailable)panel.dataset.scope=state.scope;
     text.append(prompt+" ",link);
     const add=(label,fn)=>{
       const b=document.createElement("button");
       b.type="button";b.textContent=label;b.addEventListener("click",fn);buttons.append(b);
     };
-    if(choice()==="pending"){
+    async function decide(accept){
+      if(saving)return;
+      if(!account){
+        if(!accept){decline();close();return}
+        if(prefer("yes")){start();close()}
+        else text.textContent=t("无法保存设置，未开启统计。","Could not save your preference. Analytics are off.");
+        return;
+      }
+      const intent=state;
+      saving=true;
+      if(!accept)paused=true;
+      const busy=value=>buttons.querySelectorAll("button").forEach(b=>b.disabled=value);
+      busy(true);
+      try {
+        const result=await settingsRequest({...postOptions,
+          body:JSON.stringify({action:accept?"allow":"decline",proof:intent.proof})});
+        if(result.status===409){saving=false;changed();return}
+        const next=result.data;
+        if(!next)throw Error();
+        if(intent!==state||next.scope!=="account"||next.choice!==(accept?"yes":"no"))throw Error();
+        saving=false;paused=false;version++;reading=null;
+        reset(next);close();
+        if(accept)start();
+      }catch{
+        if(intent===state){
+          text.setAttribute("role","alert");
+          text.textContent=t("账号设置未保存。请检查网络，重新提交。","Account settings were not saved. Check your connection and retry.");
+        }
+      }finally{saving=false;busy(false);if(!state)resume()}
+    }
+    if(unavailable){
+      text.textContent=t("暂时无法读取统计设置。","Analytics preferences are unavailable.");
+      add(t("重试","Retry"),()=>resume(true));
+      add(t("关闭窗口","Close"),close);
+    }else if(!account&&choice()==="pending"){
       text.textContent=t("统计已停用，正在等待联网删除旧记录。","Analytics are off. Deletion will retry when online.");
       add(t("重试删除","Retry deletion"),()=>{decline();close()});
       add(t("关闭窗口","Close"),close);
     }else if(!blocked&&!on){
-      add(t("不参与","Decline"),()=>{decline();close()});
-      add(t("允许统计","Allow"),()=>{if(prefer("yes"))start();close()});
+      add(t("不参与","Decline"),()=>decide(false));
+      add(t("允许统计","Allow"),()=>decide(true));
     }else{
-      if(on)add(t("关闭并删除","Turn off and delete"),()=>{decline();close()});
+      if(on)add(t("关闭并删除","Turn off and delete"),()=>decide(false));
       add(t("关闭窗口","Close"),close);
     }
     body.append(text,buttons);wrap.append(style,body);
     document.body.append(panel);
     if(manual)back=document.activeElement;
-    wrap.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+    wrap.addEventListener("keydown",e=>{if(e.key==="Escape"&&!saving)close()});
   }
-  function resume(){
-    if(!visible())return;
-    const choiceNow=choice();
-    if(choiceNow&&panel&&!back)close();
-    if(choiceNow==="pending") {decline();return}
-    if(choiceNow==="yes"){start();return}
-    if(!choiceNow&&!excluded()&&!policy&&!panel&&navigator.cookieEnabled!==false)settings();
+  async function resume(manual=false){
+    if(!visible()||saving)return;
+    if(choice()==="pending")decline();
+    if(!manual&&(excluded()||policy||navigator.cookieEnabled===false))return;
+    const seq=version;
+    // A cookie-free response for guests. The status check sends no page URL,
+    // activity or preference and sets no cookie. Never infer consent on error.
+    if(!reading)reading=settingsRequest(options).then(r=>r.data).catch(()=>null);
+    const next=await reading;
+    if(seq!==version||saving)return;
+    reading=null;
+    if(!next||!["visitor","account"].includes(next.scope)){
+      const showError=manual||!!back;
+      reset(null);close();if(showError)settings(true,true);
+      return;
+    }
+    if(state?.scope!==next.scope||state?.proof!==next.proof){
+      close();reset(next);paused=false;
+    }
+    if(manual){settings(true);return}
+    if(allowed()&&panel&&!back)close();
+    if(allowed()==="yes"){start();return}
+    if(!allowed()&&!panel)settings();
   }
   document.addEventListener("click",e=>{
     const node=e.target.closest?.("[data-visit-settings],a[href]");
     if(!node)return;
-    if(node.hasAttribute("data-visit-settings")){e.preventDefault();settings(true);return}
+    if(node.hasAttribute("data-visit-settings")){e.preventDefault();resume(true);return}
     if(!permitted())return;
     const url=new URL(node.href,location.href);
     if(["x.com","twitter.com"].includes(url.hostname)&&/\/(?:status|article)\/\d+/.test(url.pathname))event("original");
@@ -201,9 +287,10 @@
   document.addEventListener("xde-action",e=>{
     if(["search","trend","save","library","surprise","cite"].includes(e.detail))event(e.detail);
   });
-  document.addEventListener("visibilitychange",resume);
-  document.addEventListener("prerenderingchange",resume);
-  window.addEventListener("pageshow",resume);
-  window.addEventListener("online",()=>{if(choice()==="pending")decline()});
+  document.addEventListener("xde-session",changed);
+  document.addEventListener("visibilitychange",()=>resume());
+  document.addEventListener("prerenderingchange",()=>resume());
+  window.addEventListener("pageshow",e=>{if(e.persisted)resume()});
+  window.addEventListener("online",()=>resume());
   resume();
 })();

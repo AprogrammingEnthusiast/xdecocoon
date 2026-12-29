@@ -3,6 +3,18 @@
 // [author, target language, localized title, Chinese note, English note].
 // A "both" entry has titles in both locales and the original language code.
 export const readingNotes = new Map([
+  ["2033884676415496346", ["Formulasearch", "en",
+    "Getting Started with NotebookLM for Research, Notes and Slides",
+    "用同一份资料生成演示稿和思维导图。演示稿把哪些关系变成了先后顺序？选一页回到原始资料，核对结论和证据。",
+    "Generate slides and a mind map from the same source. Which relationships became a sequence on the slides? Pick one slide and check the claim against the original material."]],
+  ["2105330281389662575", ["DeepSeekHarness", "zh",
+    "DeepSeek Harness 桌面版上线，内置功能与插件怎么选",
+    "沿着一个定时任务读这份发布说明，分清桌面版内置功能、需要安装的插件和仍在规划中的能力。你需要哪一步才能让任务按时执行？",
+    "Follow one scheduled task through the announcement. Separate built-in features from plugins and future plans. Which step makes the task run on a schedule?"]],
+  ["2036789449254670699", ["Formulasearch", "en",
+    "Building an AI Fortune-Telling Skill with Input Checks and an External Calculator",
+    "把这个例子当成工作流设计练习。先找缺失输入会在哪一步被拦住，再看计算交给谁。流程一致性和预测是否可信，需要分开判断。",
+    "Read this as a workflow exercise. Find where missing inputs stop the process and where an external calculator takes over. Repeatable steps do not establish predictive accuracy."]],
   ["2105904119571681324", ["Formulasearch", "en",
     "AI 3D Modeling from Scratch with GPT Image and Tripo",
     "先决定模型最后用在哪里，再读拆件、拓扑和导出三步。拿同一个模型做网页预览和骨骼动画时，哪些部分必须分别处理？",
