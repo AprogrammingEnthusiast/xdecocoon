@@ -250,7 +250,9 @@ for (const file of files) {
     assert.equal(plot.height,900,url);
     assert.equal(plot.url,plot.contentUrl);
     assert.equal(plot.url,single(/<meta property="og:image" content="([^"]+)"/g));
-    assert.equal(plot.url,single(/<img class="study-image" src="([^"]+)"/g));
+    const charts=[...html.matchAll(/<img class="study-image" src="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(charts.length,key.includes("bookmarks-per-1000")?2:1);
+    assert.equal(plot.url,charts[0]);
     assert.equal(plot.encodingFormat,"image/png");
     assert.equal(plot.creator["@id"],publisher["@id"]);
     assert.equal(plot.inLanguage,en?"en":"zh-CN");
@@ -259,7 +261,7 @@ for (const file of files) {
     assert(html.includes('href="'+plot.url+'" download'));
     assert(html.includes('property="og:image:width" content="1600"'));
     assert(html.includes('property="og:image:height" content="900"'));
-    const sample=key.includes("bookmarks-per-1000")&&data.hasPart?data.hasPart:entity;
+    const sample=key.includes("bookmarks-per-1000")?data.hasPart.find(s=>s.url===url+"#dec29"):entity;
     assert.equal(sample.image,plot.url,url);
     const file=readFileSync("_dist/"+plot.url.slice(root.length));
     assert(file.length>40000&&file.length<500000);
@@ -442,11 +444,19 @@ for (const file of files) {
       assert(read(path + "index.html").includes('href="' + url + '"'), path);
     }
   } else if (key === "research/bookmarks-per-1000-views/") {
+    const ranking="data/2026-12-29-ranking.csv";
+    assert.equal(digest(read(ranking)), "819df885667cc97e0eabb996fdab1b5749bdc4e82c3c2c311c56226998ee5e5e");
+    const panel=JSON.parse(single(/<script id="rank-data" type="application\/json">([\s\S]+?)<\/script>/g));
+    assert.equal(panel.fixed.rows.length,935);
+    assert(panel.fixed.rows.every(row=>Object.keys(row).length===3 && row.views>0 && row.bookmarks>=0 && row.index>0));
+    assert(html.includes('download href="'+root+ranking+'"'));
+    assert(html.includes('id="dec29"')&&html.includes('id="compare"'));
+    verifiedDownloads.add(root+ranking);
     const fixed = "data/2026-12-28-rates.csv";
     assert.equal(digest(read(fixed)), "81d6ec3ba344cc6f31aed581355dfb8307d8771ed06512a6db3a8231bb80715a");
     assert(html.includes('id="citation"') && html.includes('id="fixed"'));
     assert(html.includes("48.23%") && html.includes("7.15") && html.includes("3.56"));
-    for (const sample of [entity, data.hasPart].filter(Boolean)) {
+    for (const sample of [entity, ...data.hasPart]) {
       assert.equal(sample["@type"], "Dataset");
       assert.equal(sample.creator["@id"], publisher["@id"]);
       assert.equal(sample.license, url + "#citation");
@@ -456,7 +466,11 @@ for (const file of files) {
       const file = sample.distribution.contentUrl;
       assert(html.includes('download href="' + file + '"'));
       assert(file.startsWith(root));
-      if (file === root + fixed) continue;
+      if (file === root + fixed || file === root+ranking) {
+        assert(html.includes('<img class="study-image" src="'+sample.image+'"'));
+        if(file===root+ranking)assert.equal(sample.version,digest(read(ranking)));
+        continue;
+      }
       assert.equal(file, root + "data/bookmarks-per-1000-views.csv");
       const body = read(file.slice(root.length));
       assert.equal(digest(body), sample.version);

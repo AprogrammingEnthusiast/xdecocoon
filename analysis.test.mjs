@@ -946,3 +946,64 @@ test("A temporary bookmark decline is counted once per article, independent of t
  assert.deepEqual(declines([rows[9]]),{ever:1,recovered:1,up:1,same:0,down:0,downMoreViews:0});
  assert.equal(startingFile(rows).trim().replaceAll("\r",""),"entry,before,after\n2,186733,186904\n4,117432,117293\n7,93233,100830\n10,87213,87243");
 });
+
+test("A shared threshold compares the same eligible posts across both top lists",async()=>{
+  const {existsSync}=await import("node:fs");
+  const mod=new URL("./rank-compare.mjs",import.meta.url);
+  assert.ok(existsSync(mod),"Missing comparison behind the public tool");
+  const {snapshot,compareRanks,readChoice}=await import(mod);
+  const rows=snapshot(readFileSync(new URL("./research/2026-12-29-ranking.csv",import.meta.url),"utf8"));
+  assert.equal(rows.length,935);
+  for(const [min,n,both] of [[0,935,0],[200000,724,1],[500000,400,7],[1000000,233,17],[2000000,144,27]]){
+    const d=compareRanks(rows,50,min);
+    assert.equal(d.size,n);
+    assert.equal(d.shared.length,both);
+    assert.equal(d.byRate.length,50);
+    assert.ok(d.byRate.every(a=>a.views>=min));
+    assert.ok(d.byTotal.every(a=>a.views>=min));
+  }
+  const all=compareRanks(rows,50,0);
+  assert.equal(all.byTotal[0].bookmarks,1484724);
+  assert.equal(all.byRate[0].views,118503);
+  assert.equal(all.byRate[0].totalRank,390);
+  assert.equal(all.byTotal[0].rateRank,839);
+  assert.deepEqual(readChoice("#compare/fixed/50/1000000"),{source:"fixed",limit:50,min:1000000});
+  for(const bad of ["#compare/secret/50/0","#compare/fixed/500/0","#compare/live/10/../","#compare/live/20/1234","#compare/live/50/0?foo"])
+    assert.equal(readChoice(bad),null);
+  assert.throws(()=>snapshot("row,bookmarks,views\n1,4,0\n"));
+});
+test("Rank ties use numeric row order. Too few results never imply full overlap",async()=>{
+  const {existsSync}=await import("node:fs");
+  const mod=new URL("./rank-compare.mjs",import.meta.url);
+  assert.ok(existsSync(mod));
+  const {compareRanks}=await import(mod);
+  const rows=[{index:10,bookmarks:40,views:100},{index:2,bookmarks:20,views:50},{index:9,bookmarks:40,views:200}];
+  const before=structuredClone(rows);
+  const d=compareRanks(rows,2,0);
+  assert.deepEqual(d.byTotal.map(r=>r.index),[9,10]);
+  assert.deepEqual(d.byRate.map(r=>r.index),[2,10]);
+  assert.deepEqual(d.shared.map(r=>r.index),[10]);
+  assert.deepEqual(rows,before);
+  assert.equal(compareRanks(rows,2,101).shared,null);
+  assert.equal(compareRanks(rows,2,201).size,0);
+});
+test("Shared rank groups restore the requested view and reject invented group names",async()=>{
+  const {readChoice}=await import("./rank-compare.mjs");
+  assert.deepEqual(readChoice("#compare/live/20/200000/only"),{source:"live",limit:20,min:200000,group:"only"});
+  assert.equal(readChoice("#compare/live/20/200000/unknown"),null);
+});
+
+test("Static comparison chart labels carry both the numerators and the shrinking eligible sample",async()=>{
+ const {existsSync}=await import("node:fs");
+ const mod=new URL("./rank-chart.mjs",import.meta.url);
+ assert.ok(existsSync(mod));
+ const {rankingChart}=await import(mod);
+ const data=readFileSync(new URL("./research/2026-12-29-ranking.csv",import.meta.url),"utf8");
+ for(const lang of ["zh","en"]){
+   const plot=rankingChart(data,lang);
+   for(const value of ["935","724","400","233","144","17","27"])assert.ok(plot.includes(">"+value+"<"),value);
+   const png=readFileSync(new URL("./assets/bookmark-overlap-2026-12-29-"+lang+".png",import.meta.url));
+   assert.equal(png.readUInt32BE(16),1600);
+   assert.equal(png.readUInt32BE(20),900);
+ }
+});

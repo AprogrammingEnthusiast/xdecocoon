@@ -108,3 +108,9 @@ Translated reading titles include the original title on the article page. An ent
 [Can people see your bookmarks?](https://articles.xdecocoon.com/en/guides/are-twitter-bookmarks-private/) explains the visibility of a saved list and the meaning of a count. Each article can enter the decline group only once, even if several intervals show a drop. The 478 rows in the five-day CSV are selected public posts.
 
 [Claude Code first project](https://articles.xdecocoon.com/en/guides/how-to-use-claude-code/) uses four rows extracted from that same file. The answer table is calculated from the observations. No model needs to run to verify it. Run `node --test *.test.mjs` before building and checking both editions.
+
+### Reproduce the top 50 overlap
+
+[Compare the two lists](https://articles.xdecocoon.com/en/research/bookmarks-per-1000-views/#compare) or [打开榜单对照](https://articles.xdecocoon.com/research/bookmarks-per-1000-views/#compare). The 935-row December 29 snapshot preserves only row number, bookmarks and views. It comes from the public rates CSV for that date, version `96ade73502bc812434dbad418a26179607d1b1be224fbd56c5484fd4054cf392`. The source will change as articles are added.
+
+Filter both lists on the same minimum view count, rank using raw totals or unrounded ratios with the smaller row number first on ties, and compare the first 50 row numbers. Raising the minimum reduces the number of eligible posts. The copy button preserves all four controls. Only the live sample offers article and reading-list links. Render `rankingChart(csv, lang)` with an SVG renderer at 1600 × 900 for the downloadable figure.

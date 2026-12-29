@@ -1,3 +1,4 @@
+import { rankingCSV, rankingImage } from "./rank-page.mjs";
 import { publishLessons, lessonCSV, startingFile } from "./hands-on.mjs";
 import { auditFile, auditSkill } from "./agent-examples.mjs";
 import { finderPath, publishFinder } from "./finder-page.mjs";
@@ -96,6 +97,7 @@ const ageTable = readFileSync(new URL("./research/2026-12-29-age.csv", import.me
 const age = ageStudy(ageTable, panelCsv);
 const fixedTable = readFileSync(new URL("./research/2026-12-28-rates.csv", import.meta.url), "utf8");
 const baseline = fixedRates(fixedTable);
+const rankingTable=readFileSync(new URL("./research/2026-12-29-ranking.csv",import.meta.url),"utf8").replaceAll("\r","");
 const toolLabels = readFileSync(new URL("./research/2026-12-28-tools.csv", import.meta.url), "utf8");
 const toolReport = toolStudy(toolLabels, baseline);
 const panelPath = "data/2026-12-25-to-27.csv";
@@ -146,6 +148,7 @@ const revision = digest(
     study,
     panelCsv,
     fixedTable,
+    rankingTable,
     toolLabels,
   }),
 );
@@ -272,6 +275,8 @@ const table = rateSample ? rateTable(rateSample, site, topic, xurl) : null;
 if (table) emit(ratesCSV, table);
 emit(ageCSV, ageTable);
 emit(fixedCSV, fixedTable);
+emit(rankingCSV,rankingTable);
+emit("assets/rank-compare.js",readFileSync(new URL("./rank-compare.mjs",import.meta.url),"utf8"));
 emit(lessonCSV,startingFile(age.rows));
 emit(toolCSV, toolReport.csv);
 emit(panelPath, panelCsv.trim().replace(/\r?\n/g, "\r\n") + "\r\n");
@@ -433,7 +438,7 @@ for (const en of [false, true]) {
   ) {
     const url = base + path;
     const translated = other + path;
-    const plot=figures.get(path);
+    const plot=path===ratesPath ? rankingImage(site,t) : figures.get(path);
     const image = plot ? plot.url : path === researchPath
         ? studyImage
         : photo && !photo.endsWith(".svg")
@@ -525,6 +530,7 @@ ${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe
 <link rel="icon" type="image/svg+xml" href="${site}assets/favicon.svg">
 <link rel="apple-touch-icon" sizes="512x512" href="${icon}">
 <link rel="stylesheet" href="${stylesheet}">${path === researchPath ? `<link rel="stylesheet" href="${site}assets/reading-lists.css">` : ""}
+${path === ratesPath ? `<link rel="stylesheet" href="${site}assets/rank-compare.css">` : ""}
 ${path === finderPath ? `<link rel="stylesheet" href="${site}assets/finder.css">` : ""}
 ${path === citePath || path.startsWith("articles/") ? `<link rel="stylesheet" href="${site}assets/cite.css">` : ""}
 ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="https://pbs.twimg.com">' : ""}
@@ -1068,7 +1074,7 @@ ${main}
     stamp,
   });
   publishRates({
-    figure:figures.get(ratesPath),
+    live, rankingTable, figure:figures.get(ratesPath),
     sample: rateSample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,
     crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath, num, digest, rules,
   });
@@ -1360,6 +1366,8 @@ emit(
     "- [Latest rankings](" + app + "/en/)",
     "",
     "## Worked examples",
+    "- [Compare two top 50 lists](" + site + "en/" + ratesPath + "#dec29) · 935 selected X Articles on Dec 29, 2026. Compare minimum views, pool size and overlap. [Anonymized rows](" + site + rankingCSV + ").",
+    "- [对照累计收藏与收藏率前 50](" + site + ratesPath + "#dec29) · 2026 年 12 月 29 日的 935 篇固定样本，按最低曝光门槛比较。",
     "- [Who can see bookmarks on X?](" + site + "en/guides/are-twitter-bookmarks-private/) · X Help and a reproducible comparison of four intervals on 478 X Articles.",
     "- [谁能看到我在 X 的收藏？](" + site + "guides/are-twitter-bookmarks-private/) · 官方说明和五日公开数据。",
     "- [Use Claude Code with a CSV](" + site + "en/guides/how-to-use-claude-code/) · Four-row exercise with a missing-data check.",

@@ -1,8 +1,9 @@
+import {rankPanel,rankingCSV,rankingImage} from "./rank-page.mjs";
 import { toolPath } from "./tool-study.mjs";
 import { ratesPath, ratesCSV, fixedCSV, fixedDate } from "./rates.mjs";
 
 export function publishRates({
-  sample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,
+  sample, baseline, table, publisher, live, rankingTable, base, site, t, e, page, hero, sectionLink,
   crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath,
   num, digest, rules, figure,
 }) {
@@ -31,6 +32,8 @@ export function publishRates({
         `The middle half of articles ranged from ${number(active.low)} to ${number(active.high)} per 1,000. The sample covers ${num(active.authors)} authors, ${num(active.bookmarks)} bookmarks and ${num(active.views)} views.`)}</p>
     </figure>
     <nav class="jump">${sample ? link(ratesCSV,t("下载当期数据 · CSV", "Download current CSV")) : ""}
+      <a href="#compare">${t("对照榜单","Compare rankings")}</a>
+      <a href="#dec29">${t("935 篇固定样本","935-article study")}</a>
       ${sample?.groups.length ? `<a href="#topics">${t("查看行业数据", "Topics")}</a>` : ""}
       <a href="#fixed">${t("884 篇固定样本", "884-article study")}</a>
       <a href="#method">${t("计算与局限", "Method and limits")}</a>
@@ -114,14 +117,19 @@ export function publishRates({
       },
     };
   }
+  const overlap=rankingImage(site,t);
+  const comparisonData={
+    ...dataset(t("935 篇 X 长文的收藏与曝光门槛","Comparing bookmark rankings across view thresholds for 935 X Articles"),overlap.alt,"2026-12-29",rankingCSV),
+    "@id":url+"#dec29",url:url+"#dec29",image:overlap.url,version:digest(rankingTable),
+  };
   const fixedData = dataset(fixedName, finding, fixedDate, fixedCSV);
   page(ratesPath, t("X 长文收藏率与行业对比 · 每千次曝光收藏数", "X Article bookmark rates per 1,000 views by topic") + " | " + idName,
-    intro, top + explanation + study + topics + method + citation,
+    intro, top + rankPanel({sample,live,site,base,displayTitle,t,e,num,rankingTable}) + explanation + study + topics + method + citation,
     {
       "@type": "WebPage",
       ...(sample ? {
         mainEntity: dataset(title, intro, sample.date, ratesCSV, true),
-        hasPart: fixedData,
-      } : { mainEntity: fixedData }),
+        hasPart: [fixedData,comparisonData],
+      } : { mainEntity: fixedData,hasPart:[comparisonData] }),
     }, null, name);
 }
