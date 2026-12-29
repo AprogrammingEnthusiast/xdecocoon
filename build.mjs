@@ -1,6 +1,7 @@
 import { auditFile, auditSkill } from "./agent-examples.mjs";
 import { finderPath, publishFinder } from "./finder-page.mjs";
 import { citeArticle, citePath, publishCitation } from "./cite-page.mjs";
+import { studyFigures } from "./study-figures.mjs";
 import { dailyCSV, dailyDownload } from "./daily-data.mjs";
 import { toolStudy, toolCSV, toolPath } from "./tool-study.mjs";
 import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
@@ -289,6 +290,18 @@ for (const en of [false, true]) {
   const idName = t("X破茧", "xdeCocoon"),
     archive = t("长文索引", "Article archive");
   const live = app + t("/", "/en/");
+  const figures=new Map(studyFigures({baseline,age,toolReport},en).map(plot=>{
+    const url=site+plot.file;
+    const html=`<figure class="study-plot" id="data-figure">
+      <a class="zoom-study" href="${url}" aria-label="${t("查看原尺寸图表","View full-size chart")}">
+        <img class="study-image" src="${url}" alt="${e(plot.alt)}" width="1600" height="900" loading="lazy" decoding="async">
+      </a>
+      <figcaption>${e(plot.caption)}
+        <a href="${url}" download>${t("下载图表","Download chart")} · PNG</a>
+      </figcaption>
+    </figure>`;
+    return [plot.path,{url,alt:plot.alt,caption:plot.caption,html}];
+  }));
   const method = t(
     "文章收录与作者晋级",
     "Article selection and author tracking",
@@ -418,15 +431,14 @@ for (const en of [false, true]) {
   ) {
     const url = base + path;
     const translated = other + path;
-    const image =
-      path === researchPath
+    const plot=figures.get(path);
+    const image = plot ? plot.url : path === researchPath
         ? studyImage
         : photo && !photo.endsWith(".svg")
           ? photo
           : homeImage;
     const isCard = image === homeImage || image === studyImage;
-    const imageLabel =
-      image === studyImage
+    const imageLabel = plot ? plot.alt : image === studyImage
         ? t(
             "478 篇 X 长文中，只有 CSV 第 3 和第 7 行同时进入累计收藏和收藏净增前十。",
             "Only entries 3 and 7 in a sample of 478 X Articles made both top tens by total bookmarks and net gain.",
@@ -480,6 +492,9 @@ for (const en of [false, true]) {
       primaryImageOfPage: {
         "@type": "ImageObject",
         url: image,
+        ...(plot?{contentUrl:image,width:1600,height:900,encodingFormat:"image/png",
+          caption:plot.caption,description:plot.alt,creditText:"xdeCocoon",inLanguage:lang,
+          creator:{"@id":publisher["@id"]}}:{}),
         ...(isCard ? { width: 1200, height: 630 } : {}),
       },
       ...(crumb
@@ -515,7 +530,7 @@ ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="h
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
 <meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${e(image)}"><meta property="og:image:alt" content="${e(imageLabel)}">
-${isCard ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png">' : ""}
+${isCard || plot ? `<meta property="og:image:width" content="${plot?1600:1200}"><meta property="og:image:height" content="${plot?900:630}"><meta property="og:image:type" content="image/png">` : ""}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}">
 <meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(image)}"><meta name="twitter:image:alt" content="${e(imageLabel)}">
 <script type="application/ld+json">${JSON.stringify(structure).replaceAll("<", "\\u003c")}</script></head>`;
@@ -1019,7 +1034,7 @@ ${main}
   });
   publishCitation({site,base,t,e,num,idName,sectionLink,page,items,hero,crumbFor,post});
   publishReadingGuides({
-    site, toolReport, report,
+    site, toolReport, report, toolFigure:figures.get(toolPath),
     publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
     idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
   });
@@ -1047,11 +1062,13 @@ ${main}
     stamp,
   });
   publishRates({
+    figure:figures.get(ratesPath),
     sample: rateSample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,
     crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath, num, digest, rules,
   });
   emit(auditFile(en ? "en" : "zh"), auditSkill(t) + "\n");
   publishAge({
+    figure:figures.get(agePath),
     data: age, links: ageLinks, version: digest(ageTable),
     publisher, base, site, t, e, page, hero, sectionLink, crumbFor,
     idName, post, displayTitle, researchPath, num,

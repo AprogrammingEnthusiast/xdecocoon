@@ -244,6 +244,28 @@ for (const file of files) {
   }
   nav.set(url, dests);
   const entity = data.mainEntity;
+  if (["guides/claude-code-vs-codex/","research/bookmarks-per-1000-views/","research/do-older-x-articles-gain-bookmarks/"].includes(key)) {
+    const plot=data.primaryImageOfPage;
+    assert.equal(plot.width,1600,url);
+    assert.equal(plot.height,900,url);
+    assert.equal(plot.url,plot.contentUrl);
+    assert.equal(plot.url,single(/<meta property="og:image" content="([^"]+)"/g));
+    assert.equal(plot.url,single(/<img class="study-image" src="([^"]+)"/g));
+    assert.equal(plot.encodingFormat,"image/png");
+    assert.equal(plot.creator["@id"],publisher["@id"]);
+    assert.equal(plot.inLanguage,en?"en":"zh-CN");
+    assert(plot.url.endsWith(en?"-en.png":"-zh.png"));
+    assert(plot.caption&&html.includes(plot.caption)&&plot.creditText==="xdeCocoon");
+    assert(html.includes('href="'+plot.url+'" download'));
+    assert(html.includes('property="og:image:width" content="1600"'));
+    assert(html.includes('property="og:image:height" content="900"'));
+    const sample=key.includes("bookmarks-per-1000")&&data.hasPart?data.hasPart:entity;
+    assert.equal(sample.image,plot.url,url);
+    const file=readFileSync("_dist/"+plot.url.slice(root.length));
+    assert(file.length>40000&&file.length<500000);
+    assert.equal(file.readUInt32BE(16),1600);
+    assert.equal(file.readUInt32BE(20),900);
+  }
   if (key.startsWith("guides/") && key !== "guides/") {
     const home = root + (en ? "en/" : "");
     const trail = data.breadcrumb.itemListElement;

@@ -14,6 +14,12 @@ Use the [citation generator](https://articles.xdecocoon.com/en/tools/cite-x-post
 
 Each bilingual article page offers separate references to the original post and to xdeCocoon’s dated observations. Keep the values and sample time when quoting a changing metric. Download a RIS or CSL-JSON record of the original for [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats). Check the author, publication date and item type before applying a citation style.
 
+## Study figures
+
+The [bookmark ranking](https://articles.xdecocoon.com/en/research/bookmarks-per-1000-views/#data-figure), [older posts](https://articles.xdecocoon.com/en/research/do-older-x-articles-gain-bookmarks/#data-figure) and [coding tool titles](https://articles.xdecocoon.com/en/guides/claude-code-vs-codex/#data-figure) figures use the dated CSV samples in `research/`. Each has a Chinese and English PNG, descriptive text and a link to the full-size graphic. Figures refer to specific observations, while the daily table can change.
+
+Run `node --test study-figures.test.mjs` to verify the plotted observations and PNG fingerprints. To regenerate the figures locally, use `node render-figures.mjs /path/to/chromium` with Playwright Core available. Optionally provide the path to its index.mjs as the second argument after the browser executable. Text rendering can vary by installed fonts. Review the six images before updating the stored files and fingerprints. Pages builds serve the checked assets directly.
+
 ## Optional return analytics
 
 Readers choose whether to participate in first-party return analytics. The footer links to [preferences and deletion](https://xdecocoon.com/privacy.html#en). The browser sends only a channel category, landing-page type and action label after opt-in. No account, article identifier or search term is sent to the analytics endpoint. The public archive contains no visitor records. Keep `assets/visits.js` and `assets/visits.css` identical to their counterparts on the main site.

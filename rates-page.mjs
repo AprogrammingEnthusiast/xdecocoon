@@ -4,7 +4,7 @@ import { ratesPath, ratesCSV, fixedCSV, fixedDate } from "./rates.mjs";
 export function publishRates({
   sample, baseline, table, publisher, base, site, t, e, page, hero, sectionLink,
   crumbFor, idName, topic, topicName, post, xurl, displayTitle, researchPath,
-  num, digest, rules,
+  num, digest, rules, figure,
 }) {
   const url = base + ratesPath;
   const license = url + "#citation";
@@ -54,6 +54,7 @@ export function publishRates({
     <div class="eyebrow">${fixed.date} · ${t("固定样本", "Fixed sample")}</div>
     <h2>${t("两份前十榜单没有一篇重合", "No overlap between the two top tens")}</h2>
     <p>${finding}</p><p>${howToRead}</p>
+    ${figure.html}
     <p>${t(`这份表保留 ${fixed.total} 篇文章、${fixed.authors} 个作者编号和当日累计读数。逐篇中位数为 ${number(fixed.middle)}。按两种指标分别降序取前十，比较 row 列的编号。相同数值按行号从小到大排序。研究表不会随新采样改写。`,
     `The table preserves ${fixed.total} rows, ${fixed.authors} author groups and the counts on that day. The median was ${number(fixed.middle)}. Sort by each metric in descending order and compare the first ten row numbers. Break ties by ascending row number. This file stays fixed as new readings arrive.`)}</p>
     <div class="buttons">${link(fixedCSV, t("884 篇固定样本 · CSV", "Download fixed CSV"))}${sectionLink(researchPath, t("另读 478 篇长文的净增研究", "Read the separate 478-article growth study"))}</div>
@@ -107,7 +108,7 @@ export function publishRates({
       creator: publisher, license, temporalCoverage: when, isAccessibleForFree: true,
       inLanguage: t("zh-CN", "en"), measurementTechnique: how,
       variableMeasured: current ? ["bookmarks", "views", "bookmarks_per_1000_views"] : ["bookmarks", "views"],
-      ...(current ? { version } : {}),
+      ...(current ? { version } : {image:figure.url}),
       distribution: {
         "@type": "DataDownload", contentUrl: site + path, encodingFormat: "text/csv", license,
       },

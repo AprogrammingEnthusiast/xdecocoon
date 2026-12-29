@@ -3,7 +3,7 @@ import { ratesPath } from "./rates.mjs";
 
 export function publishAge({
   data, links, publisher, base, site, t, e, page, hero, sectionLink, crumbFor, idName,
-  post, displayTitle, researchPath, num, version,
+  post, displayTitle, researchPath, num, version, figure,
 }) {
   const { all, older: old, younger, intervals, cutoffs, withoutWriters } = data;
   const url = base + agePath;
@@ -50,6 +50,7 @@ export function publishAge({
   const examples = `<section class="guide-sources" id="examples"><h2>${t("两篇长文怎样改变了合计数？","How did two articles change the total?")}</h2>
     <p>${t(`在 ${old.n} 篇旧文中，${old.n-old.up} 篇收藏持平或减少，变化中位数为 ${num(old.median)}。把所有涨跌都算进去，全组仍然净增 ${num(old.net)} 次。下面是净增最多的两篇。`,
       `Of ${old.n} older articles, ${old.n-old.up} finished flat or lower. The median change was ${num(old.median)}. Including all gains and losses, the group still gained ${num(old.net)} bookmarks. These two posts gained the most.`)}</p>
+    ${figure.html}
     <ol>${leaders}</ol>
     <p>${t(`只看收藏增加的 ${old.up} 篇，两篇合计增加 ${num(old.top)} 次，占正增长合计 ${num(old.positive)} 次的 ${old.share.toFixed(1)}%。再把这两篇从旧文组拿掉，其余 ${old.n-2} 篇的涨跌相抵，合计为 ${num(old.net-old.top)} 次。`,
       `Across the ${old.up} posts that rose, the two leaders contributed ${num(old.top)} of ${num(old.positive)} positive net gains (${old.share.toFixed(1)}%). Remove them from the older group and the other ${old.n-2} posts had a combined change of ${num(old.net-old.top)} bookmarks.`)}</p></section>
@@ -92,6 +93,7 @@ export function publishAge({
     "@type":"WebPage",
     mainEntity: {
       "@type":"Dataset","@id":url+"#sample", name:title, description:intro,
+      image:figure.url,
       url, license:usage, creator:publisher, temporalCoverage:"2026-12-25/2026-12-29",
       datePublished:"2026-12-29",isAccessibleForFree:true, inLanguage:t("zh-CN","en"),
       measurementTechnique:technique, variableMeasured:["age_days_20261229","bookmarks","views","net_bookmarks"],

@@ -469,6 +469,15 @@ hr {
 }
 .prefs {padding-bottom:25px; font-size:14px}
 .prefs a {color:var(--sub)}
+.study-plot {margin:24px 0;max-width:100%;min-width:0;scroll-margin-top:20px}
+.study-plot .zoom-study {
+  display:block;width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--edge);
+  cursor:zoom-in;background:#fcfdff;
+}
+.study-plot .zoom-study:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+.study-plot .study-image {display:block;width:100%;height:auto;aspect-ratio:16/9}
+.study-plot figcaption {margin-top:12px;color:var(--sub);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.study-plot figcaption a {display:block;width:fit-content;margin-top:7px;color:var(--accent);font-weight:650}
 .crumb {
   margin: 0;
   padding: 20px 0;

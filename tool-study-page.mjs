@@ -1,7 +1,7 @@
 import { toolCSV } from "./tool-study.mjs";
 import { fixedCSV, ratesPath } from "./rates.mjs";
 
-export function comparisonBlocks({ study, site, url, t, e, sectionLink, publisher }) {
+export function comparisonBlocks({ study, site, url, t, e, sectionLink, publisher, figure }) {
   const docs = [
     ["Codex · AGENTS.md", "https://learn.chatgpt.com/docs/agent-configuration/agents-md"],
     ["Claude Code · AGENTS.md", "https://code.claude.com/docs/en/memory#agents-md"],
@@ -43,6 +43,7 @@ export function comparisonBlocks({ study, site, url, t, e, sectionLink, publishe
   const studyName = t("Claude Code 和 Codex 相关 X 长文的收藏比较", "Bookmarks on X Articles mentioning Claude Code and Codex");
   const data = `<section class="reading tool-data" id="observations">
     <h2>${heading}</h2><p>${description}</p>
+    ${figure.html}
     <table class="tool-metrics"><caption>${studyName} · ${date} UTC+8</caption>
     <thead><tr>${cols.map(text => `<th scope="col">${text}</th>`).join("")}</tr></thead>
     <tbody>${table}</tbody></table>

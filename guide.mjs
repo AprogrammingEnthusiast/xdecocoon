@@ -321,7 +321,7 @@ export function publishGuide({
 }
 
 export function publishReadingGuides({
-  site, toolReport, report,
+  site, toolReport, report, toolFigure,
   publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
   idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
 }) {
@@ -361,7 +361,7 @@ export function publishReadingGuides({
   for (const g of paths) {
     const url = base + g.path;
     const detail = g.slug === toolSlug
-      ? comparisonBlocks({ study: toolReport, site, url, t, e, sectionLink, publisher })
+      ? comparisonBlocks({ study: toolReport, site, url, t, e, sectionLink, publisher, figure:toolFigure })
       : g.slug === "how-long-to-form-a-habit" ? habitEvidence(t, e) : null;
     const practice = practiceNote(g.slug, { t, e, base, report, site, sources:g.sources, xurl });
     const jump = detail || practice ? `<nav class="guide-sections" aria-label="${t("本页目录", "On this page")}">
@@ -404,7 +404,7 @@ export function publishReadingGuides({
           description: g.answer,
           datePublished: date,
           isAccessibleForFree: true,
-          image: homeImage,
+          image: g.slug===toolSlug ? toolFigure.url : homeImage,
           author: publisher,
           publisher: { "@id": publisher["@id"] },
           inLanguage: t("zh-CN", "en"),
