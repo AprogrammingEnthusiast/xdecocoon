@@ -9,7 +9,7 @@
   const base=live?"https://xdecocoon.com":location.origin;
   const path=location.pathname.replace(/^\/en\//,"/");
   const policy=path==="/privacy.html";
-  const english=()=>document.documentElement.lang.startsWith("en")||(policy&&location.hash==="#en");
+  const english=()=>document.documentElement.lang.startsWith("en")||(policy&&["#en","#analytics"].includes(location.hash));
   const t=(cn,en)=>english()?en:cn;
   const excluded=()=>navigator.globalPrivacyControl===true ||
     [navigator.doNotTrack,window.doNotTrack].some(v=>v==="1"||v==="yes");
@@ -44,6 +44,8 @@
     return "direct";
   }
   function entry(){
+    if(!archive&&path.startsWith("/reading-lists/"))return "list";
+    if(!archive&&path.startsWith("/tools/"))return "tool";
     if(!archive) return path==="/latest/"?"latest":new URLSearchParams(location.hash.slice(1)).get("view")==="saved"?"library":"home";
     const type=path.split("/")[1];
     return ({articles:"article",guides:"guide",tools:"tool",industries:"industry",
@@ -118,6 +120,13 @@
     });
   }
   let panel,back,placement;
+  const osTheme=window.matchMedia?.("(prefers-color-scheme: dark)");
+  const syncTheme=()=>{
+    if(!panel)return;
+    const theme=document.documentElement.dataset.theme;
+    panel.dataset.theme=theme || (policy || document.documentElement.dataset.catalog || !osTheme?.matches ? "light" : "dark");
+  };
+  osTheme?.addEventListener?.("change",syncTheme);
   function close(){
     placement?.abort();
     placement=null;
@@ -145,38 +154,41 @@
   function settings(manual=false,unavailable=false){
     close();
     const account=signed(),on=allowed()==="yes",blocked=excluded();
-    panel=document.createElement("aside");
+    panel=document.createElement("div");
+    panel.setAttribute("role","region");
+    syncTheme();
     panel.setAttribute("data-nosnippet","");
-    panel.setAttribute("aria-label",t("访问统计设置","Analytics preferences"));
+    const title=account?t("账号使用统计","Account analytics"):t("Cookie 设置","Cookie settings");
+    panel.setAttribute("aria-label",title);
+    panel.lang=t("zh-CN","en");
+    if(manual)panel.dataset.manual="1";
     panel.id="xde-consent";
     const wrap=panel.attachShadow({mode:"open"});
     const style=document.createElement("link");
     style.rel="stylesheet";
-    style.href=archive?"/assets/visits.css":"/visits.css";
+    style.href=(archive?"/assets/visits.css":"/visits.css")+"?v=20261229b";
     const current=panel;
     current.hidden=true;
     function show(){
       if(panel!==current)return;
       if(manual){
         current.hidden=false;
-        buttons.querySelector("button")?.focus();
+        heading.focus({preventScroll:true});
         return;
       }
-      // Leave the first screen clear on short phones. No interaction is sent
-      // or saved while deciding when the optional prompt fits.
+      // Keep the choice visible until the reader responds. Only get out of
+      // the way of an open on-screen keyboard on a small viewport.
       placement=new AbortController();
       const opts={passive:true,signal:placement.signal};
       function place(){
         const input=document.activeElement;
-        const editing=input?.matches("input,textarea,select")||input?.isContentEditable;
-        const firstScreen=innerHeight<=680 && scrollY<Math.min(240,innerHeight*.38)
-          && scrollY+innerHeight+8<document.documentElement.scrollHeight;
-        const hide=!!(editing||firstScreen||innerHeight<300);
+        const editing=input?.matches("input,textarea")||input?.isContentEditable;
+        const height=window.visualViewport?.height??innerHeight;
+        const hide=!!(editing&&(height<420||height<innerHeight-120));
         if(current.hidden!==hide)current.hidden=hide;
       }
-      // Only viewport changes and keyboard focus affect placement.
       window.addEventListener("resize",place,opts);
-      window.addEventListener("scroll",place,opts);
+      window.visualViewport?.addEventListener("resize",place,opts);
       document.addEventListener("focusin",place,opts);
       document.addEventListener("focusout",()=>queueMicrotask(place),opts);
       place();
@@ -184,21 +196,25 @@
     style.addEventListener("load",show);
     style.addEventListener("error",show);
     const body=document.createElement("div"), text=document.createElement("p"), buttons=document.createElement("span");
+    const copy=document.createElement("section"),heading=document.createElement("h2");
+    heading.textContent=title;
+    heading.tabIndex=-1;
     const link=document.createElement("a");
-    link.href=base+"/privacy.html"+t("#stats","#en");
+    link.href=base+"/privacy.html"+t("#stats","#analytics");
     link.target="_blank";link.rel="noopener noreferrer";
-    link.textContent=t("了解详情","Details");
+    link.textContent=t("隐私政策","Privacy policy");
     const ask=account?
-      t("是否允许按当前账号统计两站登录后的回访和功能使用？跨设备去重，保留 90 天。访客记录始终分开。","Allow 90 days of signed-in analytics across devices on both sites? Guest visits stay separate."):
-      t("允许两站用 90 天的 Cookie 统计此浏览器未登录时的回访和功能使用吗？访客记录不关联账号。","Allow a 90-day cookie to measure signed-out visits and feature use on both sites? Guest data stays separate from accounts.");
+      t("允许 X破茧统计你在不同设备上的访问和功能使用情况，帮助我们改进网站。拒绝不影响收藏。","Help us improve xdeCocoon by allowing usage analytics across your signed-in devices. Your bookmarks work either way."):
+      t("我们使用必要的 Cookie 保障网站正常运行。经你同意，我们还会使用统计 Cookie 来改进网站。","We use essential cookies to keep the site working. With your permission, we also use analytics cookies to improve it.");
     const active=account?
-      t("已允许账号统计。关闭后将删除该账号在所有设备上的统计记录，保留收藏和访客设置。","Account analytics are on. Turning them off erases these records across devices. Bookmarks and guest preferences stay unchanged."):
-      t("已允许访客统计。关闭后将删除这个浏览器的访客统计记录。","Guest analytics are on. Opting out erases this browser’s guest records.");
+      t("账号统计已开启。关闭后将删除此账号在所有设备上的统计记录，不影响收藏。","Account analytics are on. Turning them off deletes analytics across your devices. Your bookmarks stay unchanged."):
+      t("已接受统计 Cookie。关闭后将删除此浏览器的访客统计记录。","Analytics cookies are on. Turning them off deletes this browser’s visitor analytics.");
     const prompt=blocked?t("浏览器已开启隐私保护，本站会跳过回访统计。","Your browser privacy signal disables return analytics.")+(on?" "+active:""):on?active:ask;
     if(!unavailable)panel.dataset.scope=state.scope;
     text.append(prompt+" ",link);
-    const add=(label,fn)=>{
+    const add=(label,fn,primary=false)=>{
       const b=document.createElement("button");
+      if(primary)b.className="primary";
       b.type="button";b.textContent=label;b.addEventListener("click",fn);buttons.append(b);
     };
     async function decide(accept){
@@ -234,19 +250,20 @@
     if(unavailable){
       text.textContent=t("暂时无法读取统计设置。","Analytics preferences are unavailable.");
       add(t("重试","Retry"),()=>resume(true));
-      add(t("关闭窗口","Close"),close);
+      add(t("关闭","Close"),close);
     }else if(!account&&choice()==="pending"){
       text.textContent=t("统计已停用，正在等待联网删除旧记录。","Analytics are off. Deletion will retry when online.");
       add(t("重试删除","Retry deletion"),()=>{decline();close()});
-      add(t("关闭窗口","Close"),close);
+      add(t("关闭","Close"),close);
     }else if(!blocked&&!on){
-      add(t("不参与","Decline"),()=>decide(false));
-      add(t("允许统计","Allow"),()=>decide(true));
+      add(account?t("拒绝","Decline"):t("仅限必要","Necessary only"),()=>decide(false));
+      add(account?t("允许","Allow"):t("全部接受","Accept all"),()=>decide(true),true);
     }else{
       if(on)add(t("关闭并删除","Turn off and delete"),()=>decide(false));
-      add(t("关闭窗口","Close"),close);
+      add(t("关闭","Close"),close);
     }
-    body.append(text,buttons);wrap.append(style,body);
+    copy.append(heading,text);
+    body.append(copy,buttons);wrap.append(style,body);
     document.body.append(panel);
     if(manual)back=document.activeElement;
     wrap.addEventListener("keydown",e=>{if(e.key==="Escape"&&!saving)close()});
@@ -285,8 +302,14 @@
     if(node.hasAttribute("data-cite-download"))event("cite");
   },true);
   document.addEventListener("xde-action",e=>{
-    if(["search","trend","save","library","surprise","cite"].includes(e.detail))event(e.detail);
+    if(["search","trend","save","library","surprise","cite","listCopy","rssCopy","countText","rateInput"].includes(e.detail))event(e.detail);
   });
+  const languageChange=()=>{
+    syncTheme();
+    if(panel&&!saving&&panel.lang!==t("zh-CN","en"))settings(!!panel.dataset.manual,!state);
+  };
+  new MutationObserver(languageChange).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-theme"]});
+  if(policy)window.addEventListener("hashchange",languageChange);
   document.addEventListener("xde-session",changed);
   document.addEventListener("visibilitychange",()=>resume());
   document.addEventListener("prerenderingchange",()=>resume());

@@ -552,7 +552,7 @@ ${main}
 </main>
 <footer class="wrap"><nav>${top}${siteLinks}<a href="${base}feed.xml">${t("订阅新文章 · Atom", "Subscribe · Atom")}</a><a href="${site}sitemap.xml">${t("站点地图", "Sitemap")}</a></nav>
 <span>${t("摘要和译文可能由 AI 辅助生成，原文与图片归原作者所有。", "Summaries and translations may be AI-assisted. Original posts and images belong to their authors.")}</span></footer>
-<nav class="wrap prefs"><a href="${app}/privacy.html${t("#stats","#en")}" data-visit-settings="1">${t("访问统计设置","Analytics preferences")}</a></nav>
+<nav class="wrap prefs"><a href="${app}/privacy.html${t("#stats","#analytics")}" data-visit-settings="1">${t("Cookie 设置","Cookie settings")}</a></nav>
 <script src="${site}assets/visits.js" defer></script>
 </body></html>`;
     emit(t("", "en/") + decodeURIComponent(path) + "index.html", head + body);
