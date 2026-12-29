@@ -1301,6 +1301,12 @@ emit(
     "- [All archive URLs](" + site + "sitemap.xml)",
     "- [Latest rankings](" + app + "/en/)",
     "",
+    "## Worked examples",
+    "- [Claude Code project instructions and tests](" + site + "en/guides/claude-code-best-practices/#checks) · A reproducible Node.js sorting example. The test results describe the code alone.",
+    "- [Claude Code 项目说明和验收测试](" + site + "guides/claude-code-best-practices/#checks) · 通过排序示例复现程序错误和修复结果。未评测模型。",
+    "- [Learning by doing and deliberate practice](" + site + "en/guides/learning-by-doing/#checks) · Two self-checks using dated counts, with a separate source for the definition of deliberate practice.",
+    "- [边做边学和刻意练习](" + site + "guides/learning-by-doing/#checks) · 练习由本站编写。文献解释概念边界，未验证练习效果。",
+    "",
     "## Industries",
     ...groups.map(
       ([k]) =>

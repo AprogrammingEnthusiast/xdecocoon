@@ -4,6 +4,48 @@ import { agentGuides } from "./agent-guides.mjs";
 // reviewed original. The build joins it only to a currently public byline.
 export const readingPaths = [
   {
+    slug: "claude-code-best-practices", search: "Claude Code", topic: "软件开发",
+    category: ["编程实践", "Coding workflow"],
+    title: ["Claude Code 实践指南，怎样写项目说明和验收测试？", "Claude Code best practices for project rules and tests"],
+    answer: [
+      "把反复要用的项目规则放进 CLAUDE.md，把这次要复现的问题写进任务说明，用能暴露错误的测试验收。下面用一张收藏榜演示整个过程。",
+      "Keep recurring project rules in CLAUDE.md. Give Claude Code the failing input and the behavior you need for this task, then rerun the checks yourself. Try it on a bookmark ranking bug."
+    ],
+    prompt: ["为什么 9 次收藏会排在 100 次前面？", "Why did 9 bookmarks rank above 100?"],
+    steps: [
+      [["固定项目规则", "Document a project rule"], ["在练习目录的 CLAUDE.md 中写两行，说明项目用 Node.js 22 自带的测试运行器，并给出命令 node --test rank.test.mjs。排序需求只属于这次任务。", "Put two lines in CLAUDE.md in the exercise directory. Specify the built-in Node.js 22 test runner and the command node --test rank.test.mjs. Save the ranking requirement for this task."]],
+      [["先复现", "Reproduce the bug"], ["把下方的两个文件保存在空目录里。先运行测试，找出哪项断言出错。让 Claude Code 解释按文本比较数字时发生了什么，以及调用方的原数组发生了什么变化。", "Save the two files below in an empty directory and run the tests. Ask Claude Code to explain the effect of comparing counts as text and what happens to the caller’s array."]],
+      [["把任务说具体", "Give a precise brief"], ["可以这样写「只修改 rank.mjs。收藏数以整数字符串传入，按数值从高到低排序，同分保留输入顺序，原数组保持不变。运行测试并列出改动。」", "Try this prompt. “Edit only rank.mjs. Sort decimal whole-number strings by value, highest first. Preserve input order on ties and leave the original array untouched. Run the tests and report the changes.”"]]
+    ],
+    takeaway: ["检查最终差异，确认只改了实现。再把两项同分记录交换位置重跑。这里的收藏数都在安全整数范围内，长帖子的编号仍按字符串保留。", "Inspect the diff to make sure the tests stayed intact. Swap the tied records and repeat the check. The counts here are safe integers. The post IDs stay as strings."],
+    sources: [
+      ["2136723307953262903", "从 Addy Osmani 的交接清单里找出另一位开发者复现错误需要的最少信息。", "Use Addy Osmani’s handoff advice to identify what a second developer needs to reproduce a failure."],
+      ["2080710971228918066", "作者回顾了过多指令给模型带来的限制。试着删掉项目说明中只对一次任务有用的句子。", "The author describes the costs of too many instructions. Which rules belong only to one task?", "trq212"],
+      ["2114604912520921136", "测试通过后，看看代码审查还要判断什么。", "Compare what a reviewer still needs to decide after a passing test."]
+    ]
+  },
+  {
+    slug: "learning-by-doing", search: "learning", topic: "学习方法",
+    category: ["学习方法", "Learning a skill"],
+    title: ["边做边学和刻意练习有什么区别？用两组数据试一试", "Learning by doing vs. deliberate practice, with two examples"],
+    answer: [
+      "边做边学从亲手完成任务开始。若想查出哪里出错，可以先写下判断，再对照结果，换一组材料重试。严格意义上的刻意练习还需要有经验的指导者针对个人弱点设计练习。",
+      "Learning by doing starts with a real task. To improve a specific skill, make a prediction, check it and retry on a new case. In its original, narrower sense, deliberate practice also involves a qualified teacher tailoring work to the learner."
+    ],
+    prompt: ["给收藏榜写一句准确的标题", "Write an accurate headline for a bookmark chart"],
+    steps: [
+      [["先说明要比较什么", "Name the comparison"], ["编辑想知道两篇文章中哪一篇在观察期内增加了更多收藏。先写下你准备用哪两列计算，暂时不要打开答案。", "An editor wants to know which of two articles gained more bookmarks over an interval. Write down the two columns you need before opening the answer."]],
+      [["给出可核对的答案", "Make a checkable claim"], ["在第一轮表格下写一句话，包括文章编号、日期和变化量。展开解析，只标记出错的部分，例如把期末总量写成了新增量。", "Use the first table to write a sentence with an entry number, dates and a change. Reveal the answer and mark exactly what you missed, such as reporting the closing total as the gain."]],
+      [["换数据再试", "Retry with a new case"], ["第二轮有一篇文章的收藏数没有变化。尝试写出谁的表现更好，同时避免把持平写成增长。", "In the second round one count stays flat. Describe which entry did better without implying that its count increased."]]
+    ],
+    takeaway: ["这是一组可自主核对的练习。若你总把持平写成增长，可以请编辑挑出几组容易混淆的真实反例，逐句给反馈，再按表现调整下一题。", "This is a self-check. If you keep describing a flat count as growth, ask an editor to select confusing counterexamples, mark your wording and adjust the next task to your mistakes."],
+    sources: [
+      ["2094075106096009695", "把第一节的动手尝试和第二节的反馈间隔分开读。先决定能在什么时候发现错误。", "Compare the first section on doing the work with the second on shortening the delay before feedback.", "0xHvdes"],
+      ["2127138717294883261", "作者用学语言的经历说明纠错机会有何差别。想想谁能看出这两句标题的问题。", "The writer contrasts opportunities for correction in language learning. Who could spot a misleading headline here?"],
+      ["2086051211271196886", "这篇长文讨论重复。比较重复同一道题与根据错误换一道题，各能检验什么？", "This essay discusses repetition. What would you learn by repeating one case compared with trying a different case after feedback?"]
+    ]
+  },
+  {
     slug: "claude-code-vs-codex", search: "Codex", topic: "软件开发",
     category: ["工具对比", "Tool comparison"],
     title: ["Claude Code 和 Codex 怎么选？拿同一个项目试一次", "Claude Code vs Codex on the same Git project"],
@@ -189,7 +231,8 @@ export const readingPaths = [
     sources: [
       ["2041146899319971922", "用作者的组件清单定位工具、状态和错误处理。", "Locate tools, state and error handling on the author’s component map."],
       ["2053231239721885918", "看 Addy Osmani 怎样把反复发生的错误变成可以验证的规则。", "See how Addy Osmani turns recurring errors into checks that can be run again."],
-      ["2042978500567609738", "换一个角度，想想更换运行环境以后，哪些记忆和状态还能带走。", "Consider which memories and records would remain accessible if you changed runtimes."]
+      ["2042978500567609738", "换一个角度，想想更换运行环境以后，哪些记忆和状态还能带走。", "Consider which memories and records would remain accessible if you changed runtimes."],
+      ["2033993454653743191", "用会议准备的例子区分持续有效的指令、临时记录和工具调用。", "In the meeting preparation example, separate standing instructions, temporary notes and calls to tools."]
     ]
   },
   {
@@ -210,7 +253,9 @@ export const readingPaths = [
     sources: [
       ["2135043503075835908", "Deniz Sancar 列出了八种自己的尝试。分清服务、内容和软件的交付方式，收入数据为作者自述。", "Deniz Sancar describes eight attempts. Compare the work behind services, content and software. Earnings are self-reported."],
       ["2134307388383453326", "对照本地商家下班后补报价的场景，再读作者谈检查工作的段落。", "Read the example of after-hours quotes for local businesses alongside the section on checking the work."],
-      ["2133600992264380648", "看内容项目中起草和挑错怎样分开。", "Compare the drafting and critique roles in a content workflow."]
+      ["2133600992264380648", "看内容项目中起草和挑错怎样分开。", "Compare the drafting and critique roles in a content workflow."],
+      ["2028111088449896826", "把 Claude 记忆迁移计划拆成工作坊、文档整理和软件服务，核对假设中的每月客户数。", "Break down the Claude migration plan into workshops, documentation and software, then check how many customers the projections assume."],
+      ["2029680516568600933", "Julien Bek 谈交付结果和出售工具的区别。试着改写维修案例中的交付承诺。", "Julien Bek compares selling an outcome with selling a tool. Try rewriting the repair shop’s service agreement."]
     ]
   },
   {

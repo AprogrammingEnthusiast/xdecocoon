@@ -9,11 +9,13 @@ export const guideIndex = "guides/";
 // Hand-picked follow-ups. Keep a short list and avoid repeated sitewide links.
 const followUps = {
   "claude-code-vs-codex": ["claude-code-review", "git-vs-github"],
-  "claude-code-review": ["claude-code-vs-codex", "agent-harness"],
+  "claude-code-review": ["claude-code-best-practices", "claude-code-vs-codex"],
+  "claude-code-best-practices": ["claude-code-review", "claude-code-skills"],
   "git-vs-github": ["claude-code-review"],
   "tim-denning-38-dan-koe-30": ["dan-koe-one-day"],
-  "how-long-to-form-a-habit": ["remember-what-you-read"],
-  "remember-what-you-read": ["how-long-to-form-a-habit", "obsidian-claude"],
+  "how-long-to-form-a-habit": ["remember-what-you-read", "learning-by-doing"],
+  "remember-what-you-read": ["learning-by-doing", "obsidian-claude"],
+  "learning-by-doing": ["remember-what-you-read", "how-long-to-form-a-habit"],
   "claude-code-skills": ["codex-skills", "claude-code-subagents"],
   "codex-skills": ["claude-code-skills", "claude-code-vs-codex"],
   "claude-code-subagents": ["claude-code-review", "agent-harness"],
@@ -27,9 +29,10 @@ export function readingGuides(live, t) {
   const paths = readingPaths.map((g) => {
     const seen = new Set();
     const sources = [];
-    for (const [id, zh, en] of g.sources) {
+    for (const [id, zh, en, reviewedHandle] of g.sources) {
       const article = live.get(id);
-      const handle = readingNotes.get(id)?.[0];
+      // Some reviewed sources use the original heading plus a translated title.
+      const handle = readingNotes.get(id)?.[0] ?? reviewedHandle;
       if (!handle || article?.handle?.toLowerCase() !== handle.toLowerCase() || seen.has(id)) continue;
       sources.push({ article, why: t(zh, en) });
       seen.add(id);
@@ -346,7 +349,7 @@ export function publishReadingGuides({
     const detail = g.slug === toolSlug
       ? comparisonBlocks({ study: toolReport, site, url, t, e, sectionLink, publisher })
       : g.slug === "how-long-to-form-a-habit" ? habitEvidence(t, e) : null;
-    const practice = practiceNote(g.slug, { t, e, base, report, site });
+    const practice = practiceNote(g.slug, { t, e, base, report, site, sources:g.sources, xurl });
     const jump = detail || practice ? `<nav class="guide-sections" aria-label="${t("本页目录", "On this page")}">
       ${detail ? (detail.data ? `<a href="#observations">${t("63 篇长文的收藏数据","63-post comparison")}</a>` :
         `<a href="#evidence">${t("三项研究","Three studies")}</a>`) : ""}
