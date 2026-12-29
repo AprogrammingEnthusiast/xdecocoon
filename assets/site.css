@@ -467,6 +467,8 @@ hr {
 .section-nav + .hero {
   padding-top: 36px;
 }
+.prefs {padding-bottom:25px; font-size:14px}
+.prefs a {color:var(--sub)}
 .crumb {
   margin: 0;
   padding: 20px 0;

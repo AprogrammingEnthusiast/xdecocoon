@@ -115,6 +115,8 @@ function enableFinder() {
     el("find-query").textContent=handoff.hidden?"":conditions.request;
     if(!handoff.hidden) away.href=conditions.remote;
     hits=find(rows,conditions);
+    if(!error && (conditions.terms.length||conditions.author||conditions.start||conditions.end||conditions.min))
+      document.dispatchEvent(new CustomEvent("xde-action",{detail:"search"}));
     count.textContent=error?t("请检查搜索条件","Check the filters"):
       t("找到 "+num(hits.length)+" 篇长文",num(hits.length)+(hits.length===1?" article":" articles"));
     el("find-empty").hidden=!!error||hits.length>0;

@@ -8,6 +8,10 @@ The static archive displays selected X Articles by industry. It includes summari
 
 [Explore the collection](https://xdecocoon.com/en/) · [Homepage screenshot, December 27, 2026](https://articles.xdecocoon.com/assets/reading-en-20261227.jpg)
 
+## Optional return analytics
+
+Readers choose whether to participate in first-party return analytics. The footer links to [preferences and deletion](https://xdecocoon.com/privacy.html#en). The browser sends only a channel category, landing-page type and action label after opt-in. No account, article identifier or search term is sent to the analytics endpoint. The public archive contains no visitor records. Keep `assets/visits.js` and `assets/visits.css` identical to their counterparts on the main site.
+
 ## Build
 
 Run `node build.mjs` with Node.js 22 or newer. Generated HTML and the sitemap are in `_dist/`. GitHub Actions publishes this directory to GitHub Pages. For a custom host, set the repository variables `SITE_URL` (the archive base URL including the subpath) and `APP_URL` (the public web app origin) and run the workflow again. No admin credentials are used.

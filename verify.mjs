@@ -13,6 +13,8 @@ const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 );
 const urls = new Set(sitemap);
 const verifiedDownloads = new Set();
+assert(read("assets/visits.js").includes("/api/visits"));
+assert(read("assets/visits.css").includes(":host"));
 const stylesheet = root + "assets/site.css?v=" + digest(read("assets/site.css")).slice(0, 16);
 const stylesheetTag = '<link rel="stylesheet" href="' + stylesheet + '">';
 assert(read("404.html").includes(stylesheetTag), "404 stylesheet version");
@@ -184,6 +186,7 @@ for (const file of files) {
     "summary_large_image",
   );
   assert(html.includes('name="robots" content="max-image-preview:large"'));
+  assert(html.includes('data-visit-settings="1"') && html.includes('src="'+root+'assets/visits.js" defer'),url);
   assert.notEqual(data.name, "undefined", url);
   assert.notEqual(data.description, "[object Object]", url);
   for (const [tag] of html.matchAll(/<img\s[^>]+>/g)) {

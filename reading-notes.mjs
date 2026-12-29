@@ -3,6 +3,10 @@
 // [author, target language, localized title, Chinese note, English note].
 // A "both" entry has titles in both locales and the original language code.
 export const readingNotes = new Map([
+  ["2121305381515456998", ["andrewdsouza", "zh",
+    "为什么没人信任你的 AI 智能体？谁能为它的决定负责？",
+    "读到作者提出的四项检验时，可以拿一封误发的邮件逐项核对。谁能拒绝发送？谁会因失误丢掉客户？下次合作时，对方还记得谁的名字？",
+    "Apply the author’s four tests to an email sent in error. Who could have refused to send it, who might lose the client and whose reputation will the client remember next time?"]],
   ["2108490720906793005", ["Sunkeke_AI", "en",
     "What Would You Do at 20? Justin Sun and Alan Shao on Work, AI and Risk",
     "这篇对谈整理稿把「黄毛思维」和「Small Ego」放在一起。读到第八节时，可以试着分辨哪些批评只是嘲笑，哪些反馈值得用来修正选择。",
