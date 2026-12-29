@@ -1,15 +1,15 @@
 import {indexRows, encodeIndex} from "./finder.mjs";
 export const finderPath="tools/x-advanced-search/";
 
-export function publishFinder({t,e,base,site,page,items,displayTitle,alternate,hero,crumbFor,num,idName,sectionLink}) {
+export function publishFinder({t,e,base,site,live,page,items,displayTitle,alternate,hero,crumbFor,num,idName,sectionLink}) {
   const rows=indexRows(items,displayTitle,alternate);
-  const heading=t("X 长文高级搜索","X (Twitter) advanced search for articles");
-  const title=t("X（Twitter）高级搜索，按作者和日期找长文","Twitter Advanced Search for X Articles by Date and Author");
+  const heading=t("X（Twitter）高级搜索与长文查找","Twitter advanced search for X Articles");
+  const title=t("X（Twitter）高级搜索，按日期、作者或链接找长文","Twitter Advanced Search by Date and User");
   const label=t("长文搜索","Article search");
   const count=num(rows.length);
   const intro=t(
-    `免登录搜索 X破茧收录的 ${count} 篇长文。输入中英文标题片段、作者账号或发表日期，按收藏数和时间筛选。`,
-    `Find a post by title, author or date across ${count} X Articles in xdeCocoon. Search the archive for free without an X account.`);
+    `免登录查找已收录的 ${count} 篇公开长文。粘贴原帖链接，或按作者、日期和关键词筛选。还可复制查询语句，在 X 上继续找。`,
+    `Search ${count} public X Articles without an account. Paste a post link or find older posts by date and author. Copy a search query to use on X.`);
   const example=rows.find(row=>row.title.toLowerCase().includes("github")) ?? rows[0];
   const day=example.day;
   const next = new Date(Date.parse(day+"T00:00:00Z")+86400000).toISOString().slice(0,10);
@@ -22,8 +22,8 @@ export function publishFinder({t,e,base,site,page,items,displayTitle,alternate,h
   const controls=`<div class="finder" id="finder">
   <form id="finder-form" role="search" hidden autocomplete="off" novalidate>
     <div class="find-top">
-      <label>${t("标题关键词","Title keywords")}
-        <input type="search" name="q" maxlength="128" placeholder="${t("输入标题中的几个字","Words from the title")}" enterkeyhint="search">
+      <label>${t("标题、作者或链接","Title, author or post link")}
+        <input type="search" name="q" maxlength="2048" placeholder="${t("试试「GitHub」或粘贴 X 链接","Try GitHub or paste an X link")}" enterkeyhint="search">
       </label>
       <label>${t("作者账号","From account")}
         <input name="author" placeholder="@username" autocapitalize="none" spellcheck="false" maxlength="64" list="finder-authors" dir="ltr">
@@ -35,10 +35,11 @@ export function publishFinder({t,e,base,site,page,items,displayTitle,alternate,h
       <label>${t("发表日期从","Published from")}<input type="date" name="start" min="0001-01-01" max="9998-12-31"></label>
       <label>${t("至（含当天）","Through (inclusive)")}<input type="date" name="end" min="0001-01-01" max="9998-12-31"></label>
       <label>${t("最低收藏数","Min. bookmarks")}<input name="min" inputmode="numeric" maxlength="16" placeholder="0"></label>
-      <label>${t("排序方式","Sort by")}<select name="sort"><option value="saves">${t("收藏最多","Most bookmarked")}</option><option value="newest">${t("最新发表","Newest first")}</option></select></label>
+      <label>${t("排序方式","Sort by")}<select name="sort"><option value="saves">${t("收藏最多","Most saved")}</option><option value="newest">${t("最新发表","Newest")}</option></select></label>
     </div>
     <div class="find-quick"><span>${t("试试","Try")}</span>${quick.map(q=>`<button type="button" data-keyword="${q}">${q}</button>`).join("")}
       <button type="button" data-by="${e(example.by)}">@${e(example.by)}</button>
+      <a href="#operator-help">${t("搜索语法","Search operators")}</a>
       <button type="reset">${t("全部清空","Clear all")}</button>
     </div>
     <div class="find-error" id="find-error" role="alert" hidden></div>
@@ -47,6 +48,7 @@ export function publishFinder({t,e,base,site,page,items,displayTitle,alternate,h
   <div id="find-handoff" hidden>
     <div><strong>${t("去 X 搜索","Search on X")}</strong><code dir="ltr" id="find-query"></code>
     <small>${t("仅发送上面的查询。X 的高级搜索需登录，结果可能包括普通帖子。","Only the query above goes to X. Its advanced search requires sign-in and may include regular posts.")}</small></div>
+    <button type="button" aria-live="polite" id="copy-query">${t("复制查询","Copy query")}</button>
     <a id="find-away" target="_blank" rel="noopener noreferrer nofollow">${t("在 X 打开 ↗","Open X ↗")}</a>
   </div>
   </div>
@@ -58,7 +60,17 @@ export function publishFinder({t,e,base,site,page,items,displayTitle,alternate,h
     <button id="find-more" type="button" hidden>${t("显示更多","Show more")}</button>
   </section>`;
   const tutorial=`<section class="find-help">
-    <h2>${t("只记得作者和大概时间，怎么找回一篇长文？","How do I find an old post by author and date?")}</h2>
+    <h2 id="operator-help">${t("怎样按日期、作者或短语搜索旧帖？","How to search old tweets by date, author or phrase")}</h2>
+    <p>${t("把下列表达式填入第一个框，或点示例试用。站内日期按北京时间计算，日期框包含首尾两天。使用 until 时应填写最后一天的次日。","Type a query in the first field, or try a preset. The date fields include both days in UTC+8. In a typed query, until is the first day to leave out.")}</p>
+    <dl class="operator-list">${[
+      ['"Claude Code" -Codex',t("标题或署名包含完整短语，排除含 Codex 的结果。","Match a phrase in the title or byline and exclude Codex.")],
+      ['from:'+example.by,t("只找这位作者。也可以在作者栏填写账号。","Restrict results to one account. The From account field works too.")],
+      ['since:'+day+' until:'+next,t("只找这一天发表的长文。","Include only articles published on this date.")],
+      ['https://x.com/'+example.by+'/status/'+example.id,t("粘贴 X、Twitter 链接或编号。本站仅在本地按编号查找。","Look up an X or Twitter link or a numeric ID within this archive. Pasted links stay local.")]
+    ].map(([value,label])=>`<div><dt><code dir="ltr">${e(value)}</code></dt><dd>${e(label)} <button type="button" hidden data-keyword="${e(value)}">${t("试用","Try it")}</button></dd></div>`).join("")}</dl>
+    <h3>${t("在手机上怎样用高级搜索？","How do I use advanced search on mobile?")}</h3>
+    <p>${t("填好条件后点「复制查询」，粘贴到 X 搜索框。也可以直接点「在 X 打开」。X 的完整高级搜索需要登录。若找不到刚好跨日的帖子，可把起止日期各向外扩一天。","Set the filters, choose Copy query and paste it into the X search box, or tap Open X. The full advanced search on X requires sign-in. If a post was published near midnight, try one extra day on either side.")}</p>
+    <h3>${t("只记得作者和大概时间，怎么找回一篇长文？","Can I search one day without a keyword?")}</h3>
     <p>${t("在作者栏填入账号，起止日期选同一天，就能只看当天的长文。可以留空关键词。比如用以下条件能找到","Enter a handle and choose the same start and end date to see a single day. The keyword is optional. Try this example from the archive.")}</p>
     <p class="find-example"><strong>@${e(example.by)} · ${day}</strong>
       <a href="${base}articles/${example.id}/">${e(example.title)}</a>
@@ -68,8 +80,10 @@ export function publishFinder({t,e,base,site,page,items,displayTitle,alternate,h
     <code dir="ltr">${e(query)}</code>
     <p>${t("from 指定账号，since 指定起始日，until 填结束日的下一天。X 的时区和可见范围可能与本站不同。","Use from for the account, since for the first day and until for the day after the last one. X may apply different time zones and visibility rules.")}</p>
     <h3>${t("不用登录能搜到哪些内容？","Can I search Twitter without an account?")}</h3>
-    <p>${t("本站只检索已公开收录的 X 原生长文，按标题、译题和账号匹配。多个词用空格分隔，须全部出现。搜索在你的浏览器内完成。本站无法查看私人书签，也不提供全部帖子或全文搜索。","The local search matches titles, translated titles and handles for selected public X Articles. Separate terms with spaces to require all of them. It runs in your browser. It cannot search private bookmarks, every tweet or full article text.")}</p>
+    <p>${t("本站只检索已公开收录的 X 原生长文，按标题、译题、署名或账号匹配。多个词用空格分隔，须全部出现。搜索在你的浏览器内完成。本站无法查看私人书签，也不提供全部帖子或全文搜索。","The local search matches titles, translated titles, bylines and handles for selected public X Articles. Separate terms with spaces to require all of them. It runs in your browser. It cannot search private bookmarks, every tweet or full article text.")}</p>
     <nav><a href="https://help.x.com/en/using-x/x-advanced-search">${t("X 官方高级搜索说明 ↗","X advanced search help ↗")}</a>
+    <a href="${live}reading-lists/">${t("制作书单或订阅 RSS","Build a reading list or subscribe via RSS")}</a>
+    ${sectionLink("guides/are-twitter-bookmarks-private/",t("谁能看到我的 X 书签？","Who can see my bookmarks?"))}
     ${sectionLink("guides/find-x-articles/",t("怎样发现更多作者","Discover more writers"))}
     ${sectionLink("method/",t("收录方法","Selection methodology"))}</nav>
   </section>`;

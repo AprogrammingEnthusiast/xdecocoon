@@ -1,3 +1,4 @@
+import { publishLessons, lessonCSV, startingFile } from "./hands-on.mjs";
 import { auditFile, auditSkill } from "./agent-examples.mjs";
 import { finderPath, publishFinder } from "./finder-page.mjs";
 import { citeArticle, citePath, publishCitation } from "./cite-page.mjs";
@@ -194,7 +195,7 @@ const out = "_dist/";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
 cpSync("assets", out + "assets", { recursive: true });
-emit("assets/find-articles.js",readFileSync(new URL("./finder.mjs",import.meta.url),"utf8"));
+emit("assets/find-articles.js",readFileSync(new URL("./finder.mjs",import.meta.url),"utf8").replace('"./cite.mjs"','"./cite.js"'));
 emit("assets/cite.js",readFileSync(new URL("./cite.mjs",import.meta.url),"utf8"));
 // Keep the stable path for older HTML while updating the browser cache key
 // whenever the actual style rules change, independent of sitemap dates.
@@ -271,6 +272,7 @@ const table = rateSample ? rateTable(rateSample, site, topic, xurl) : null;
 if (table) emit(ratesCSV, table);
 emit(ageCSV, ageTable);
 emit(fixedCSV, fixedTable);
+emit(lessonCSV,startingFile(age.rows));
 emit(toolCSV, toolReport.csv);
 emit(panelPath, panelCsv.trim().replace(/\r?\n/g, "\r\n") + "\r\n");
 emit(
@@ -769,6 +771,9 @@ ${main}
   );
   const featured = `<nav class="guide-sections" aria-label="${guidesLabel}">
     <strong>${guidesLabel}</strong>
+    <a href="${live}reading-lists/">${t("主题书单和 RSS","Reading lists and RSS")}</a>
+    ${sectionLink("guides/how-to-use-claude-code/", t("第一次用 Claude Code","Claude Code for beginners"))}
+    ${sectionLink("guides/are-twitter-bookmarks-private/",t("收藏隐私","Bookmark privacy"))}
     ${sectionLink("guides/how-to-use-github/", t("GitHub 文件下载", "Download files from GitHub"))}
     ${sectionLink("guides/claude-code-skills/", t("写一个 Claude Code 技能", "Write a Claude Code skill"))}
     ${sectionLink("guides/how-long-to-form-a-habit/", t("养成习惯要多久？", "How long does a habit take?"))}
@@ -1029,10 +1034,11 @@ ${main}
     method,
   );
   publishFinder({
-    site, base, page, items, displayTitle, alternate:a=>readerCopy(a,!en).heading,
+    site, base, live, page, items, displayTitle, alternate:a=>readerCopy(a,!en).heading,
     t, e, num, idName, sectionLink, hero, crumbFor,
   });
   publishCitation({site,base,t,e,num,idName,sectionLink,page,items,hero,crumbFor,post});
+  publishLessons({t,e,num,lang,live,site,base,page,hero,crumbFor,sectionLink,age,publisher,homeImage});
   publishReadingGuides({
     site, toolReport, report, toolFigure:figures.get(toolPath),
     publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
@@ -1212,6 +1218,11 @@ ${main}
       <p>${t(`截至 ${numDate(a)}，@${a.handle} 的这篇 X 长文有 ${num(a.bookmarks)} 次收藏和 ${num(a.views)} 次曝光。`, `As of ${numDate(a)}, this X Article by @${a.handle} had ${num(a.bookmarks)} bookmarks and ${num(a.views)} views.`)} ${e(deltaNote)}</p>
       <p>${comparison(a)}</p>${ageNote}</section>${articleHistory(a)}
       <small>${t("来源为 X 原帖公开数据，经 FxEmbed 读取。排名仅限本站，采样时间可能不同，收藏相同的文章并列。", "Public post counts are read via FxEmbed. Ranks cover this archive only. Sampling times vary. Equal counts share a rank.")}</small>
+      <nav class="buttons reading-tools">
+        <a href="${live}reading-lists/#posts=${a.id}">${t("用这篇文章创建书单","Start a reading list with this article")}</a>
+        ${a.views>0?`<a href="${live}tools/engagement-rate-calculator/#post=${a.id}">${t("比较这篇的收藏率","Compare this bookmark rate")}</a>`:""}
+        ${sectionLink("guides/are-twitter-bookmarks-private/",t("谁能看到我的收藏？","Are my bookmarks private?"))}
+      </nav>
       ${citeArticle({site,base,t,e,num,sectionLink,post,stamp},a)}
       <nav class="buttons">${sectionLink("method/", t("数据来源与更正", "Sources and corrections"))}${sectionLink("trends/", dailyLabel)}
       ${group}<a href="${trendUrl}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
@@ -1349,6 +1360,10 @@ emit(
     "- [Latest rankings](" + app + "/en/)",
     "",
     "## Worked examples",
+    "- [Who can see bookmarks on X?](" + site + "en/guides/are-twitter-bookmarks-private/) · X Help and a reproducible comparison of four intervals on 478 X Articles.",
+    "- [谁能看到我在 X 的收藏？](" + site + "guides/are-twitter-bookmarks-private/) · 官方说明和五日公开数据。",
+    "- [Use Claude Code with a CSV](" + site + "en/guides/how-to-use-claude-code/) · Four-row exercise with a missing-data check.",
+    "- [Claude Code 入门练习](" + site + "guides/how-to-use-claude-code/) · 检查排序、负数和缺失值。",
     "- [Search X Articles by date and author](" + site + "en/" + finderPath + ") · Local title and handle search across this archive. Not a complete index of X.",
     "- [按作者和日期查找 X 长文](" + site + finderPath + ") · 只搜索本站收录的文章。",
     "- [How to cite a tweet or X Article](" + site + "en/" + citePath + ") · Cite the original post for the author's work. Attribute sampled metrics to xdeCocoon, including the observation time and values.",

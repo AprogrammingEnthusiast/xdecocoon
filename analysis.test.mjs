@@ -931,3 +931,18 @@ test("An editorial comparison follows the credited sources and stays separate fr
   articles.clear();
   assert.equal(read([source], en), null);
 });
+
+test("A temporary bookmark decline is counted once per article, independent of the net direction",async()=>{
+ const {existsSync}=await import("node:fs");
+ const mod=new URL("./hands-on.mjs", import.meta.url);
+ assert.ok(existsSync(mod),"Need the calculation used on the published privacy page");
+ const {declines,startingFile}=await import(mod);
+ const file=readFileSync(new URL("./research/2026-12-29-age.csv",import.meta.url),"utf8");
+ const rows=file.trim().split(/\r?\n/).slice(1).map(line=>{
+   const a=line.split(",").map(Number);
+   return {id:a[0],counts:a.slice(3,8),views:a.slice(8,13)};
+ });
+ assert.deepEqual(declines(rows),{ever:340,recovered:86,up:210,same:43,down:225,downMoreViews:225});
+ assert.deepEqual(declines([rows[9]]),{ever:1,recovered:1,up:1,same:0,down:0,downMoreViews:0});
+ assert.equal(startingFile(rows).trim().replaceAll("\r",""),"entry,before,after\n2,186733,186904\n4,117432,117293\n7,93233,100830\n10,87213,87243");
+});

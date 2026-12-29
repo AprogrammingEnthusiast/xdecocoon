@@ -274,6 +274,9 @@ for (const file of files) {
     assert.ok(pathNav?.includes('href="' + home + 'guides/"'), url);
   }
   if (key.startsWith("articles/")) {
+    const primarySite=publisherUrl + (en?"en/":"");
+    const publicId=key.split("/")[1];
+    assert(html.includes('href="'+primarySite+"reading-lists/#posts="+publicId+'"'),"Missing public list link "+url);
     const source = data.isBasedOn;
     const refs=JSON.parse(single(/<script id="cite-data" type="application\/json">([\s\S]+?)<\/script>/g));
     assert.equal(refs.length,1);
@@ -634,6 +637,9 @@ for (const file of files) {
     assert(html.includes('href="https://help.x.com/en/using-x/x-advanced-search"'));
     assert(html.includes('href="' + base + "articles/" + ids[0] + '/"'));
     assert(html.includes('id="finder-form"') && html.includes("<noscript>"),url);
+    assert(html.includes('id="operator-help"') && html.includes('id="copy-query"'),url);
+    assert.match(read("assets/find-articles.js"),/from "\.\/cite\.js"/);
+    assert(rows.every(row=>Object.keys(row).every(k=>["id","by","name","articleId","title","original","other","day","saves"].includes(k))),"Unexpected field in public search");
     assert(read((en ? "en/" : "") + "index.html").includes('href="' + url + '"'),url);
     assert.equal(single(/<script type="module" src="([^"]+)"/g),root + "assets/find-articles.js");
   } else {

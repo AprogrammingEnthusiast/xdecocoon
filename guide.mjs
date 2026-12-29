@@ -1,3 +1,4 @@
+import {lessons} from "./hands-on.mjs";
 import { practiceNote } from "./practice-notes.mjs";
 import { habitEvidence } from "./evidence-page.mjs";
 import { toolSlug } from "./tool-study.mjs";
@@ -277,6 +278,8 @@ export function publishGuide({
     ],
     [
       sectionLink("authors/", t("作者索引", "Author index")),
+      sectionLink("tools/x-advanced-search/",t("通过日期找回原文","Search by date")),
+      sectionLink("guides/are-twitter-bookmarks-private/",t("别人能看到我的收藏吗？","Are my bookmarks private?")),
       link("", t("打开主站", "Explore xdeCocoon")),
     ],
     example,
@@ -331,7 +334,7 @@ export function publishReadingGuides({
     "从编程、学习或职业选择中的一个具体问题出发。先试一个例子，再回到原文，比较不同作者的经验和判断。",
     "Start with a practical question about coding, learning or work. Try a short exercise, then compare the original writers’ reasoning on X.",
   );
-  const entries = [...paths, {
+  const entries = [...lessons(t), ...paths, {
     path: guidePath,
     category: t("使用指南", "Using the archive"),
     title: t("怎么看 X 长文的收藏排行和增长趋势？", "How to find the most bookmarked X Articles by topic"),
@@ -376,7 +379,15 @@ export function publishReadingGuides({
       `<li><div class="source-by"><a href="https://x.com/${a.handle}">@${e(a.handle)}</a><time datetime="${e(a.date)}">${e(a.date)}</time></div>
         <h3>${sectionLink(post(a),displayTitle(a))}</h3><p>${e(why)}</p>
         <a class="read-original" href="${e(xurl(a))}">${t("在 X 读原文", "Read on X")} ↗</a></li>`).join("");
+    const matchedList = ({
+      "claude-code-skills":"claude-code","claude-code-review":"claude-code","claude-code-best-practices":"claude-code",
+      "claude-code-subagents":"agent-harness","agent-harness":"agent-harness","openclaw-vs-claude-code":"agent-harness",
+      "obsidian-claude":"obsidian","codex-skills":"codex","claude-code-vs-codex":"codex",
+      "how-long-to-form-a-habit":"learning","learning-by-doing":"learning","remember-what-you-read":"learning"
+    })[g.slug];
     const readMore = [
+      matchedList ? `<a href="${live}reading-lists/${matchedList}/">${t("延伸书单与 RSS","Reading list and RSS feed")}</a>` : "",
+      matchedList==="claude-code"?sectionLink("guides/how-to-use-claude-code/",t("第一次做 CSV 练习","A first CSV project")):"",
       sectionLink(guideIndex, t("全部专题", "All guides")),
       groups.some(([label]) => g.topic === label) ? sectionLink(topic(g.topic), topicName(g.topic)) : "",
       `<a href="${e(live + "#q=" + encodeURIComponent(g.search))}">${t("在主站搜索", "Search the collection")} · ${e(g.search)} ↗</a>`,

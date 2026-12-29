@@ -100,3 +100,11 @@ For each group, compute each row’s bookmarks per 1,000 views before taking a m
 To reproduce the two top-ten lists, take positions 1 through 10 in columns I and J of the daily CSV. To measure repeat appearances, exclude rows without a third observation and count the rows with positions 1 through 10 in both O and P. Missing readings stay blank. For a reproducible citation, keep the CSV and record the sampling dates, sample size, page address and the file version shown on the page.
 
 Translated reading titles include the original title on the article page. An entry in `reading-titles.mjs` applies only to its public post ID and a matching fingerprint of the handle and source title. If either changes, the generator uses the original title until the translation is checked.
+
+### 公开检索、阅读书单和计算实例
+
+[Twitter 高级搜索](https://articles.xdecocoon.com/tools/x-advanced-search/)可以识别原帖与长文链接、原题和译题、署名、账号、短语、排除词和日期。粘贴的链接只按编号在本地检索。生成的站外查询可在打开 X 前核对。分享书单、主题订阅和收藏率比较使用主站公开数据。
+
+[Can people see your bookmarks?](https://articles.xdecocoon.com/en/guides/are-twitter-bookmarks-private/) explains the visibility of a saved list and the meaning of a count. Each article can enter the decline group only once, even if several intervals show a drop. The 478 rows in the five-day CSV are selected public posts.
+
+[Claude Code first project](https://articles.xdecocoon.com/en/guides/how-to-use-claude-code/) uses four rows extracted from that same file. The answer table is calculated from the observations. No model needs to run to verify it. Run `node --test *.test.mjs` before building and checking both editions.

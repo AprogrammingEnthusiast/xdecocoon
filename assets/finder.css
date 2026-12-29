@@ -116,3 +116,12 @@
   .find-error { color:#ffacaa }
   .finder [aria-invalid=true] { border-color:#ffacaa }
 }
+.operator-list{margin:10px 0 26px}
+.operator-list>div{padding:12px 0;border-bottom:1px solid var(--edge);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:18px}
+.operator-list>div code{margin:0;padding:8px 12px}
+.operator-list dd{margin:0}
+.operator-list button{min-height:34px;margin:4px 0 4px 6px;padding:4px 12px}
+#operator-help{scroll-margin-top:14px}
+#find-handoff #copy-query{align-self:center}
+@media(max-width:650px){.operator-list>div{grid-template-columns:minmax(0,1fr);gap:4px}#copy-query{margin:10px 12px 0 0}}
+@media(max-width:420px){.find-filters select{font-size:14px}}
