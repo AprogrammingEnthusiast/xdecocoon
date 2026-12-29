@@ -576,7 +576,7 @@ ${main}
     },
   });
   const crumbFor = (label, parent = "") =>
-    `<nav class="crumb" aria-label="${t("当前位置", "Breadcrumb")}">${top}<span aria-hidden="true">/</span>${parent === guideIndex ? sectionLink(parent, guidesLabel) + '<span aria-hidden="true">/</span>' : ""}${e(label)}</nav>`;
+    `<nav class="crumb" aria-label="${t("当前位置", "Breadcrumb")}">${top}<span aria-hidden="true">/</span>${parent === guideIndex ? sectionLink(parent, guidesLabel) + '<span aria-hidden="true">/</span>' : ""}<span aria-current="page">${e(label)}</span></nav>`;
   const hero = (label, title, body) =>
     `<section class="hero"><div class="eyebrow">${e(label)}</div><h1>${e(title)}</h1><p>${e(body)}</p></section>`;
   const countLabel = (n, one, many) => n + " " + (n === 1 ? one : many);

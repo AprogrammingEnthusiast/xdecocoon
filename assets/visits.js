@@ -86,8 +86,10 @@
       send({entry:entry(),channel:source(),action}).then(accepted=>{if(!accepted)sent.delete(action)});
     });
   }
-  let panel,back;
+  let panel,back,placement;
   function close(){
+    placement?.abort();
+    placement=null;
     panel?.remove();
     panel=null;
     if(back?.isConnected)back.focus({preventScroll:true});
@@ -124,8 +126,29 @@
     current.hidden=true;
     function show(){
       if(panel!==current)return;
-      current.hidden=false;
-      if(manual)buttons.querySelector("button")?.focus();
+      if(manual){
+        current.hidden=false;
+        buttons.querySelector("button")?.focus();
+        return;
+      }
+      // Leave the first screen clear on short phones. No interaction is sent
+      // or saved while deciding when the optional prompt fits.
+      placement=new AbortController();
+      const opts={passive:true,signal:placement.signal};
+      function place(){
+        const input=document.activeElement;
+        const editing=input?.matches("input,textarea,select")||input?.isContentEditable;
+        const firstScreen=innerHeight<=680 && scrollY<Math.min(240,innerHeight*.38)
+          && scrollY+innerHeight+8<document.documentElement.scrollHeight;
+        const hide=!!(editing||firstScreen||innerHeight<300);
+        if(current.hidden!==hide)current.hidden=hide;
+      }
+      // Only viewport changes and keyboard focus affect placement.
+      window.addEventListener("resize",place,opts);
+      window.addEventListener("scroll",place,opts);
+      document.addEventListener("focusin",place,opts);
+      document.addEventListener("focusout",()=>queueMicrotask(place),opts);
+      place();
     }
     style.addEventListener("load",show);
     style.addEventListener("error",show);

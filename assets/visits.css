@@ -1,4 +1,5 @@
 :host{display:block;position:fixed;z-index:48;inset:auto auto max(14px,env(safe-area-inset-bottom)) max(14px,calc(50% - 365px));width:min(730px,100% - 28px);color-scheme:light dark}
+:host([hidden]){display:none!important}
 *{box-sizing:border-box}
 div{background:#fff;color:#18263b;box-shadow:0 8px 36px #12264421;display:flex;align-items:center;gap:14px;border:1px solid #cedce9;border-radius:15px;padding:14px 17px;font:14px/1.55 system-ui,sans-serif}
 p{margin:0;flex:1;overflow-wrap:anywhere}
