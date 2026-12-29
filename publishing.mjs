@@ -131,12 +131,15 @@ export function excerpt(value, max) {
 
 // Never interrupt a reading title just to fit our brand. This is a budget
 // for optional suffixes, not a prediction of any search result's width.
-export function articleName(heading, credit, brand) {
+export function articleName(heading, credit, brand, summaryLabel = "") {
   const room = s => Array.from(s.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu, "xx")).length <= 82;
   const withName = !credit || heading.includes(credit) ? heading : heading + " · " + credit;
   const title = room(withName) ? withName : heading;
   const branded = title + " | " + brand;
-  return room(branded) ? branded : title;
+  if (room(branded)) return branded;
+  // A long source title can crowd out both localized brands. Tell the reader
+  // what is available in this language without inventing a translated title.
+  return summaryLabel ? heading + " · " + summaryLabel : title;
 }
 
 export function readerCopy(a, en) {
@@ -149,8 +152,12 @@ export function readerCopy(a, en) {
   const translation = label && label[0] === target &&
     digest(a.handle.toLowerCase() + "\n" + a.title).slice(0, 20) === label[1]
       ? label[2] : "";
+  const sourceInHan = /\p{Script=Han}/u.test(a.title);
+  const summaryLabel = approved || translation || (sourceInHan !== en) ? ""
+    : en ? (a.summaryEn ? "English summary" : "") : (a.summary ? "中文摘要" : "");
   return {
     heading: pair ? pair[en ? "en" : "zh"] : localized ? copy[2] : translation || a.title,
+    summaryLabel,
     originalLanguage: pair ? pair.originalLanguage : (localized || translation) ? (en ? "zh-CN" : "en") : "",
     note: approved ? copy[en ? 4 : 3] || "" : "",
     byline: a.handle.toLowerCase() === "thedankoe" && approved ? "Dan Koe" : a.name,

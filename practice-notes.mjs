@@ -1,5 +1,6 @@
 import { agentExample } from "./agent-examples.mjs";
 import { feedbackExample } from "./feedback-examples.mjs";
+import { ageCSV, agePath } from "./age-study.mjs";
 
 // Keep editorial exercises separate from the bylines and statements of X authors.
 // Only public counts from a completed window may appear in the review example.
@@ -20,6 +21,33 @@ export function practiceNote(slug, { t, e, base, report, site, sources, xurl }) 
         <p class="practice-refs"><strong>${t("查阅依据", "References")}</strong> ${links.join(" · ")}</p></section>`,
       schema: { isBasedOn },
     };
+  }
+  if (slug === "how-to-use-github") {
+    const repository = "https://github.com/AprogrammingEnthusiast/xdecocoon";
+    const file = repository + "/blob/3fe30dea6fd679e501bc48b21e58d980a4fa61a4/research/2026-12-29-age.csv";
+    return section(
+      t("下载练习", "Try a download"),
+      t("下载 478 篇长文的表格，用两行数据验算", "Download a 478-entry CSV and check two rows"),
+      `<p><a href="${file}">${t("在 GitHub 打开示例 CSV", "Open the example CSV on GitHub")} ↗</a> · <a download href="${e(site + ageCSV)}">${t("直接下载本站副本", "Download the archive copy")}</a></p>` +
+      paragraph(
+        "两处文件名不同，表格内容相同。用电子表格打开，分隔符选逗号。首列是 entry，末列是 net_bookmarks。表头下方有 478 行数据。先找到编号 1 和 4，用 12 月 29 日的收藏数减去 25 日的收藏数。",
+        "The two copies have different filenames and the same contents. Open either in a spreadsheet with comma separation. Look for entry in the first column and net_bookmarks in the last. Below the header are 478 rows. Find entries 1 and 4 and subtract December 25 bookmarks from December 29 bookmarks."
+      ) +
+      `<details class="answer"><summary>${t("核对这两行的答案", "Check the two answers")}</summary>` +
+      table(t("2026 年 12 月的收藏数 · 北京时间", "Bookmark counts in December 2026 · UTC+8"),
+        [t("编号", "Entry"), t("25 日", "Dec 25"), t("29 日", "Dec 29"), t("净变化", "Change")],
+        [["1", "1,479,764", "1,484,724", "+4,960"], ["4", "117,432", "117,293", "−139"]]) +
+      paragraph(
+        "编号 4 是第 4 条数据，算上表头在工作表第 5 行。保持原排序时，在空白单元格输入 =H5-D5 得到 −139。若显示正数，检查是否减反了。",
+        "Entry 4 sits in spreadsheet row 5 because the header occupies row 1. With the original order intact, enter =H5-D5 in a blank cell. The result is −139. A positive value suggests you reversed the subtraction."
+      ) + "</details>" +
+      `<p><a href="${e(base + agePath)}">${t("在五日研究里查看样本范围和指标定义", "See how the five-day study selected and measured the sample")}</a></p>`,
+      [
+        [t("GitHub 下载说明", "GitHub download instructions"), "https://docs.github.com/en/repositories/working-with-files/using-files/downloading-files-from-github"],
+        [t("GitHub 文件固定链接", "GitHub file permalinks"), "https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files"],
+        [t("练习数据的固定版本", "Fixed version of the practice data"), file, "DigitalDocument"],
+      ],
+    );
   }
   if (slug === "git-vs-github") {
     const changed = t("有", "Diff");

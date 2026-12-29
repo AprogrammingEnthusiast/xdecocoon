@@ -10,6 +10,49 @@ const t = (_, en) => en;
 const e = String;
 const note = (key, lang = t) => practiceNote(key,{ t:lang, e, base:archive, site:archive });
 
+test("The GitHub download exercise uses the published CSV, including a negative change", () => {
+  const raw = readFileSync(new URL("./research/2026-12-29-age.csv", import.meta.url), "utf8");
+  const [header, ...rows] = raw.trim().split(/\r?\n/).map(line => line.split(","));
+  assert.equal(rows.length, 478);
+  for (const language of [t, zh => zh]) {
+    const card = note("how-to-use-github", language);
+    assert.ok(card, "the file guide needs a worked example");
+    const links = card.schema.isBasedOn.map(ref => ref.url);
+    assert.ok(links.some(url => /^https:\/\/github\.com\/AprogrammingEnthusiast\/xdecocoon\/blob\/[0-9a-f]{40}\/research\/2026-12-29-age\.csv$/.test(url)));
+    assert.ok(links.every(url => card.html.includes('href="' + url + '"')));
+    assert.ok(card.html.includes('download href="' + archive + 'data/2026-12-25-to-29-age.csv"'));
+    const sample = [...card.html.matchAll(/<th scope="row">(\d+)<\/th><td>([\d,]+)<\/td><td>([\d,]+)<\/td><td>([+−\d,]+)<\/td>/g)];
+    assert.ok(sample.length >= 2);
+    const signs = new Set();
+    for (const [,id,start,end,gain] of sample) {
+      const row = rows.find(line => line[0] === id);
+      const number = key => Number(row[header.indexOf(key)]);
+      const change = number("bookmarks_20261229") - number("bookmarks_20261225");
+      assert.equal(start, number("bookmarks_20261225").toLocaleString("en-US"));
+      assert.equal(end, number("bookmarks_20261229").toLocaleString("en-US"));
+      assert.equal(gain, (change < 0 ? "−" : "+") + Math.abs(change).toLocaleString("en-US"));
+      signs.add(Math.sign(change));
+    }
+    assert.ok(signs.has(-1) && signs.has(1));
+  }
+});
+
+test("A reader can move between downloading and collaboration without reviving withdrawn X links", () => {
+  const id = "2113525221374488901";
+  for (const language of [t, zh => zh]) {
+    const guideSet = handle => readingGuides(handle ? new Map([[id,{id,handle}]]) : new Map(), language);
+    for (const [handle, expected] of [["goan999999",1],["someone_else",0],[null,0]]) {
+      const list = guideSet(handle);
+      const file = list.find(g => g.slug === "how-to-use-github");
+      assert.ok(file, "missing download guide");
+      assert.equal(file.sources.filter(x => x.article.id === id).length,expected);
+      const git = list.find(g => g.slug === "git-vs-github");
+      assert.ok(file.related.some(link => link.path === git.path));
+      assert.ok(git.related.some(link => link.path === file.path));
+    }
+  }
+});
+
 test("The two independent practice rounds reproduce the dated CSV counts and changes", () => {
   const raw=readFileSync(new URL("./research/2026-12-29-age.csv",import.meta.url),"utf8");
   const rows=raw.trim().split("\n").slice(1).map(line=>line.split(","));
@@ -48,6 +91,17 @@ test("Service projection and article links require the same publicly available o
     assert.equal(exercise.schema.isBasedOn[0].url,xurl(map.get(id)));
     assert.match(exercise.html,/\$120,000 a month/);
     assert.match(exercise.html,/\$100,000/);
+  }
+});
+
+test("Garry Tan’s harness article only contributes a source when its byline matches", () => {
+  const id = "2042925773300908103";
+  for (const lang of [t, x => x]) {
+    const sources = handle => readingGuides(new Map([[id, {id,handle}]]),lang)
+      .find(g=>g.slug==="agent-harness").sources;
+    assert.deepEqual(sources("other"),[]);
+    assert.equal(sources("GarryTan").length,1);
+    assert.match(sources("garrytan")[0].why,/Markdown/);
   }
 });
 

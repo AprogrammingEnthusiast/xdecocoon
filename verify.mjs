@@ -238,6 +238,13 @@ for (const file of files) {
   }
   nav.set(url, dests);
   const entity = data.mainEntity;
+  if (key.startsWith("guides/") && key !== "guides/") {
+    const home = root + (en ? "en/" : "");
+    const trail = data.breadcrumb.itemListElement;
+    assert.deepEqual(trail.map(part => part.item), [home, home + "guides/", url], url);
+    const pathNav = html.match(/<nav class="crumb"[^>]*>(.*?)<\/nav>/s)?.[1];
+    assert.ok(pathNav?.includes('href="' + home + 'guides/"'), url);
+  }
   if (key.startsWith("articles/")) {
     const source = data.isBasedOn;
     assert.equal(data["@type"], "WebPage");
@@ -320,6 +327,15 @@ for (const file of files) {
     const targets = new Set(entity.itemListElement.map(g => g.url));
     assert.equal(targets.size, entity.numberOfItems);
     const prefix = root + (en ? "en/" : "") + "guides/";
+    const groups = [...html.matchAll(/<section id="([a-z-]+)"[^>]*>[\s\S]*?<ul class="reading-index">([\s\S]*?)<\/ul>/g)];
+    assert.ok(groups.length > 1, "guide topics need direct destinations");
+    const rendered = groups.flatMap(([, id, group]) => {
+      assert(html.includes('href="#' + id + '"'), id);
+      const links = [...group.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]);
+      assert.ok(links.length, id);
+      return links;
+    });
+    assert.deepEqual(rendered, entity.itemListElement.map(g => g.url), url);
     assert(targets.has(prefix + "find-x-articles/"));
     for (const target of urls) {
       if (target.startsWith(prefix) && target !== prefix) {
@@ -706,6 +722,11 @@ for (const [url, { topics, suggestions }] of articleLinks) {
 // Recompute the guide's example from the published card order and bylines.
 for (const prefix of ["", "en/"]) {
   const size = [...read(prefix + "index.html").matchAll(/<article class="card">/g)].length;
+  for (const slug of ["how-to-use-github", "claude-code-skills", "how-long-to-form-a-habit", "tim-denning-38-dan-koe-30"]) {
+    const guide = root + prefix + "guides/" + slug + "/";
+    assert(nav.get(root + prefix).has(guide), "No link from the localized archive to " + guide);
+  }
+  assert(nav.get(root + prefix + "research/do-older-x-articles-gain-bookmarks/").has(root + prefix + "guides/how-to-use-github/"));
   const distinct = new Set(), extras = [];
   for (const [i, id] of ids.entries()) {
     const link = root + prefix + "articles/" + id + "/";

@@ -1107,14 +1107,14 @@ html:lang(zh-CN) .source-lead h1 {
   padding: clamp(20px, 3vw, 30px);
   overflow-wrap: anywhere;
 }
-.reading-index h2, .guide-sources h3 {
+.reading-index h3, .guide-sources h3 {
   font-size: clamp(18px, 2.3vw, 21px);
   line-height: 1.4;
   margin: 10px 0;
   text-wrap: pretty;
 }
 .reading-index li { position: relative; }
-.reading-index h2 a::after {
+.reading-index h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1123,7 +1123,7 @@ html:lang(zh-CN) .source-lead h1 {
 .reading-index li:hover, .reading-index li:focus-within {
   border-color: var(--accent);
 }
-.reading-index h2 a, .guide-sources h3 a {
+.reading-index h3 a, .guide-sources h3 a {
   display: block;
   color: var(--ink);
 }

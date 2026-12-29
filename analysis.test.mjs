@@ -770,6 +770,23 @@ test("Bilingual source articles and fictional stories keep their correct provena
   }
 });
 
+test("A new long article without a reviewed translation still has distinct search titles", () => {
+  for (const [title, en, suffix] of [
+    ["微信小游戏的收入怎么算，怎样从七天广告收入和累计收入中分辨出统计区间与应用商店的手续费",true,"English summary"],
+    ["A step-by-step guide to measuring the accuracy of a shared archive over several consecutive weeks",false,"中文摘要"],
+  ]) {
+    const row = {id:"unreviewed",handle:"demo",title,summary:"这是中文摘要。",summaryEn:"An English summary."};
+    const titleIn = (a, en) => {
+      const copy = publication.readerCopy(a,en);
+      assert.equal(copy.heading,title);
+      return publication.articleName(copy.heading,"@demo",en ? "xdeCocoon" : "X破茧",copy.summaryLabel);
+    };
+    assert.equal(titleIn(row,!en),title);
+    assert.equal(titleIn(row,en),title + " · " + suffix);
+    if (en) assert.doesNotMatch(titleIn({...row,summaryEn:""},en),/English summary/);
+  }
+});
+
 test("Article metadata keeps the complete reading title before any attribution or brand suffix", () => {
   const heading = "Using a Shared Project Board to Check Whether a Coding Agent Completed the Right Task";
   const name = publication.articleName(heading,"@demo","xdeCocoon");

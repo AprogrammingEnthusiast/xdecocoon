@@ -88,6 +88,38 @@ export const readingPaths = [
     ]
   },
   {
+    slug: "how-to-use-github", search: "GitHub", topic: "编程",
+    category: ["工具入门", "Getting started"],
+    title: ["GitHub 怎么下载单个文件、安装包和源码？", "How to download a file, app or source code from GitHub"],
+    answer: [
+      "只要一份表格，点开文件后用右上角的下载按钮。想装软件，先看 README 指向哪个发行版本和安装包。想读整个项目的代码，在仓库首页选 Code → Download ZIP。",
+      "For one file, open it and use the download button above its contents. For an app, follow the README to an installer under Releases. For the whole source tree, choose Code → Download ZIP on the repository page."
+    ],
+    prompt: ["朋友只发来一个仓库链接，该点哪里？", "A friend sent a repository link. Where do you click?"],
+    steps: [
+      [["拿到一个文件", "Get a single file"], [
+        "点进文件夹，再点文件名。看到内容预览后，找文件栏右上角的向下箭头。如果保存后打开的是带导航栏的网页，回到文件预览，用文件栏的下载按钮重新保存。",
+        "Open the folder, then the filename. Look for the down arrow above the file preview. If your saved copy opens as a web page with GitHub navigation, return to the preview and use the file’s own download button."
+      ]],
+      [["找能安装的版本", "Find the build for your device"], [
+        "先读项目主页的安装说明。若作者提供发行版，打开 Releases，展开对应版本的 Assets，核对系统和处理器。看到的如果只有 Source code 压缩包，先查作者是否另有安装说明。网页版工具可能直接给出访问地址。",
+        "Check the installation instructions first. If the project publishes releases, open Releases, expand Assets for the version you need and match your operating system and processor. If only Source code archives appear, look for separate instructions. A web app may just have a link."
+      ]],
+      [["保留整个项目", "Keep a project snapshot"], [
+        "仓库首页左上方确认分支，再用 Code → Download ZIP。解压后可以读到这一版的文件。需要持续拉取更新或协作时，再看下方的 Git 提交与推送练习。",
+        "Check the selected branch on the repository page, then choose Code → Download ZIP. Extract the archive to read the files at that point in time. To pull future updates and contribute changes, try the Git collaboration exercise linked below."
+      ]],
+    ],
+    takeaway: [
+      "需要和同伴核对同一份数据时，在 GitHub 文件页按 Y，再复制地址。这样即使默认分支更新，对方打开的仍是这一版。",
+      "To share the exact version you used, press Y on the GitHub file page and copy the resulting link. It will still point to that version when the default branch changes."
+    ],
+    sources: [
+      ["2113525221374488901", "从第 3、4 节找出你需要的是网页、安装包还是项目文件。第 5 节介绍怎样记录试用结果。", "Sections 3 and 4 distinguish a web app, an installer and project files. Section 5 suggests what to record after a trial. The original is in Chinese."],
+      ["2074744543170469894", "想把修改送回项目时，接着读第 6 至 8 节中的提交、分支和协作流程。", "For changes you want to send back, read sections 6–8 on commits, branches and collaboration. The original is in Chinese."],
+    ],
+  },
+  {
     slug: "git-vs-github", search: "GitHub", topic: "编程",
     category: ["开发入门", "Getting started"],
     title: ["Git 和 GitHub 有什么区别？从第一次提交到 Pull Request", "Git vs GitHub explained with your first pull request"],
@@ -230,6 +262,7 @@ export const readingPaths = [
     takeaway: ["检查运行记录时找三件事。哪一步失败，哪份结果已经保存，下一次准备处理哪个编号。这三项能帮助你决定要改工具、状态记录还是验收条件。", "A useful trace shows the failed step, the persisted results and the next ID to attempt. Those facts help locate the fix in a tool, a state transition or a check."],
     sources: [
       ["2041146899319971922", "用作者的组件清单定位工具、状态和错误处理。", "Locate tools, state and error handling on the author’s component map."],
+      ["2042925773300908103", "看 Garry Tan 如何把可重复的判断步骤写进 Markdown，再找出哪些工作留给运行环境。", "See which decisions Garry Tan writes down in a Markdown skill and which jobs remain in the runtime."],
       ["2053231239721885918", "看 Addy Osmani 怎样把反复发生的错误变成可以验证的规则。", "See how Addy Osmani turns recurring errors into checks that can be run again."],
       ["2042978500567609738", "换一个角度，想想更换运行环境以后，哪些记忆和状态还能带走。", "Consider which memories and records would remain accessible if you changed runtimes."],
       ["2033993454653743191", "用会议准备的例子区分持续有效的指令、临时记录和工具调用。", "In the meeting preparation example, separate standing instructions, temporary notes and calls to tools."]

@@ -85,7 +85,8 @@ export function publishAge({
     </section>
     <section id="citation" class="reading"><h2>${t("数据与引用","Data and citation")}</h2>
     <p>${t("引用时请注明 X破茧、本页链接、2026 年 12 月 25 日至 29 日和所用分组。CSV 可用于复算和引用，保留行号、作者组、发布时间距期末的天数及公开计数。原文和图片权利归各自权利人。","Credit xdeCocoon, link here and specify the Dec 25–29, 2026 window and cohort. The CSV supports verification and citation. It contains row and writer group numbers, ages in days and public counts. Original texts and images belong to their respective owners.")}</p>
-    <p>${t("数据版本","Data version")} · ${version.slice(0,16)}</p></section>
+    <p>${t("数据版本","Data version")} · ${version.slice(0,16)}</p>
+    <p>${sectionLink("guides/how-to-use-github/#checks",t("在 GitHub 下载这份表格，核对第 1 和第 4 条数据","Download this table from GitHub and check entries 1 and 4"))}</p></section>
     <nav class="jump">${sectionLink("trends/",t("当日收藏变化","Daily changes"))}${sectionLink(ratesPath,t("每千次曝光收藏数","Bookmarks per 1,000 views"))}</nav>`;
   page(agePath, title + " | " + idName, intro, begin + examples + limits + method, {
     "@type":"WebPage",

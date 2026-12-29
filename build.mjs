@@ -350,6 +350,7 @@ for (const en of [false, true]) {
     t("每千次曝光收藏数", "Bookmarks per 1,000 views"));
   const paths = readingGuides(byId, t);
   const guidesLabel = t("专题导读", "Reading guides");
+  const guideParent = { name: guidesLabel, item: base + guideIndex };
   const guidesFor = (items) => {
     if (!items.length) return "";
     const links = items.map(g => sectionLink(g.path, g.title)).join("");
@@ -438,6 +439,7 @@ for (const en of [false, true]) {
     ]
       .map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`)
       .join("");
+    const nestedGuide = path.startsWith(guideIndex) && path !== guideIndex;
     const structure = {
       "@context": "https://schema.org",
       "@id": url + "#webpage",
@@ -478,7 +480,9 @@ for (const en of [false, true]) {
               "@type": "BreadcrumbList",
               itemListElement: [
                 { "@type": "ListItem", position: 1, name: archive, item: base },
-                { "@type": "ListItem", position: 2, name: crumb, item: url },
+                ...(nestedGuide
+                  ? [{ "@type": "ListItem", position: 2, ...guideParent }] : []),
+                { "@type": "ListItem", position: nestedGuide ? 3 : 2, name: crumb, item: url },
               ],
             },
           }
@@ -544,8 +548,8 @@ ${main}
       })),
     },
   });
-  const crumbFor = (label) =>
-    `<nav class="crumb" aria-label="${t("当前位置", "Breadcrumb")}">${top}<span aria-hidden="true">/</span>${e(label)}</nav>`;
+  const crumbFor = (label, parent = "") =>
+    `<nav class="crumb" aria-label="${t("当前位置", "Breadcrumb")}">${top}<span aria-hidden="true">/</span>${parent === guideIndex ? sectionLink(parent, guidesLabel) + '<span aria-hidden="true">/</span>' : ""}${e(label)}</nav>`;
   const hero = (label, title, body) =>
     `<section class="hero"><div class="eyebrow">${e(label)}</div><h1>${e(title)}</h1><p>${e(body)}</p></section>`;
   const countLabel = (n, one, many) => n + " " + (n === 1 ? one : many);
@@ -697,7 +701,8 @@ ${main}
         `<div class="line"><h2>${t("按收藏数排序", "Most bookmarked")}</h2><small>${range}</small></div>` +
         (i === 0 ? jumps : "") +
         cards(segment, true) +
-        pager;
+        pager +
+        (!prefix && !i ? featured : "");
       const json = collection(segment, post, displayTitle);
       if (about) json.about = about;
       // A suggested reading is separate from the entries classified under this topic.
@@ -735,6 +740,13 @@ ${main}
     "X破茧 xdeCocoon | X 长文行业与作者索引",
     "xdeCocoon | X Article Archive by Author and Industry",
   );
+  const featured = `<nav class="guide-sections" aria-label="${guidesLabel}">
+    <strong>${guidesLabel}</strong>
+    ${sectionLink("guides/how-to-use-github/", t("GitHub 文件下载", "Download files from GitHub"))}
+    ${sectionLink("guides/claude-code-skills/", t("写一个 Claude Code 技能", "Write a Claude Code skill"))}
+    ${sectionLink("guides/how-long-to-form-a-habit/", t("养成习惯要多久？", "How long does a habit take?"))}
+    ${sectionLink("guides/tim-denning-38-dan-koe-30/", t("Tim Denning 与 Dan Koe 的职业建议", "Career advice from Tim Denning and Dan Koe"))}
+  </nav>`;
   publishList(
     "",
     title,
@@ -1171,7 +1183,7 @@ ${main}
     const credit = copy.note && copy.byline && !(en && /\p{Script=Han}/u.test(copy.byline))
       ? copy.byline
       : "@" + a.handle;
-    let title = articleName(copy.heading, credit, idName);
+    let title = articleName(copy.heading, credit, idName, copy.summaryLabel);
     if (descriptors.has(title.toLowerCase())) {
       title = copy.heading + " · @" + a.handle + " · " + a.date;
       if (descriptors.has(title.toLowerCase())) title += " · " + a.id;

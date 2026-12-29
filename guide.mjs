@@ -11,7 +11,8 @@ const followUps = {
   "claude-code-vs-codex": ["claude-code-review", "git-vs-github"],
   "claude-code-review": ["claude-code-best-practices", "claude-code-vs-codex"],
   "claude-code-best-practices": ["claude-code-review", "claude-code-skills"],
-  "git-vs-github": ["claude-code-review"],
+  "git-vs-github": ["how-to-use-github", "claude-code-review"],
+  "how-to-use-github": ["git-vs-github"],
   "tim-denning-38-dan-koe-30": ["dan-koe-one-day"],
   "how-long-to-form-a-habit": ["remember-what-you-read", "learning-by-doing"],
   "remember-what-you-read": ["learning-by-doing", "obsidian-claude"],
@@ -281,7 +282,7 @@ export function publishGuide({
     example,
   );
   const content =
-    crumbFor(name) +
+    crumbFor(name, guideIndex) +
     hero(idName + " · " + t("使用指南", "Guide"), title, answer) +
     items.join("") +
     '<aside class="context">' +
@@ -325,7 +326,7 @@ export function publishReadingGuides({
   idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
 }) {
   const name = t("专题导读", "Reading guides");
-  const title = t("从一个问题开始读 X 长文", "Explore X Articles through worked examples");
+  const title = t("从 X 长文中学编程、练习阅读和探索职业选择", "X Article guides for coding, learning and career decisions");
   const answer = t(
     "从编程、学习或职业选择中的一个具体问题出发。先试一个例子，再回到原文，比较不同作者的经验和判断。",
     "Start with a practical question about coding, learning or work. Try a short exercise, then compare the original writers’ reasoning on X.",
@@ -336,13 +337,26 @@ export function publishReadingGuides({
     title: t("怎么看 X 长文的收藏排行和增长趋势？", "How to find the most bookmarked X Articles by topic"),
     prompt: t("用真实数据读懂两种榜单", "Compare two rankings using real data"),
   }];
-  const directory = entries.map(g =>
-    `<li><span class="eyebrow">${e(g.category)}</span><h2>${sectionLink(g.path, g.title)}</h2><p>${e(g.prompt)}</p></li>`
+  const areas = [
+    ["start", t("查找与下载", "Finding resources"), [undefined, "编程"]],
+    ["learn", t("学习与记忆", "Learning and memory"), ["学习方法", "心理学", "知识库"]],
+    ["work", t("工作与选择", "Career decisions"), ["个人成长", "独立创业"]],
+    ["agents", t("AI 编程", "Coding with AI"), ["软件开发", "人工智能", "多智能体系统开发", "自动化工具"]],
+  ].map(([id, label, topics]) => ({id, label, entries: entries.filter(g => topics.includes(g.topic))}))
+    .filter(group => group.entries.length);
+  const ordered = areas.flatMap(group => group.entries);
+  if (ordered.length !== entries.length || new Set(ordered).size !== entries.length)
+    throw Error("Each guide needs one directory section");
+  const menu = `<nav class="guide-sections" aria-label="${t("导读分组","Guide topics")}">${areas.map(group =>
+    `<a href="#${group.id}">${e(group.label)} · ${group.entries.length}</a>`).join("")}</nav>`;
+  const directory = areas.map(group =>
+    `<section id="${group.id}"><h2>${e(group.label)}</h2><ul class="reading-index">${group.entries.map(g =>
+      `<li><span class="eyebrow">${e(g.category)}</span><h3>${sectionLink(g.path, g.title)}</h3><p>${e(g.prompt)}</p></li>`
+    ).join("")}</ul></section>`
   ).join("");
   page(guideIndex, name + " · " + title + " | " + idName, answer,
-    crumbFor(name) + hero(idName + " · " + name, title, answer) +
-      `<ul class="reading-index">${directory}</ul>`,
-    collection(entries, g => g.path, g => g.title), null, name);
+    crumbFor(name) + hero(idName + " · " + name, title, answer) + menu + directory,
+    collection(ordered, g => g.path, g => g.title), null, name);
 
   for (const g of paths) {
     const url = base + g.path;
@@ -368,7 +382,7 @@ export function publishReadingGuides({
       `<a href="${e(live + "#q=" + encodeURIComponent(g.search))}">${t("在主站搜索", "Search the collection")} · ${e(g.search)} ↗</a>`,
     ];
     const date = "2026-12-29";
-    const body = crumbFor(g.category) +
+    const body = crumbFor(g.category, guideIndex) +
       `<article class="reading-guide">${hero(idName + " · " + g.category, g.title, g.answer)}
       <div class="guide-credit">${sectionLink(guideIndex, name)} · ${e(idName)} · <time datetime="${date}">${date}</time></div>
       ${jump}${detail?.setup || ""}
