@@ -1,4 +1,5 @@
 import { readingNotes } from "./reading-notes.mjs";
+import { readLink, reference, identify } from "./cite.mjs";
 import assert from "node:assert/strict";
 import { digest } from "./publishing.mjs";
 import { feedLimit } from "./feed.mjs";
@@ -38,6 +39,7 @@ const resourcePaths = {
   guide: "guides/find-x-articles/",
   "reading-guides": "guides/",
   "advanced-search": "tools/x-advanced-search/",
+  cite: "tools/cite-x-post/",
   "bookmark-rates": "research/bookmarks-per-1000-views/",
   "study-article-age": "research/do-older-x-articles-gain-bookmarks/",
   "study-2026-12-26": "research/2026-12-26/",
@@ -251,6 +253,19 @@ for (const file of files) {
   }
   if (key.startsWith("articles/")) {
     const source = data.isBasedOn;
+    const refs=JSON.parse(single(/<script id="cite-data" type="application\/json">([\s\S]+?)<\/script>/g));
+    assert.equal(refs.length,1);
+    const entry=identify(refs,readLink(source.url));
+    assert.equal(entry.url,source.url);
+    assert.equal(entry.title,source.name.replace(/\s+/gu," ").trim());
+    assert(html.includes('<details id="cite"'));
+    const plain=single(/<p id="cite-original" dir="auto">([^<]+)<\/p>/g);
+    const quoted=reference(entry,en).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+    assert.equal(plain,quoted,url);
+    const metrics=single(/<p id="cite-metrics" dir="auto">([^<]+)<\/p>/g);
+    assert(metrics.includes("xdeCocoon")&&metrics.includes("UTC+8")&&metrics.endsWith(url+"#metrics"),url);
+    assert(html.includes('<script type="module" src="'+root+'assets/cite.js"></script>'));
+    assert(html.includes('href="'+root+(en?"en/":"")+'tools/cite-x-post/"'));
     assert.equal(data["@type"], "WebPage");
     assert.equal(source["@type"], "CreativeWork");
     assert.equal(data.citation["@id"], source.url);
@@ -572,6 +587,19 @@ for (const file of files) {
     assert(!html.includes('class="metrics"'));
   } else if (key === "method/") {
     assert.equal(data["@type"], "AboutPage");
+  } else if(key==="tools/cite-x-post/"){
+    const rows=JSON.parse(single(/<script id="cite-data" type="application\/json">([\s\S]+?)<\/script>/g));
+    assert.deepEqual(rows.map(row=>row.id),ids);
+    for(const row of rows){
+      assert(/^\w{1,15}$/.test(row.by) && row.title && row.author && /^\d{4}-\d{2}-\d{2}$/.test(row.day));
+    }
+    assert.equal(data["@type"],"WebPage");
+    assert.equal(entity["@type"],"WebApplication");
+    assert.equal(entity.isAccessibleForFree,true);
+    assert.equal(entity.url,url);
+    assert(html.includes('id="cite-form"')&&html.includes("<noscript>"));
+    assert(read((en?"en/":"")+"index.html").includes('href="'+url+'"'));
+    assert.equal(single(/<script type="module" src="([^"]+)"/g),root+"assets/cite.js");
   } else if (key === "tools/x-advanced-search/") {
     const base = root + (en ? "en/" : "");
     const rows = JSON.parse(single(/<script id="finder-data" type="application\/json">([\s\S]+?)<\/script>/g));

@@ -8,6 +8,12 @@ The static archive displays selected X Articles by industry. It includes summari
 
 [Explore the collection](https://xdecocoon.com/en/) · [Homepage screenshot, December 27, 2026](https://articles.xdecocoon.com/assets/reading-en-20261227.jpg)
 
+## How to cite an X post
+
+Use the [citation generator](https://articles.xdecocoon.com/en/tools/cite-x-post/) or [中文引用工具](https://articles.xdecocoon.com/tools/cite-x-post/). The browser matches links against an embedded list of public articles. It keeps status and article IDs separate, uses the original title and public display name, and drops tracking parameters. Links outside the archive need details from the reader. The generator does not fetch private or deleted content.
+
+Each bilingual article page offers separate references to the original post and to xdeCocoon’s dated observations. Keep the values and sample time when quoting a changing metric. Download a RIS or CSL-JSON record of the original for [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats). Check the author, publication date and item type before applying a citation style.
+
 ## Optional return analytics
 
 Readers choose whether to participate in first-party return analytics. The footer links to [preferences and deletion](https://xdecocoon.com/privacy.html#en). The browser sends only a channel category, landing-page type and action label after opt-in. No account, article identifier or search term is sent to the analytics endpoint. The public archive contains no visitor records. Keep `assets/visits.js` and `assets/visits.css` identical to their counterparts on the main site.

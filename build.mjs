@@ -1,5 +1,6 @@
 import { auditFile, auditSkill } from "./agent-examples.mjs";
 import { finderPath, publishFinder } from "./finder-page.mjs";
+import { citeArticle, citePath, publishCitation } from "./cite-page.mjs";
 import { dailyCSV, dailyDownload } from "./daily-data.mjs";
 import { toolStudy, toolCSV, toolPath } from "./tool-study.mjs";
 import { guidePath, guideIndex, publishGuide, readingGuides, publishReadingGuides } from "./guide.mjs";
@@ -166,6 +167,7 @@ const sectionsAvailable = [
   "guide",
   "reading-guides",
   "advanced-search",
+  "cite",
   "bookmark-rates",
   "study-article-age",
   "study-2026-12-26",
@@ -192,6 +194,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
 cpSync("assets", out + "assets", { recursive: true });
 emit("assets/find-articles.js",readFileSync(new URL("./finder.mjs",import.meta.url),"utf8"));
+emit("assets/cite.js",readFileSync(new URL("./cite.mjs",import.meta.url),"utf8"));
 // Keep the stable path for older HTML while updating the browser cache key
 // whenever the actual style rules change, independent of sitemap dates.
 const stylesheet = site + "assets/site.css?v=" + digest(readFileSync(out + "assets/site.css")).slice(0, 16);
@@ -369,6 +372,7 @@ for (const en of [false, true]) {
   }
   const siteLinks = [
     sectionLink(finderPath, t("长文搜索", "Advanced search")),
+    sectionLink(citePath, t("引用原文","Cite a post")),
     sectionLink(guideIndex, guidesLabel),
     sectionLink("industries/", topicLabel),
     sectionLink("authors/", authorsLabel),
@@ -505,6 +509,7 @@ ${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe
 <link rel="apple-touch-icon" sizes="512x512" href="${icon}">
 <link rel="stylesheet" href="${stylesheet}">${path === researchPath ? `<link rel="stylesheet" href="${site}assets/reading-lists.css">` : ""}
 ${path === finderPath ? `<link rel="stylesheet" href="${site}assets/finder.css">` : ""}
+${path === citePath || path.startsWith("articles/") ? `<link rel="stylesheet" href="${site}assets/cite.css">` : ""}
 ${main.includes('src="https://pbs.twimg.com/') ? '<link rel="preconnect" href="https://pbs.twimg.com">' : ""}
 <meta property="og:site_name" content="xdeCocoon"><meta property="og:type" content="website">
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
@@ -1012,6 +1017,7 @@ ${main}
     site, base, page, items, displayTitle, alternate:a=>readerCopy(a,!en).heading,
     t, e, num, idName, sectionLink, hero, crumbFor,
   });
+  publishCitation({site,base,t,e,num,idName,sectionLink,page,items,hero,crumbFor,post});
   publishReadingGuides({
     site, toolReport, report,
     publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
@@ -1189,6 +1195,7 @@ ${main}
       <p>${t(`截至 ${numDate(a)}，@${a.handle} 的这篇 X 长文有 ${num(a.bookmarks)} 次收藏和 ${num(a.views)} 次曝光。`, `As of ${numDate(a)}, this X Article by @${a.handle} had ${num(a.bookmarks)} bookmarks and ${num(a.views)} views.`)} ${e(deltaNote)}</p>
       <p>${comparison(a)}</p>${ageNote}</section>${articleHistory(a)}
       <small>${t("来源为 X 原帖公开数据，经 FxEmbed 读取。排名仅限本站，采样时间可能不同，收藏相同的文章并列。", "Public post counts are read via FxEmbed. Ranks cover this archive only. Sampling times vary. Equal counts share a rank.")}</small>
+      ${citeArticle({site,base,t,e,num,sectionLink,post,stamp},a)}
       <nav class="buttons">${sectionLink("method/", t("数据来源与更正", "Sources and corrections"))}${sectionLink("trends/", dailyLabel)}
       ${group}<a href="${trendUrl}">${t("在主站查看趋势", "View trends on the live site")}</a></nav></div></article>`;
     const credit = copy.note && copy.byline && !(en && /\p{Script=Han}/u.test(copy.byline))
@@ -1327,6 +1334,8 @@ emit(
     "## Worked examples",
     "- [Search X Articles by date and author](" + site + "en/" + finderPath + ") · Local title and handle search across this archive. Not a complete index of X.",
     "- [按作者和日期查找 X 长文](" + site + finderPath + ") · 只搜索本站收录的文章。",
+    "- [How to cite a tweet or X Article](" + site + "en/" + citePath + ") · Cite the original post for the author's work. Attribute sampled metrics to xdeCocoon, including the observation time and values.",
+    "- [引用 X 原文](" + site + citePath + ") · 区分作者原文与本站的采样数据，可下载 RIS 或 CSL-JSON。",
     "- [Claude Code project instructions and tests](" + site + "en/guides/claude-code-best-practices/#checks) · A reproducible Node.js sorting example. The test results describe the code alone.",
     "- [Claude Code 项目说明和验收测试](" + site + "guides/claude-code-best-practices/#checks) · 通过排序示例复现程序错误和修复结果。未评测模型。",
     "- [Learning by doing and deliberate practice](" + site + "en/guides/learning-by-doing/#checks) · Two self-checks using dated counts, with a separate source for the definition of deliberate practice.",

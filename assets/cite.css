@@ -1,0 +1,59 @@
+.cite-box,.cite-tool,.cite-help {
+  border-radius:18px;
+  background:var(--paper);
+  border:1px solid var(--edge);
+  padding:clamp(18px,3.2vw,32px);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.cite-tool,.cite-help {max-width:960px;margin:0 auto 26px}
+.cite-tool {box-shadow:0 8px 28px #103b6710}
+.cite-box {background:var(--bg);padding:16px 20px;scroll-margin:18px}
+.cite-box summary {cursor:pointer;font-weight:650;color:var(--accent);font-size:16px;line-height:1.6}
+.cite-box[open] summary {padding-bottom:12px}
+.cite-box>a,.cite-actions,.cite-help nav,.cite-entry nav {font-size:14px}
+.cite-help h2,.cite-tool h2 {font-size:clamp(19px,2.7vw,23px);line-height:1.38;letter-spacing:-.022em}
+.cite-help h2:not(:first-child) {margin-top:26px}
+.cite-help p {margin:10px 0 15px;line-height:1.83}
+.cite-example {padding:16px 20px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 10px 10px 0}
+.cite-example p,.cite-entry p {user-select:text}
+.cite-entry {padding:20px 0 16px;border-top:1px solid var(--edge)}
+.cite-entry small {display:block;margin-top:10px;line-height:1.65;color:var(--sub)}
+.cite-tool .cite-entry {padding-bottom:0;margin-top:18px}
+.cite-tool .cite-entry nav {margin-top:12px}
+.detail .copy .cite-entry p,.cite-entry p {font-size:16px;line-height:1.72;margin:12px 0 16px;overflow-wrap:anywhere}
+.cite-tool label {color:var(--ink);font-size:14px;font-weight:650;min-width:0}
+.cite-tool input,.cite-box button,.cite-tool button {
+  color:var(--ink);font:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:10px;
+  min-width:0;max-width:100%;padding:10px 14px;line-height:1.45
+}
+.cite-tool input {font-size:16px;min-height:48px;width:100%;font-weight:400;display:block;box-sizing:border-box}
+.cite-tool input:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.cite-tool input[aria-invalid="true"] {border-color:#bd4641}
+.cite-tool button,.cite-box button {cursor:pointer;font-size:14px;font-weight:650;color:var(--accent);min-height:42px}
+.cite-tool button:hover,.cite-box button:hover {border-color:var(--accent)}
+.cite-tool button[type="submit"],.cite-actions button:first-child {color:white;background:var(--accent);border-color:var(--accent)}
+.cite-tool button[type="submit"]:hover,.cite-actions button:first-child:hover {filter:brightness(.92)}
+.cite-address {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:8px 0 10px}
+.cite-tool button[type="submit"] {min-height:48px;font-size:16px;padding:10px 21px}
+.cite-intro,.cite-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cite-intro {font-size:14px;color:var(--sub);gap:4px 14px}
+#cite-example {padding:2px 0;background:transparent;min-height:36px;border:none;text-decoration:underline;text-underline-offset:4px}
+#cite-message:not(:empty) {margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--tint);font-size:15px;color:var(--ink)}
+#cite-manual {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+#cite-manual label:last-of-type {grid-column:1/-1}
+#cite-manual input {margin-top:5px}
+#cite-manual button {grid-column:1/-1;justify-self:start}
+.cite-actions [role="status"] {color:var(--sub)}
+.cite-tool [hidden],.cite-box [hidden],#cite-manual[hidden]{display:none}
+@media (max-width:640px) {
+  .cite-address,#cite-manual {grid-template-columns:1fr}
+  .cite-tool button[type="submit"] {width:100%}
+  .cite-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cite-actions button{padding:9px 5px}
+  .cite-actions button:first-child,.cite-actions span {grid-column:1/-1}
+  .cite-actions span:empty{display:none}
+  .cite-box {padding:14px}
+  .cite-intro {font-size:13px}
+  .cite-help nav,.cite-entry nav {display:flex;align-items:start;flex-direction:column;gap:10px}
+}
