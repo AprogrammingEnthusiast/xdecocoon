@@ -3,6 +3,10 @@
 // [author, target language, localized title, Chinese note, English note].
 // A "both" entry has titles in both locales and the original language code.
 export const readingNotes = new Map([
+  ["2108490720906793005", ["Sunkeke_AI", "en",
+    "What Would You Do at 20? Justin Sun and Alan Shao on Work, AI and Risk",
+    "这篇对谈整理稿把「黄毛思维」和「Small Ego」放在一起。读到第八节时，可以试着分辨哪些批评只是嘲笑，哪些反馈值得用来修正选择。",
+    "In section eight of this edited conversation, the speakers pair persistence with a willingness to change course. Which comments are ridicule, and which offer a reason to reconsider a decision?"]],
   ["2124087461316005899", ["benshandebiao", "en",
     "One Week of Ad Revenue From a WeChat Game Built With Claude Code",
     "作者展示了两笔广告收入。11 月 13 日至 19 日为 16,090.34 元，开通广告以来累计 16,909.79 元。估算自己做小游戏能留下多少钱，还要单独计算开发时间和工具成本。",

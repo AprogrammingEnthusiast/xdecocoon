@@ -26,6 +26,12 @@ Run `node verify.mjs` after generation. The hourly workflow skips unchanged snap
 
 [订阅最新收录](https://articles.xdecocoon.com/feed.xml) · [New additions in English](https://articles.xdecocoon.com/en/feed.xml)
 
+[按作者和日期搜索长文](https://articles.xdecocoon.com/tools/x-advanced-search/) · [Advanced search for X Articles](https://articles.xdecocoon.com/en/tools/x-advanced-search/)
+
+无需登录即可在浏览器中搜索本站公开的中英文标题和作者账号。日期按原帖发表时间（UTC+8）计算。选择在 X 打开时，只发送页面上列出的查询，最低收藏数与排序仅在本站生效。
+
+Search public titles and handles in this archive without signing in. Both dates include the selected day (UTC+8). Only the displayed query is sent when you open X. Bookmark counts and sort preferences stay local.
+
 两份 Atom 订阅源都按本站收录时间展示最近 50 篇公开长文。每条的固定标识是对应语言的摘要页地址，另附原帖链接。完整索引仍以站点地图为准。
 
 - [怎么找到高收藏的 X 长文](https://articles.xdecocoon.com/guides/find-x-articles/)包括行业搜索、收录时间和净增读数的实际示例。

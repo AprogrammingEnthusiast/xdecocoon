@@ -35,6 +35,7 @@ const resourcePaths = {
   trends: "trends/",
   guide: "guides/find-x-articles/",
   "reading-guides": "guides/",
+  "advanced-search": "tools/x-advanced-search/",
   "bookmark-rates": "research/bookmarks-per-1000-views/",
   "study-article-age": "research/do-older-x-articles-gain-bookmarks/",
   "study-2026-12-26": "research/2026-12-26/",
@@ -568,6 +569,20 @@ for (const file of files) {
     assert(!html.includes('class="metrics"'));
   } else if (key === "method/") {
     assert.equal(data["@type"], "AboutPage");
+  } else if (key === "tools/x-advanced-search/") {
+    const base = root + (en ? "en/" : "");
+    const rows = JSON.parse(single(/<script id="finder-data" type="application\/json">([\s\S]+?)<\/script>/g));
+    assert.deepEqual(rows.map(row=>row.id), ids);
+    assert(rows.every((row,i)=>row.title && /^\w{1,15}$/.test(row.by) &&
+      (!i || row.saves <= rows[i-1].saves)),url);
+    assert.equal(data["@type"],"WebPage");
+    assert.equal(entity["@type"],"WebApplication");
+    assert.equal(entity.isAccessibleForFree,true);
+    assert(html.includes('href="https://help.x.com/en/using-x/x-advanced-search"'));
+    assert(html.includes('href="' + base + "articles/" + ids[0] + '/"'));
+    assert(html.includes('id="finder-form"') && html.includes("<noscript>"),url);
+    assert(read((en ? "en/" : "") + "index.html").includes('href="' + url + '"'),url);
+    assert.equal(single(/<script type="module" src="([^"]+)"/g),root + "assets/find-articles.js");
   } else {
     assert.equal(entity["@type"], "ItemList");
     if (!key) {
