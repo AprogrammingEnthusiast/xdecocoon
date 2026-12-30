@@ -82,6 +82,7 @@ export function publishLessons({
   num,
   lang,
   live,
+  liveHome = live,
   site,
   base,
   page,
@@ -151,7 +152,7 @@ export function publishLessons({
     part(
       t("在哪里找回收藏的文章？", "Which saved list are you looking for?"),
       `<p><strong>${t("在 X 上保存过。", "Saved it on X?")}</strong> ${t("打开该账号的「书签」。想取消某一条，打开那条帖子，用书签按钮取消即可。", "Open Bookmarks in that account. To remove one item, open the post and use its bookmark control.")}</p>
-      <p><strong>${t("在 X破茧保存过。", "Saved it on xdeCocoon?")}</strong> ${anchor(live, t("登录主站", "Sign in to xdeCocoon"))}${t("，选择「我的收藏」。这是单独保存的阅读列表。", " and open My bookmarks. This is a separate reading list.")}</p>
+      <p><strong>${t("在 X破茧保存过。", "Saved it on xdeCocoon?")}</strong> ${anchor(liveHome, t("登录主站", "Sign in to xdeCocoon"))}${t("，选择「我的收藏」。这是单独保存的阅读列表。", " and open My bookmarks. This is a separate reading list.")}</p>
       <p><strong>${t("没收藏，只记得标题。", "Never saved it?")}</strong> ${sectionLink("tools/x-advanced-search/", t("按标题、作者或日期查找", "Search by title, author or date"))}${t("。本站只收录公开长文，无法读取你的 X 书签。", " in the public archive. The search has no access to your X Bookmarks.")}</p>
       <p>${t("想主动分享时，", "To share specific articles, ")}${anchor(live + "reading-lists/", t("自行挑选公开长文生成书单", "build a reading list"))}${t("。任何拿到书单链接的人都能看到你选的内容，链接不含你的私人收藏夹。", ". Anyone with that link can see the selections. The link omits your private library.")}</p>`,
     ) +

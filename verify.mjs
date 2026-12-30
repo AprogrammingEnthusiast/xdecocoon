@@ -13,6 +13,13 @@ const sitemap = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (m) => m[1],
 );
 const urls = new Set(sitemap);
+const homepage = en => root + (en ? "" : "zh/");
+const homeFile = en => (en ? "" : "zh/") + "index.html";
+const isEnglish = url => url === root || url.startsWith(root + "en/");
+assert(urls.has(root) && urls.has(root + "zh/"), "Missing canonical homepage");
+assert(!urls.has(root + "en/"), "The explicit English alias must stay outside the sitemap");
+assert.equal(read("en/index.html"),read("index.html"),"Legacy English home must stay usable");
+
 const verifiedDownloads = new Set();
 assert(read("assets/visits.js").includes("/api/visits"));
 assert(read("assets/visits.css").includes(":host"));
@@ -23,7 +30,7 @@ assert(read("robots.txt").includes("Sitemap: " + root + "sitemap.xml"));
 assert(read("llms.txt").includes(root + "sitemap.xml"));
 assert.match(read("llms.txt"), /free to browse/i);
 const files = readdirSync("_dist", { recursive: true }).filter((f) =>
-  f.endsWith("index.html"),
+  f.endsWith("index.html") && f !== "en/index.html",
 );
 assert(urls.size > 0);
 assert.equal(sitemap.length, urls.size, "Duplicate sitemap entry");
@@ -138,14 +145,23 @@ for (const file of files) {
   const url = single(/<link rel="canonical" href="([^"]+)"/g);
   assert(url.startsWith(root) && urls.has(url) && !nav.has(url), url);
   assert.equal(decodeURIComponent(url.slice(root.length)) + "index.html", file);
-  const key = url.slice(root.length).replace(/^en\//, "");
-  const en = file.startsWith("en/");
+  const en = isEnglish(url);
+  const homePage = url === homepage(en);
+  const key = homePage ? "" : url.slice(root.length).replace(/^en\//, "");
+  assert.equal(html.includes('<script data-home-routing>'), homePage, "Home-only detection "+url);
+  assert.ok(html.includes('class="brand" href="'+homepage(en)+'"'),"Header home "+url);
+  assert.ok(html.includes('class="cta" href="'+publisherUrl+(en?"":"zh/")+'"'),"Main site home "+url);
+  if(homePage) {
+    assert.ok(html.includes('data-home-locale="'+(en?"zh":"en")+'"'));
+    assert.ok(html.includes('href="'+homepage(!en)+'" hreflang='));
+    assert.ok(html.indexOf('<script data-home-routing>')<html.indexOf('<title>'));
+  }
   for (const [lang, prefix] of [
     ["zh-CN", ""],
     ["en", "en/"],
     ["x-default", ""],
   ]) {
-    const alt = root + prefix + key;
+    const alt = homePage ? homepage(lang !== "zh-CN") : root + prefix + key;
     assert(
       urls.has(alt) &&
         html.includes(
@@ -214,7 +230,7 @@ for (const file of files) {
     html.includes('rel="apple-touch-icon" sizes="512x512" href="' + icon + '"'),
   );
   assert.equal(data.isPartOf.isAccessibleForFree, true);
-  if (url === root || url === root + "en/") {
+  if (homePage) {
     assert.equal(data.isAccessibleForFree, true);
     assert.match(data.description, en ? /free/i : /免费/);
     assert.match(data.name, en ? /^xdeCocoon / : /^X破茧 xdeCocoon /);
@@ -271,7 +287,7 @@ for (const file of files) {
   if (key.startsWith("guides/") && key !== "guides/") {
     const home = root + (en ? "en/" : "");
     const trail = data.breadcrumb.itemListElement;
-    assert.deepEqual(trail.map(part => part.item), [home, home + "guides/", url], url);
+    assert.deepEqual(trail.map(part => part.item), [homepage(en), home + "guides/", url], url);
     const pathNav = html.match(/<nav class="crumb"[^>]*>(.*?)<\/nav>/s)?.[1];
     assert.ok(pathNav?.includes('href="' + home + 'guides/"'), url);
   }
@@ -337,7 +353,7 @@ for (const file of files) {
     assert.equal(new Set(suggestions).size, suggestions.length, url);
     assert(!suggestions.includes(url), url);
     articleLinks.set(url, { writer: handle.toLowerCase(), topics, suggestions });
-    const link = publisherUrl + (en ? "en/" : "") +
+    const link = publisherUrl + (en ? "" : "zh/") +
       "#q=" + encodeURIComponent("@" + handle) + "&amp;trend=" + key.split("/")[1];
     assert(head.includes('href="' + link + '"'), url + " links to its own trend");
     assert.equal(
@@ -637,7 +653,7 @@ for (const file of files) {
     assert.equal(entity.isAccessibleForFree,true);
     assert.equal(entity.url,url);
     assert(html.includes('id="cite-form"')&&html.includes("<noscript>"));
-    assert(read((en?"en/":"")+"index.html").includes('href="'+url+'"'));
+    assert(read(homeFile(en)).includes('href="'+url+'"'));
     assert.equal(single(/<script type="module" src="([^"]+)"/g),root+"assets/cite.js");
   } else if (key === "tools/x-advanced-search/") {
     const base = root + (en ? "en/" : "");
@@ -654,7 +670,7 @@ for (const file of files) {
     assert(html.includes('id="operator-help"') && html.includes('id="copy-query"'),url);
     assert.match(read("assets/find-articles.js"),/from "\.\/cite\.js"/);
     assert(rows.every(row=>Object.keys(row).every(k=>["id","by","name","articleId","title","original","other","day","saves"].includes(k))),"Unexpected field in public search");
-    assert(read((en ? "en/" : "") + "index.html").includes('href="' + url + '"'),url);
+    assert(read(homeFile(en)).includes('href="' + url + '"'),url);
     assert.equal(single(/<script type="module" src="([^"]+)"/g),root + "assets/find-articles.js");
   } else {
     assert.equal(entity["@type"], "ItemList");
@@ -809,10 +825,10 @@ for (const [url, { topics, suggestions }] of articleLinks) {
 }
 // Recompute the guide's example from the published card order and bylines.
 for (const prefix of ["", "en/"]) {
-  const size = [...read(prefix + "index.html").matchAll(/<article class="card">/g)].length;
+  const size = [...read(homeFile(!!prefix)).matchAll(/<article class="card">/g)].length;
   for (const slug of ["how-to-use-github", "claude-code-skills", "how-long-to-form-a-habit", "tim-denning-38-dan-koe-30"]) {
     const guide = root + prefix + "guides/" + slug + "/";
-    assert(nav.get(root + prefix).has(guide), "No link from the localized archive to " + guide);
+    assert(nav.get(homepage(!!prefix)).has(guide), "No link from the localized archive to " + guide);
   }
   assert(nav.get(root + prefix + "research/do-older-x-articles-gain-bookmarks/").has(root + prefix + "guides/how-to-use-github/"));
   const distinct = new Set(), extras = [];
@@ -834,11 +850,11 @@ for (const [path, targets] of topicFeatures) {
 // alternates cannot conceal an orphaned page.
 const distance = new Map();
 for (const prefix of ["", "en/"]) {
-  const pending = new Set([root + prefix]);
-  distance.set(root + prefix, 0);
+  const pending = new Set([homepage(!!prefix)]);
+  distance.set(homepage(!!prefix), 0);
   for (const url of pending) {
     for (const next of nav.get(url)) {
-      if (next.startsWith(root + "en/") !== Boolean(prefix) || pending.has(next))
+      if (isEnglish(next) !== Boolean(prefix) || pending.has(next))
         continue;
       pending.add(next);
       distance.set(next, distance.get(url) + 1);
@@ -848,7 +864,8 @@ for (const prefix of ["", "en/"]) {
 for (const url of urls) {
   assert(distance.has(url), "Orphan page: " + url);
   if (/\/page\/\d+\/$/.test(url)) {
-    const collection = url.replace(/page\/\d+\/$/, "");
+    const parent = url.replace(/page\/\d+\/$/, "");
+    const collection = parent === root || parent === root + "en/" ? homepage(isEnglish(url)) : parent;
     assert(nav.get(collection)?.has(url), "Missing range link: " + url);
   }
   assert(distance.get(url) <= 3, "Long archive path: " + url);
@@ -858,9 +875,10 @@ const feeds = [];
 for (const prefix of ["", "en/"]) {
   const base = root + prefix;
   const feed = read(prefix + "feed.xml");
+  assert(feed.includes('<link rel="alternate" type="text/html" href="'+homepage(!!prefix)+'"/>'));
   verifiedDownloads.add(base + "feed.xml");
   assert.equal(feed.match(/<icon>([^<]+)<\/icon>/)?.[1], icon);
-  assert(read(prefix + "index.html").includes('href="' + base + 'feed.xml"'));
+  assert(read(homeFile(!!prefix)).includes('href="' + base + 'feed.xml"'));
   assert(
     feed.includes(
       '<link rel="self" type="application/atom+xml" href="' +

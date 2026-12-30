@@ -1,3 +1,5 @@
+import "./home-locale.cases.mjs";
+import "./archive-language.cases.mjs";
 import { practiceNote } from "./practice-notes.mjs";
 import { dailyDownload } from "./daily-data.mjs";
 import test from "node:test";

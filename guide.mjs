@@ -325,7 +325,7 @@ export function publishGuide({
 
 export function publishReadingGuides({
   site, toolReport, report, toolFigure,
-  publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
+  publisher, base, live, liveHome = live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
   idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
 }) {
   const name = t("专题导读", "Reading guides");
@@ -390,7 +390,7 @@ export function publishReadingGuides({
       matchedList==="claude-code"?sectionLink("guides/how-to-use-claude-code/",t("第一次做 CSV 练习","A first CSV project")):"",
       sectionLink(guideIndex, t("全部专题", "All guides")),
       groups.some(([label]) => g.topic === label) ? sectionLink(topic(g.topic), topicName(g.topic)) : "",
-      `<a href="${e(live + "#q=" + encodeURIComponent(g.search))}">${t("在主站搜索", "Search the collection")} · ${e(g.search)} ↗</a>`,
+      `<a href="${e(liveHome + "#q=" + encodeURIComponent(g.search))}">${t("在主站搜索", "Search the collection")} · ${e(g.search)} ↗</a>`,
     ];
     const date = "2026-12-29";
     const body = crumbFor(g.category, guideIndex) +

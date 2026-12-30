@@ -1,3 +1,4 @@
+import { homeScript } from "./archive-language.mjs";
 import {workshop, renderWorkshop, promptSheet} from "./source-workshop.mjs";
 import { rankingCSV, rankingImage } from "./rank-page.mjs";
 import { publishLessons, lessonCSV, startingFile } from "./hands-on.mjs";
@@ -292,7 +293,12 @@ for (const en of [false, true]) {
   const t = (zh, eng) => (en ? eng : zh),
     lang = t("zh-CN", "en"),
     base = site + t("", "en/"),
-    other = site + t("en/", "");
+    other = site + t("en/", ""),
+    home = site + t("zh/", ""),
+    otherHome = site + t("", "zh/");
+  // Only home URLs change. Keep every published article, tool and guide URL.
+  const localized = path => path ? base + path : home;
+  const liveHome = app + t("/zh/", "/");
   const industry = (k) => (en ? industryNames[k] || k : k);
   const summary = (a) => (en && a.summaryEn ? a.summaryEn : a.summary);
   const idName = t("X破茧", "xdeCocoon"),
@@ -316,17 +322,17 @@ for (const en of [false, true]) {
   );
   const appLink =
     '<a class="cta" href="' +
-    live +
+    liveHome +
     '">' +
     t("探索首页 ↗", "Explore ↗") +
     "</a>";
   const logo =
     '<a class="brand" href="' +
-    base +
+    home +
     '" aria-label="xdeCocoon">' +
     brand +
     "</a>";
-  const top = '<a href="' + base + '">' + archive + "</a>";
+  const top = '<a href="' + home + '">' + archive + "</a>";
   const badges = (a) =>
     '<div class="tags">' +
     a.tags
@@ -367,7 +373,7 @@ for (const en of [false, true]) {
     topicLabel = t("行业索引", "Industries");
   const researchLabel = t("收藏榜研究", "Research");
   const homeImage = site + "assets/share-" + t("zh", "en") + ".png";
-  const sectionLink = (path, text) => `<a href="${base}${path}">${e(text)}</a>`;
+  const sectionLink = (path, text) => `<a href="${localized(path)}">${e(text)}</a>`;
   const studyImage = site + "assets/study-20261226-" + t("zh", "en") + ".png";
   const guideLink = sectionLink(
     guidePath,
@@ -437,8 +443,8 @@ for (const en of [false, true]) {
     crumb,
     significant = main,
   ) {
-    const url = base + path;
-    const translated = other + path;
+    const url = localized(path);
+    const translated = path ? other + path : otherHome;
     const plot=path===ratesPath ? rankingImage(site,t) : figures.get(path);
     const image = plot ? plot.url : path === researchPath
         ? studyImage
@@ -461,8 +467,8 @@ for (const en of [false, true]) {
     // titles and qualifications intact in HTML, social previews and linked data.
     const description = desc.trim().replace(/\s+/gu, " ");
     const alternates = [
-      ["zh-CN", site + path],
-      ["en", site + "en/" + path],
+      ["zh-CN", site + (path || "zh/")],
+      ["en", path ? site + "en/" + path : site],
       ["x-default", site + path],
     ]
       .map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`)
@@ -510,7 +516,7 @@ for (const en of [false, true]) {
             breadcrumb: {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: archive, item: base },
+                { "@type": "ListItem", position: 1, name: archive, item: home },
                 ...(nestedGuide
                   ? [{ "@type": "ListItem", position: 2, ...guideParent }] : []),
                 { "@type": "ListItem", position: nestedGuide ? 3 : 2, name: crumb, item: url },
@@ -522,7 +528,8 @@ for (const en of [false, true]) {
     };
     const head = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-${path === "" && !en ? '<meta name="google-site-verification" content="TSbTX3NFe_Z4vlLvS2Z-nI-rHNLL2FcC7E3zgCd3qOg" /><meta name="msvalidate.01" content="99C1337491468209804A4CEFF71ED81D" />' : ""}
+${path === "" ? '<script data-home-routing>' + homeScript(site) + '</script>' : ""}
+${path === "" && en ? '<meta name="google-site-verification" content="TSbTX3NFe_Z4vlLvS2Z-nI-rHNLL2FcC7E3zgCd3qOg" /><meta name="msvalidate.01" content="99C1337491468209804A4CEFF71ED81D" />' : ""}
 <title>${e(title)}</title><meta name="description" content="${e(description)}">
 <link rel="canonical" href="${url}">${alternates}
 <link rel="sitemap" type="application/xml" href="${site}sitemap.xml">
@@ -545,7 +552,7 @@ ${isCard || plot ? `<meta property="og:image:width" content="${plot?1600:1200}">
 <script type="application/ld+json">${JSON.stringify(structure).replaceAll("<", "\\u003c")}</script></head>`;
     const body = `<body>
 <header><div class="wrap top">${logo}<nav aria-label="${t("语言与主站", "Language and live site")}">
-<a href="${translated}" hreflang="${t("en", "zh-CN")}" lang="${t("en", "zh-CN")}">${t("EN", "中文")}</a>${appLink}
+<a href="${translated}" hreflang="${t("en", "zh-CN")}" lang="${t("en", "zh-CN")}"${path === "" ? ' data-home-locale="' + t("en", "zh") + '"' : ""}>${t("EN", "中文")}</a>${appLink}
 </nav></div></header>
 <main class="wrap">
 <nav class="section-nav" aria-label="${t("索引导航", "Browse archive")}">${top}${siteLinks}</nav>
@@ -556,7 +563,10 @@ ${main}
 <nav class="wrap prefs"><a href="${app}/privacy.html${t("#stats","#analytics")}" data-visit-settings="1">${t("Cookie 设置","Cookie settings")}</a></nav>
 <script src="${site}assets/visits.js" defer></script>
 </body></html>`;
-    emit(t("", "en/") + decodeURIComponent(path) + "index.html", head + body);
+    const file = decodeURIComponent(url.slice(site.length)) + "index.html";
+    emit(file, head + body);
+    // Keep existing explicit English links usable, with a single canonical root.
+    if (!path && en) emit("en/index.html", head + body);
     pages[url] = pageRecord(
       previous,
       url,
@@ -682,7 +692,7 @@ ${main}
           const content = `<small>${entry}</small><b>${amount}<span>${unit}</span></b>`;
           return n === 0
             ? `<span aria-current="page">${content}</span>`
-            : `<a href="${base}${path(n)}">${content}</a>`;
+            : `<a href="${localized(path(n))}">${content}</a>`;
         }).join("")
       : "";
     const jumps = ranges
@@ -713,7 +723,7 @@ ${main}
               n === i - 1 ? ' rel="prev"' : n === i + 1 ? ' rel="next"' : "";
             return (
               gap +
-              `<a${rel} href="${base}${path(n)}" aria-label="${t("第 " + (n + 1) + " 页", "Page " + (n + 1))}">${n + 1}</a>`
+              `<a${rel} href="${localized(path(n))}" aria-label="${t("第 " + (n + 1) + " 页", "Page " + (n + 1))}">${n + 1}</a>`
             );
           })
           .join("")}</nav>`;
@@ -1045,16 +1055,16 @@ ${main}
     t, e, num, idName, sectionLink, hero, crumbFor,
   });
   publishCitation({site,base,t,e,num,idName,sectionLink,page,items,hero,crumbFor,post});
-  publishLessons({t,e,num,lang,live,site,base,page,hero,crumbFor,sectionLink,age,publisher,homeImage});
+  publishLessons({t,e,num,lang,live,liveHome,site,base,page,hero,crumbFor,sectionLink,age,publisher,homeImage});
   publishReadingGuides({
     site, toolReport, report, toolFigure:figures.get(toolPath),
-    publisher, base, live, t, e, page, hero, sectionLink, crumbFor, collection, paths,
+    publisher, base, live, liveHome, t, e, page, hero, sectionLink, crumbFor, collection, paths,
     idName, homeImage, groups, topic, topicName, post, xurl, displayTitle,
   });
   publishGuide({
     publisher,
     base,
-    live,
+    live: liveHome,
     t,
     e,
     page,
@@ -1212,7 +1222,7 @@ ${main}
     const ageNote = [...ageLinks.values()].includes(a)
       ? `<p class="hint">${sectionLink(agePath, t("这篇旧文如何改变 223 篇文章的合计数？", "How did this article affect a sample of 223 older posts?"))}</p>`
       : "";
-    const trendUrl = `${live}#q=${encodeURIComponent("@" + a.handle)}&amp;trend=${a.id}`;
+    const trendUrl = `${liveHome}#q=${encodeURIComponent("@" + a.handle)}&amp;trend=${a.id}`;
     const trendLink = `<a class="open-trend" href="${trendUrl}">${t("查看收藏趋势 ↗", "View trend ↗")}</a>`;
     const detail =
       crumbFor(excerpt(copy.heading, 60)) +
@@ -1293,7 +1303,7 @@ ${main}
   }
   emit(
     t("", "en/") + "feed.xml",
-    articleFeed({ items, base, app, icon, pages, lang, topic: topicName, displayTitle }),
+    articleFeed({ items, base, home, app, icon, pages, lang, topic: topicName, displayTitle }),
   );
 }
 const sitemapXml =
@@ -1324,8 +1334,8 @@ emit(
     "Author profiles on X identify the original writers. xdeCocoon publishes the summaries, rankings and research at " + app + "/ and " + site,
     "",
     "## Browse",
-    "- [中文长文索引](" + site + ")",
-    "- [English archive](" + site + "en/)",
+    "- [中文长文索引](" + site + "zh/)",
+    "- [English archive](" + site + ")",
     "- [文章收录与作者晋级](" + site + "method/)",
     "- [Selection and methodology](" + site + "en/method/)",
     "- [How to find X Articles by topic and bookmark growth](" +
@@ -1369,7 +1379,8 @@ emit(
     "- [Research brief with the two top tens by net gain](" + site + "data/2026-12-25-to-27.en.md): Markdown, row IDs, limitations and source data.",
     "- [三日复测简报与榜单编号](" + site + "data/2026-12-25-to-27.zh.md)",
     "- [All archive URLs](" + site + "sitemap.xml)",
-    "- [Latest rankings](" + app + "/en/)",
+    "- [Latest rankings](" + app + "/)",
+    "- [中文收藏榜](" + app + "/zh/)",
     "",
     "## Worked examples",
     "- [Compare two top 50 lists](" + site + "en/" + ratesPath + "#dec29) · 935 selected X Articles on Dec 29, 2026. Compare minimum views, pool size and overlap. [Anonymized rows](" + site + rankingCSV + ").",
@@ -1404,8 +1415,8 @@ emit(
 emit(
   "404.html",
   `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>未找到页面 · Page not found | xdeCocoon</title><link rel="stylesheet" href="${stylesheet}"></head>
-<body><main class="wrap hero"><h1>404</h1><p>页面不存在或文章已下架。<a href="${site}">返回长文索引</a> · <a href="${app}/">在主站搜索</a></p>
-<p lang="en">Page unavailable. <a href="${site}en/">Browse the archive</a> or <a href="${app}/en/">search the live site</a>.</p></main></body></html>`,
+<body><main class="wrap hero"><h1>404</h1><p>页面不存在或文章已下架。<a href="${site}zh/">返回长文索引</a> · <a href="${app}/zh/">在主站搜索</a></p>
+<p lang="en">Page unavailable. <a href="${site}">Browse the archive</a> or <a href="${app}/">search the live site</a>.</p></main></body></html>`,
 );
 emit(".nojekyll", "");
 emit("page-history.json", JSON.stringify({ revision, pages }));

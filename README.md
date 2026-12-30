@@ -1,12 +1,14 @@
 # xdeCocoon · X破茧
 
-[中文长文索引](https://articles.xdecocoon.com/) · [English archive](https://articles.xdecocoon.com/en/)
+[English archive](https://articles.xdecocoon.com/) · [中文长文索引](https://articles.xdecocoon.com/zh/)
+
+The archive root serves English. Browsers that prefer Chinese go to /zh/ when JavaScript is enabled. The language switch on either homepage remembers an explicit choice for this browser session. The previous /en/ homepage still opens in English. Article, guide and feed URLs are unchanged.
 
 每小时检查公开文章列表，有变化时生成双语行业索引、文章摘要和 X 原文链接。收藏数和曝光量均为页面标明时间的采样读数。作者保留原文和图片权利。
 
 The static archive displays selected X Articles by industry. It includes summaries and links to the original posts. Bookmark and view counts reflect the indicated sample time.
 
-[Explore the collection](https://xdecocoon.com/en/) · [Homepage screenshot, December 27, 2026](https://articles.xdecocoon.com/assets/reading-en-20261227.jpg)
+[Explore the collection](https://xdecocoon.com/) · [Homepage screenshot, December 27, 2026](https://articles.xdecocoon.com/assets/reading-en-20261227.jpg)
 
 ## How to cite an X post
 

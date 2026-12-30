@@ -2,12 +2,13 @@
 // No SDK, full URLs, search strings, account data or article IDs in the payload.
 (() => {
   "use strict";
+  if (document.documentElement.dataset?.localeRedirect === "1") return;
   const host=location.hostname, live=host==="xdecocoon.com"||host==="articles.xdecocoon.com";
   const archive=host==="articles.xdecocoon.com";
   if ((!live && !["localhost","127.0.0.1"].includes(host)) || window.top!==window ||
       /^\/(?:admin|api)(?:\/|$)/.test(location.pathname)) return;
   const base=live?"https://xdecocoon.com":location.origin;
-  const path=location.pathname.replace(/^\/en\//,"/");
+  const path=location.pathname.replace(/^\/(?:en|zh)\//,"/");
   const policy=path==="/privacy.html";
   const english=()=>document.documentElement.lang.startsWith("en")||(policy&&["#en","#analytics"].includes(location.hash));
   const t=(cn,en)=>english()?en:cn;
