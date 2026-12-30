@@ -353,9 +353,15 @@ for (const file of files) {
     assert.equal(new Set(suggestions).size, suggestions.length, url);
     assert(!suggestions.includes(url), url);
     articleLinks.set(url, { writer: handle.toLowerCase(), topics, suggestions });
-    const link = publisherUrl + (en ? "" : "zh/") +
-      "#q=" + encodeURIComponent("@" + handle) + "&amp;trend=" + key.split("/")[1];
-    assert(head.includes('href="' + link + '"'), url + " links to its own trend");
+    const liveHome = publisherUrl + (en ? "" : "zh/");
+    const link = liveHome + "trends/" + publicId + "/";
+    assert(head.includes('class="open-trend" href="' + link + '"'),url+" opens its public interactive tracker");
+    assert.equal(data.relatedLink,link);
+    const continuation=html.match(/<a class="continue-live" href="([^"]+)">/);
+    assert(continuation?.[1].startsWith(liveHome),url);
+    assert.match(continuation[1].slice(liveHome.length),/^(?:rising|topics\/[a-z-]+)\/$/);
+    const previous = liveHome+"#q="+encodeURIComponent("@"+handle)+"&amp;trend="+publicId;
+    assert(html.includes('href="'+previous+'"'),url+" retains the modal link");
     assert.equal(
       source.url,
       source.creator.url + "/status/" + key.split("/")[1],

@@ -1494,3 +1494,19 @@ html:lang(zh-CN) .source-lead h1 {
 #workshop h3{margin:22px 0 6px;line-height:1.5;font-size:18px}
 #workshop details{margin:12px 0 20px}
 #workshop .answer p{font-size:16px;line-height:1.7;margin:0 16px 16px}
+
+.source-lead .open-trend, .continue-live {
+  display:inline-flex;
+  min-height:42px;
+  align-items:center;
+  padding:8px 14px;
+  border-radius:12px;
+  background:var(--tint);
+  color:var(--accent);
+  font-size:14px;
+  font-weight:660;
+}
+.continue-live{margin-top:12px}
+@media(max-width:450px){
+  .source-lead .open-trend{font-size:13px;padding:8px 10px}
+}

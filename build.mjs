@@ -233,6 +233,13 @@ for (const a of items) {
 const author = (a) => "authors/" + a.handle.toLowerCase() + "/";
 const links = [];
 const globalRanks = ranks(items);
+// Only these public topic paths exist on the main site. Other classifications
+// still have a real next step in the main site's daily results.
+const liveTopics = new Map([
+  ["人工智能","ai"],["软件开发","software-development"],["效率工具","productivity"],
+  ["个人成长","personal-growth"],["内容创作","content-creation"],["增长营销","marketing"],
+  ["独立创业","entrepreneurship"],["心理学","psychology"],["学习方法","learning"],["自动化工具","automation"],
+]);
 const relatedTo = relatedIndex(items, groups, a =>
   readerCopy(a, true).heading + " " + readerCopy(a, false).heading);
 const groupInfo = new Map(
@@ -1223,14 +1230,19 @@ ${main}
       ? `<p class="hint">${sectionLink(agePath, t("这篇旧文如何改变 223 篇文章的合计数？", "How did this article affect a sample of 223 older posts?"))}</p>`
       : "";
     const trendUrl = `${liveHome}#q=${encodeURIComponent("@" + a.handle)}&amp;trend=${a.id}`;
-    const trendLink = `<a class="open-trend" href="${trendUrl}">${t("查看收藏趋势 ↗", "View trend ↗")}</a>`;
+    const tracker = liveHome+"trends/"+a.id+"/";
+    const trendLink = `<a class="open-trend" href="${tracker}">${t("在 X破茧对比收藏趋势 ↗","Track bookmarks on xdeCocoon ↗")}</a>`;
+    const sector = a.tags.find(k=>liveTopics.has(k));
+    const mainFeature = sector ? "topics/"+liveTopics.get(sector)+"/" : "rising/";
+    const moreLabel = sector ? t("查看"+sector+"领域的最新变化","Compare "+topicName(sector)+" articles") : t("查看正在升温的长文","See rising X Articles");
+    const onward = `<a class="continue-live" href="${liveHome+mainFeature}">${e(moreLabel)} →</a>`;
     const detail =
       crumbFor(excerpt(copy.heading, 60)) +
       `<article class="detail">
       <div class="copy">
       <div class="source-head${img ? " illustrated" : ""}">
       <div class="source-lead">${badges(a)}<h1>${e(copy.heading)}</h1>${originalTitle}${byline}
-      <div class="buttons">${source}${trendLink}</div></div>
+      <div class="buttons">${trendLink}${source}</div></div>
       ${img ? `<img alt="${e(artworkLabel)}" src="${e(coverThumbnail(img))}" width="800" height="450" fetchpriority="high" decoding="async">` : ""}</div>
       ${note}${edition}${guidesFor(citedBy.get(a.id) ?? [])}<hr>
       <section id="summary"><h2>${label} · xdeCocoon</h2><p>${textOf(a)}</p></section>
@@ -1238,7 +1250,7 @@ ${main}
       ${workbook}
       <hr><section id="metrics"><h2>${dataTitle}</h2>
       <p>${t(`截至 ${numDate(a)}，@${a.handle} 的这篇 X 长文有 ${num(a.bookmarks)} 次收藏和 ${num(a.views)} 次曝光。`, `As of ${numDate(a)}, this X Article by @${a.handle} had ${num(a.bookmarks)} bookmarks and ${num(a.views)} views.`)} ${e(deltaNote)}</p>
-      <p>${comparison(a)}</p>${ageNote}</section>${articleHistory(a)}
+      <p>${comparison(a)}</p>${ageNote}${onward}</section>${articleHistory(a)}
       <small>${t("来源为 X 原帖公开数据，经 FxEmbed 读取。排名仅限本站，采样时间可能不同，收藏相同的文章并列。", "Public post counts are read via FxEmbed. Ranks cover this archive only. Sampling times vary. Equal counts share a rank.")}</small>
       <nav class="buttons reading-tools">
         <a href="${live}reading-lists/#posts=${a.id}">${t("用这篇文章创建书单","Start a reading list with this article")}</a>
@@ -1286,6 +1298,7 @@ ${main}
       {
         "@type": "WebPage",
         isBasedOn: original,
+        relatedLink: tracker,
         citation: { "@id": xurl(a) },
         about: a.tags.map((k) => ({
           "@type": "Thing",
@@ -1380,6 +1393,9 @@ emit(
     "- [三日复测简报与榜单编号](" + site + "data/2026-12-25-to-27.zh.md)",
     "- [All archive URLs](" + site + "sitemap.xml)",
     "- [Latest rankings](" + app + "/)",
+    "- [Daily bookmark gains and paired readings](" + app + "/rising/)",
+    "- [Public X Article bookmark tracker](" + app + "/trends/)",
+    "- [主站收藏趋势查询](" + app + "/zh/trends/)",
     "- [中文收藏榜](" + app + "/zh/)",
     "",
     "## Worked examples",

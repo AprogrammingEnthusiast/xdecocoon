@@ -44,7 +44,17 @@
     if (["chatgpt.com","perplexity.ai"].includes(tag)) return "ai";
     return "direct";
   }
+  let archiveArrival=(()=>{
+    if(archive||!document.referrer)return false;
+    try{return new URL(document.referrer).origin==="https://articles.xdecocoon.com"}catch{return false}
+  })();
+  const risingEntry=()=>!archive&&(path==="/rising/"||
+     (path==="/"&&["hot","growth","reach"].includes(new URLSearchParams(location.hash.slice(1)).get("sort"))));
   function entry(){
+    if(!archive&&path.startsWith("/trends/"))return "tracker";
+    if(!archive&&path.startsWith("/topics/"))return "topic";
+    if(!archive&&path==="/new-articles/")return "published";
+    if(risingEntry())return "rising";
     if(!archive&&path.startsWith("/reading-lists/"))return "list";
     if(!archive&&path.startsWith("/tools/"))return "tool";
     if(!archive) return path==="/latest/"?"latest":new URLSearchParams(location.hash.slice(1)).get("view")==="saved"?"library":"home";
@@ -103,6 +113,8 @@
       ready=send({...meta,action:"visit"}).then(ok=>{
         if(intent!==state)return false;
         if(!ok)ready=null;
+        if(ok&&archiveArrival){archiveArrival=false;event("fromArchive")}
+        if(ok&&risingEntry())event("rising");
         return ok;
       });
     }
@@ -303,7 +315,7 @@
     if(node.hasAttribute("data-cite-download"))event("cite");
   },true);
   document.addEventListener("xde-action",e=>{
-    if(["search","trend","save","library","surprise","cite","listCopy","rssCopy","countText","rateInput"].includes(e.detail))event(e.detail);
+    if(["search","trend","save","library","surprise","cite","listCopy","rssCopy","countText","rateInput","rising"].includes(e.detail))event(e.detail);
   });
   const languageChange=()=>{
     syncTheme();

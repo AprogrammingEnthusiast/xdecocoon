@@ -8,7 +8,7 @@ The archive root serves English. Browsers that prefer Chinese go to /zh/ when Ja
 
 The static archive displays selected X Articles by industry. It includes summaries and links to the original posts. Bookmark and view counts reflect the indicated sample time.
 
-[Explore the collection](https://xdecocoon.com/) · [Homepage screenshot, December 27, 2026](https://articles.xdecocoon.com/assets/reading-en-20261227.jpg)
+[Explore the collection](https://xdecocoon.com/) · [Daily rankings](https://xdecocoon.com/rising/) · [Bookmark tracker](https://xdecocoon.com/trends/) · [Homepage screenshot, December 27, 2026](https://articles.xdecocoon.com/assets/reading-en-20261227.jpg)
 
 ## How to cite an X post
 
