@@ -1007,3 +1007,34 @@ test("Static comparison chart labels carry both the numerators and the shrinking
    assert.equal(png.readUInt32BE(20),900);
  }
 });
+
+test("Public practice cards only annotate the specific reviewed title, handle and status ID",async()=>{
+ const {existsSync}=await import("node:fs");
+ const mod=new URL("./source-workshop.mjs",import.meta.url);
+ assert.ok(existsSync(mod),"Missing reviewed reading examples");
+ const {workshop}=await import(mod);
+ const cases=[
+  ["2135763894199050439","NewsFromGoogle","70 of our most helpful tips and prompts of 2026","https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/"],
+  ["2074744543170469894","AdrianPunk115","GitHub 小白零基础从 0 到 1 教程","https://docs.github.com/en/get-started/using-github/hello-world"],
+  ["2135043503075835908","densancar","How to Make Actual F*CK YOU Money With Claude in 2027 (Full Guide)","$97"]
+ ];
+ for(const [id,handle,title,check] of cases){
+   for(const t of [zh=>zh,(_,en)=>en]){
+    const item={id,handle,title};
+    const work=workshop(item,t);
+    assert.ok(work.lead&&work.questions.length>=3);
+    assert.ok(JSON.stringify(work).includes(check),id);
+    for(const changed of [{id:"100"},{handle:"another"},{title:title+" changed"}])
+      assert.equal(workshop({...item,...changed},t),null);
+   }
+ }
+});
+
+test("When English copy is pending a long translated-edition title cannot duplicate its Chinese counterpart",async()=>{
+ const {readerCopy,articleName}=await import("./publishing.mjs");
+ const title="双语阅读指南，怎样核对一份可能有重复项的长文章列表，为什么要保留发布时间和完整的作者署名";
+ const row={id:"test",handle:"sample",title,summary:"待翻译",summaryEn:null};
+ const web=en=>articleName(title,"@sample",en?"xdeCocoon":"X破茧",readerCopy(row,en).summaryLabel);
+ assert.notEqual(web(true),web(false));
+ assert.doesNotMatch(web(true),/English summary/i);
+});

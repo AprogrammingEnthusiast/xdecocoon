@@ -154,7 +154,7 @@ export function readerCopy(a, en) {
       ? label[2] : "";
   const sourceInHan = /\p{Script=Han}/u.test(a.title);
   const summaryLabel = approved || translation || (sourceInHan !== en) ? ""
-    : en ? (a.summaryEn ? "English summary" : "") : (a.summary ? "中文摘要" : "");
+    : en ? (a.summaryEn ? "English summary" : "Chinese summary") : (a.summary ? "中文摘要" : "");
   return {
     heading: pair ? pair[en ? "en" : "zh"] : localized ? copy[2] : translation || a.title,
     summaryLabel,

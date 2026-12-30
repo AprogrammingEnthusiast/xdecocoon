@@ -1487,3 +1487,10 @@ html:lang(zh-CN) .source-lead h1 {
   .practice table { font-size: 12px; }
   .practice td, .practice th { padding-inline: 2px; }
 }
+
+.detail .reading-note a[href="#workshop"]{display:inline-block;margin-top:8px;font-size:15px;font-weight:640;text-decoration:underline;text-underline-offset:3px}
+#workshop{margin-top:12px;padding:24px 0 0;border-top:1px solid var(--edge);scroll-margin-top:18px;overflow-wrap:anywhere}
+#workshop .eyebrow{margin-bottom:9px}
+#workshop h3{margin:22px 0 6px;line-height:1.5;font-size:18px}
+#workshop details{margin:12px 0 20px}
+#workshop .answer p{font-size:16px;line-height:1.7;margin:0 16px 16px}

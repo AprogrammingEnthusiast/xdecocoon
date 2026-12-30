@@ -1,3 +1,4 @@
+import {workshop, renderWorkshop, promptSheet} from "./source-workshop.mjs";
 import { rankingCSV, rankingImage } from "./rank-page.mjs";
 import { publishLessons, lessonCSV, startingFile } from "./hands-on.mjs";
 import { auditFile, auditSkill } from "./agent-examples.mjs";
@@ -1194,6 +1195,10 @@ ${main}
           `Cover of the X Article by @${a.handle}`,
         );
     const copy = readerCopy(a, en);
+    const exercise=workshop(a,t);
+    if(exercise)copy.note=exercise.lead;
+    if(exercise?.download)emit("data/three-prompts-2026."+t("zh","en")+".md",promptSheet(exercise));
+    const workbook=exercise?renderWorkshop(exercise,{t,e,sectionLink,site}):"";
     const originalTitle = copy.originalLanguage
       ? `<p class="source-title">${t("X 原题", "Original title")} · <span lang="${copy.originalLanguage}">${e(a.title)}</span></p>`
       : "";
@@ -1202,7 +1207,7 @@ ${main}
       ? `<p class="source-title">${t("同一作者的另一版本", "Also by this author")} · ${sectionLink(post(alternateEdition),displayTitle(alternateEdition))}</p>`
       : "";
     const note = copy.note
-      ? `<aside id="reading-note" class="reading-note"><h2>${t("阅读提示 · X破茧", "Reading note · xdeCocoon")}</h2><p>${e(copy.note)}</p></aside>`
+      ? `<aside id="reading-note" class="reading-note"><h2>${t("阅读提示 · X破茧", "Reading note · xdeCocoon")}</h2><p>${e(copy.note)}</p>${exercise?`<a href="#workshop">${e(exercise.heading)} ↓</a>`:""}</aside>`
       : "";
     const ageNote = [...ageLinks.values()].includes(a)
       ? `<p class="hint">${sectionLink(agePath, t("这篇旧文如何改变 223 篇文章的合计数？", "How did this article affect a sample of 223 older posts?"))}</p>`
@@ -1220,6 +1225,7 @@ ${main}
       ${note}${edition}${guidesFor(citedBy.get(a.id) ?? [])}<hr>
       <section id="summary"><h2>${label} · xdeCocoon</h2><p>${textOf(a)}</p></section>
       <small>${t("以上为本站整理的导读。引用原作者观点时请核对并引用 X 原文。", "This is an archive summary. Check and cite the original X Article for the author’s claims.")}</small>
+      ${workbook}
       <hr><section id="metrics"><h2>${dataTitle}</h2>
       <p>${t(`截至 ${numDate(a)}，@${a.handle} 的这篇 X 长文有 ${num(a.bookmarks)} 次收藏和 ${num(a.views)} 次曝光。`, `As of ${numDate(a)}, this X Article by @${a.handle} had ${num(a.bookmarks)} bookmarks and ${num(a.views)} views.`)} ${e(deltaNote)}</p>
       <p>${comparison(a)}</p>${ageNote}</section>${articleHistory(a)}
@@ -1282,7 +1288,7 @@ ${main}
       // A new unrelated post changes global denominators and recommendations.
       // Only original content, editorial corrections and this article's own
       // observations should advance the article's sitemap timestamp.
-      [label, summary(a), a.sampled, a.bookmarks, a.views, samples(a), ...(note ? [copy.note] : [])],
+      [label, summary(a), a.sampled, a.bookmarks, a.views, samples(a), ...(note ? [copy.note] : []), ...(workbook ? [workbook] : [])],
     );
   }
   emit(
