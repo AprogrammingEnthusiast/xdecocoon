@@ -162,6 +162,13 @@ for (const file of files) {
       assert.deepEqual(links.map(link => link[1]), [expected], url);
     }
   }
+  const supportPage = publisherUrl + (en ? "" : "zh/") + "about/";
+  assert.ok(html.includes('href="'+supportPage+'#contact"'),url);
+  assert.ok(html.includes('href="'+supportPage+'"'),url);
+  if (key==="tools/x-advanced-search/") {
+    const dates = publisherUrl + (en ? "en/" : "") + "tools/twitter-search-by-date/";
+    assert.ok(html.includes('href="'+dates+'"'),url);
+  }
   // Followers of an author should reach that same author's public collection,
   // even if only the archive is indexed. These URLs do not create a new
   // crawlable query page or depend on JavaScript on the referring site.

@@ -43,6 +43,7 @@ export function publishFinder({t,e,base,site,live,liveHome,page,items,displayTit
     <div class="find-quick"><span>${t("试试","Try")}</span>${quick.map(q=>`<button type="button" data-keyword="${q}">${q}</button>`).join("")}
       <button type="button" data-by="${e(example.by)}">@${e(example.by)}</button>
       <a href="#operator-help">${t("搜索语法","Search operators")}</a>
+      <a href="${live}tools/twitter-search-by-date/">${t("从链接查发帖时间与时区","Find the post date and time zone from a link")} ↗</a>
       <button type="reset">${t("全部清空","Clear all")}</button>
     </div>
     <div class="find-error" id="find-error" role="alert" hidden></div>

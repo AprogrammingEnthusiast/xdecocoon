@@ -569,7 +569,7 @@ ${main}
 </main>
 <footer class="wrap"><nav>${top}${siteLinks}<a href="${base}feed.xml">${t("订阅新文章 · Atom", "Subscribe · Atom")}</a><a href="${site}sitemap.xml">${t("站点地图", "Sitemap")}</a></nav>
 <span>${t("摘要和译文可能由 AI 辅助生成，原文与图片归原作者所有。", "Summaries and translations may be AI-assisted. Original posts and images belong to their authors.")}</span></footer>
-<nav class="wrap prefs"><a href="${app}/privacy.html${t("#stats","#analytics")}" data-visit-settings="1">${t("Cookie 设置","Cookie settings")}</a></nav>
+<nav class="wrap prefs"><a href="${liveHome}about/">${t("关于 X破茧","About xdeCocoon")}</a><a href="${liveHome}about/#contact">${t("联系与纠错","Contact and corrections")}</a><a href="${app}/privacy.html${t("#stats","#analytics")}" data-visit-settings="1">${t("Cookie 设置","Cookie settings")}</a></nav>
 <script src="${site}assets/visits.js" defer></script>
 </body></html>`;
     const file = decodeURIComponent(url.slice(site.length)) + "index.html";
