@@ -151,6 +151,28 @@ for (const file of files) {
   assert.equal(html.includes('<script data-home-routing>'), homePage, "Home-only detection "+url);
   assert.ok(html.includes('class="brand" href="'+homepage(en)+'"'),"Header home "+url);
   assert.ok(html.includes('class="cta" href="'+publisherUrl+(en?"":"zh/")+'"'),"Main site home "+url);
+  // A reader entering on page two or later must keep the same topic and language.
+  if (key.startsWith("industries/")) {
+    const live = publisherUrl + (en ? "" : "zh/");
+    const nav = single(/<nav class="buttons" data-topic-live=""[^>]*>([\s\S]*?)<\/nav>/g);
+    const links = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    if (key === "industries/") {
+      assert.deepEqual(links, [live + "topics/"], url);
+    } else {
+      const parts = /^industries\/([^/]+)\/(?:page\/\d+\/)?$/.exec(key);
+      assert.ok(parts, url);
+      assert.ok(links.length === 1 || links.length === 2, url);
+      assert.equal(links[0], live + "#tag=" + parts[1], url);
+      const params = new URLSearchParams(new URL(links[0]).hash.slice(1));
+      assert.deepEqual([...params], [["tag", decodeURIComponent(parts[1])]], url);
+      if (links[1]) {
+        assert.ok(links[1].startsWith(live), url);
+        assert.match(links[1].slice(live.length), /^topics\/[a-z-]+\/$/, url);
+      }
+    }
+  } else {
+    assert.ok(!html.includes('data-topic-live=""'), url);
+  }
   if (!key.startsWith("articles/")) {
     for (const [, card] of html.matchAll(/<article class="card">([\s\S]*?)<\/article>/g)) {
       const detail = /<h3><a href="([^"]+)"/.exec(card)?.[1];

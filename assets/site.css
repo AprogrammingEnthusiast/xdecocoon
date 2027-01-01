@@ -275,6 +275,15 @@ footer,
   gap: 20px;
   font-size: 15px;
 }
+.buttons[data-topic-live] {
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.buttons[data-topic-live] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
 .detail img {
   max-width: 100%;
   display: block;

@@ -218,8 +218,8 @@ const stamp = (n) =>
 const num = (n) => (n == null ? "—" : n.toLocaleString("en-US"));
 const pageSize = 24;
 const post = (a) => "articles/" + a.id + "/";
-const topic = (t) =>
-  "industries/" + encodeURIComponent(t).replaceAll("'", "%27") + "/";
+const topicKey = (tag) => encodeURIComponent(tag).replaceAll("'", "%27");
+const topic = (tag) => "industries/" + topicKey(tag) + "/";
 const xurl = (a) => "https://x.com/" + a.handle + "/status/" + a.id;
 const groups = [...new Set(items.flatMap((a) => a.tags))]
   .map((t) => [t, items.filter((a) => a.tags.includes(t))])
@@ -679,7 +679,22 @@ ${main}
     ${rows.length > 1 ? `<p>${t("最近发表", "Most recently published")} · ${e(g.newest.date)} · ${sectionLink(post(g.newest), displayTitle(g.newest))}</p>` : ""}
     ${shared.length ? `<div class="tags"><strong>${key ? t("相关行业", "Related topics") : t("常写行业", "Subjects")}</strong>${shared.map(([name, n]) => sectionLink(topic(name), topicName(name) + " · " + n)).join("")}</div>` : ""}</aside>`;
   };
-  function publishList(prefix, title, description, header, rows, label, about, pair) {
+  // Keep the original tag across both languages. Only the ten public
+  // benchmarks have their own crawlable pages on the main site.
+  function topicActions(tag) {
+    const slug = liveTopics.get(tag);
+    const target = tag ? "#tag=" + topicKey(tag) : "topics/";
+    const label = tag
+      ? t("在主站查看同类长文", "View on xdeCocoon")
+      : t("在主站比较各行业", "Compare topics on xdeCocoon");
+    const trends = slug
+      ? `<a href="${liveHome}topics/${slug}/">${t("比较收藏变化", "Bookmark trends")} ↗</a>`
+      : "";
+    return `<nav class="buttons" data-topic-live="" aria-label="${t("主站行业数据", "Live topic data")}"><a class="cta" href="${liveHome + target}">${label} ↗</a>${trends}</nav>`;
+  }
+  function publishList(
+    prefix, title, description, header, rows, label, about, pair, pageActions = "",
+  ) {
     const size = pageSize;
     const count = Math.ceil(rows.length / size);
     const path = (i) => prefix + (i ? "page/" + (i + 1) + "/" : "");
@@ -749,6 +764,7 @@ ${main}
       const intro = i
         ? crumbFor(labelHere) +
           hero(idName, labelHere, pageDesc) +
+          pageActions +
           sectionLink(prefix, t("返回第一篇所在页", "Back to page one"))
         : header;
       const body =
@@ -837,6 +853,7 @@ ${main}
         t("行业与收藏中位数", "Industries and median bookmarks"),
         industriesDesc,
       ) +
+      topicActions() +
       `<p class="hint">${e(t("中位数只统计本站收录的文章。仅收录一篇的行业显示作者，不计算行业中位数。", "Medians cover selected articles only. For a single article, we show its author instead."))} ${dateSpan(archiveStats)} UTC+8 · ${rateLink}</p>` +
       directories(
         groups,
@@ -899,6 +916,7 @@ ${main}
       if (related.length)
         extra = `<details class="adjacent"><summary>${t("从这篇文章的其他行业继续阅读", "More from this article’s other topics")}</summary><ul>${related.map((a) => `<li>${sectionLink(post(a), displayTitle(a))}</li>`).join("")}</ul></details>`;
     }
+    const actions = topicActions(k);
     publishList(
       topic(k),
       pair
@@ -907,6 +925,7 @@ ${main}
       desc,
       crumbFor(label) +
         hero(eyebrow, pair?.heading ?? label, desc) +
+        actions +
         guidesFor(paths.filter(path => path.topic === k)) +
         context(g, k, pair) +
         extra,
@@ -914,6 +933,7 @@ ${main}
       label,
       null,
       pair,
+      actions,
     );
   }
   for (const rows of profiles) {
