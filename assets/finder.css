@@ -125,3 +125,12 @@
 #find-handoff #copy-query{align-self:center}
 @media(max-width:650px){.operator-list>div{grid-template-columns:minmax(0,1fr);gap:4px}#copy-query{margin:10px 12px 0 0}}
 @media(max-width:420px){.find-filters select{font-size:14px}}
+
+.find-path {font-size:14px;color:var(--sub);margin:8px 0 0}
+.find-path a {font-weight:640}
+#find-list a.find-live {display:flex;flex-direction:column;min-height:44px;flex:none;text-align:right;align-items:flex-end;justify-content:center;gap:3px}
+#find-list .find-live span+span {font-weight:550;font-size:13px}
+#find-list .find-live:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:585px){
+  #find-list a.find-live {flex-direction:row;align-items:center;text-align:left;gap:14px;flex-wrap:wrap;justify-content:flex-start}
+}

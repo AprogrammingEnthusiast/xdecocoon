@@ -298,14 +298,24 @@ function enableFinder() {
       day.dateTime = row.day;
       by.append(day);
       box.append(article, by);
-      li.append(
-        box,
-        make(
-          "span",
-          num(row.saves) +
-            t(" 收藏", row.saves === 1 ? " bookmark" : " bookmarks"),
-        ),
+      const total = make(
+        "span",
+        num(row.saves) +
+          t(" 收藏", row.saves === 1 ? " bookmark" : " bookmarks"),
       );
+      // Only a public post ID crosses hosts. Search inputs and any parameters
+      // on pasted links stay in this browser.
+      if (list.dataset.main && /^[1-9]\d{0,23}$/.test(row.id)) {
+        const link = document.createElement("a");
+        link.className = "find-live";
+        link.href = list.dataset.main + "trends/" + row.id + "/";
+        const title = t("查看趋势", "View history");
+        link.setAttribute("aria-label", title + " · " + row.title);
+        link.append(total, make("span", title + " ↗"));
+        li.append(box, link);
+      } else {
+        li.append(box, total);
+      }
       list.append(li);
     }
     shown += chunk.length;

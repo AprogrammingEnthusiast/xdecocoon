@@ -51,6 +51,7 @@
   const risingEntry=()=>!archive&&(path==="/rising/"||
      (path==="/"&&["hot","growth","reach"].includes(new URLSearchParams(location.hash.slice(1)).get("sort"))));
   function entry(){
+    if(!archive&&["/rising/next-day/","/rising/weekly/","/data/","/data/bookmark-concentration/"].includes(path))return "research";
     if(!archive&&path.startsWith("/trends/"))return "tracker";
     if(!archive&&path.startsWith("/topics/"))return "topic";
     if(!archive&&path==="/new-articles/")return "published";

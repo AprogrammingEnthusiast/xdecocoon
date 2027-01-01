@@ -1061,6 +1061,7 @@ ${main}
         .join("") +
       '<div class="buttons">' +
       appLink +
+      `<a href="${liveHome}data/">${t("主站数据下载与计算方法","Public data and methods on xdeCocoon")} →</a>` +
       guideLink +
       '<a href="https://github.com/FxEmbed/FxEmbed">FxEmbed ↗</a></div></div></article>',
     { "@type": "AboutPage" },
@@ -1068,7 +1069,7 @@ ${main}
     method,
   );
   publishFinder({
-    site, base, live, page, items, displayTitle, alternate:a=>readerCopy(a,!en).heading,
+    site, base, live, liveHome, page, items, displayTitle, alternate:a=>readerCopy(a,!en).heading,
     t, e, num, idName, sectionLink, hero, crumbFor,
   });
   publishCitation({site,base,t,e,num,idName,sectionLink,page,items,hero,crumbFor,post});
@@ -1114,6 +1115,7 @@ ${main}
     idName, post, displayTitle, researchPath, num,
   });
   publishReports({
+    liveHome,
     cohort: age.rows,
     ageLink: sectionLink(agePath, t("发布 90 天后的收藏变化", "Bookmarks after 90 days")),
     dailyExtract,

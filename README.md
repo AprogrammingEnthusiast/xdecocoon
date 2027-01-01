@@ -10,6 +10,12 @@ The static archive displays selected X Articles by industry. It includes summari
 
 [Explore the collection](https://xdecocoon.com/) · [Daily rankings](https://xdecocoon.com/rising/) · [Bookmark tracker](https://xdecocoon.com/trends/) · [Homepage screenshot, December 27, 2026](https://articles.xdecocoon.com/assets/reading-en-20261227.jpg)
 
+## Public data on the main site
+
+The [seven-day ranking](https://xdecocoon.com/rising/weekly/) rolls forward after each full update. The [478-article study](https://xdecocoon.com/data/bookmark-concentration/) keeps the eight original readings from December 25, 2026 through January 1, 2027. Its CSV includes declines as well as gains. See the [data catalog](https://xdecocoon.com/data/) for definitions, coverage and correction instructions.
+
+[近七天收藏榜](https://xdecocoon.com/zh/rising/weekly/) · [478 篇长文的收藏分布](https://xdecocoon.com/zh/data/bookmark-concentration/) · [原始数据与方法](https://xdecocoon.com/zh/data/) · [每日升温前十 RSS](https://xdecocoon.com/zh/rising/rss.xml)
+
 ## How to cite an X post
 
 Use the [citation generator](https://articles.xdecocoon.com/en/tools/cite-x-post/) or [中文引用工具](https://articles.xdecocoon.com/tools/cite-x-post/). The browser matches links against an embedded list of public articles. It keeps status and article IDs separate, uses the original title and public display name, and drops tracking parameters. Links outside the archive need details from the reader. The generator does not fetch private or deleted content.

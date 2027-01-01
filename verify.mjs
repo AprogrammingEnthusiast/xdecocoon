@@ -691,6 +691,11 @@ for (const file of files) {
     assert(html.includes('href="https://help.x.com/en/using-x/x-advanced-search"'));
     assert(html.includes('href="' + base + "articles/" + ids[0] + '/"'));
     assert(html.includes('id="finder-form"') && html.includes("<noscript>"),url);
+    const entryRoot = publisherUrl + (en ? "" : "zh/");
+    const parsedResults = html.match(/<ol id="find-list"[^>]*>([\s\S]+?)<\/ol>/)?.[1];
+    assert(html.includes('data-find-live href="' + entryRoot + 'trends/"'), url);
+    const clips = [...parsedResults.matchAll(/<a class="find-live" href="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(clips,rows.slice(0,8).map(r=>entryRoot+"trends/"+r.id+"/"),url);
     assert(html.includes('id="operator-help"') && html.includes('id="copy-query"'),url);
     assert.match(read("assets/find-articles.js"),/from "\.\/cite\.js"/);
     assert(rows.every(row=>Object.keys(row).every(k=>["id","by","name","articleId","title","original","other","day","saves"].includes(k))),"Unexpected field in public search");

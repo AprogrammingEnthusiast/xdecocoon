@@ -1,7 +1,7 @@
 import {indexRows, encodeIndex} from "./finder.mjs";
 export const finderPath="tools/x-advanced-search/";
 
-export function publishFinder({t,e,base,site,live,page,items,displayTitle,alternate,hero,crumbFor,num,idName,sectionLink}) {
+export function publishFinder({t,e,base,site,live,liveHome,page,items,displayTitle,alternate,hero,crumbFor,num,idName,sectionLink}) {
   const rows=indexRows(items,displayTitle,alternate);
   const heading=t("X（Twitter）高级搜索与长文查找","Twitter advanced search for X Articles");
   const title=t("X（Twitter）高级搜索，按日期、作者或链接找长文","Twitter Advanced Search by Date and User");
@@ -18,7 +18,10 @@ export function publishFinder({t,e,base,site,live,page,items,displayTitle,altern
   const visible=rows.slice(0,8).map(a=>`<li>
     <div><a href="${base}articles/${a.id}/">${e(a.title)}</a>
     <small>@${e(a.by)} · <time datetime="${a.day}">${a.day}</time></small></div>
-    <span>${num(a.saves)} ${t("收藏","bookmarks")}</span></li>`).join("");
+    <a class="find-live" href="${liveHome}trends/${a.id}/" aria-label="${t("查看趋势","View history")} · ${e(a.title)}">
+      <span>${num(a.saves)} ${t("收藏","bookmarks")}</span>
+      <span>${t("查看趋势","View history")} ↗</span>
+    </a></li>`).join("");
   const controls=`<div class="finder" id="finder">
   <form id="finder-form" role="search" hidden autocomplete="off" novalidate>
     <div class="find-top">
@@ -55,7 +58,8 @@ export function publishFinder({t,e,base,site,live,page,items,displayTitle,altern
   <section class="find-table" id="find-table">
     <h2 id="find-count" tabindex="-1" aria-live="polite" aria-atomic="true">${t(`收录的 ${count} 篇长文`,`${count} articles in the archive`)}</h2>
     <p id="find-scope">${t("站内日期按原帖发表时间（北京时间）计算。收藏筛选和排序只在本站生效。","Dates use the original post’s publication day (UTC+8). Bookmark filters and sorting apply only here.")}</p>
-    <ol id="find-list" data-base="${base}">${visible}</ol>
+    <p class="find-path">${t("点标题看摘要，点收藏数看主站逐日曲线。","Choose a title for the summary or a bookmark count for its daily history.")} <a data-find-live href="${liveHome}trends/">${t("按净增或收藏率查长文","Find articles by daily gain or bookmark rate")} →</a></p>
+    <ol id="find-list" data-base="${base}" data-main="${liveHome}">${visible}</ol>
     <p id="find-empty" hidden>${t("试试删去一个关键词，或扩大日期范围。也可以查看","Try fewer words or a wider date range. You can also browse the")} ${sectionLink("industries/",t("行业索引","industry index"))}${t("。",".")}</p>
     <button id="find-more" type="button" hidden>${t("显示更多","Show more")}</button>
   </section>`;
