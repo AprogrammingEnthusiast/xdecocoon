@@ -151,6 +151,17 @@ for (const file of files) {
   assert.equal(html.includes('<script data-home-routing>'), homePage, "Home-only detection "+url);
   assert.ok(html.includes('class="brand" href="'+homepage(en)+'"'),"Header home "+url);
   assert.ok(html.includes('class="cta" href="'+publisherUrl+(en?"":"zh/")+'"'),"Main site home "+url);
+  if (!key.startsWith("articles/")) {
+    for (const [, card] of html.matchAll(/<article class="card">([\s\S]*?)<\/article>/g)) {
+      const detail = /<h3><a href="([^"]+)"/.exec(card)?.[1];
+      const id = detail?.split("/").at(-2);
+      assert.match(id, /^[1-9]\d{0,23}$/, url);
+      assert.equal(detail, root + (en ? "en/" : "") + "articles/" + id + "/", url);
+      const expected = publisherUrl + (en ? "" : "zh/") + "trends/" + id + "/";
+      const links = [...card.matchAll(/<a data-main-history="" href="([^"]+)" aria-label="[^"]+">/g)];
+      assert.deepEqual(links.map(link => link[1]), [expected], url);
+    }
+  }
   // Followers of an author should reach that same author's public collection,
   // even if only the archive is indexed. These URLs do not create a new
   // crawlable query page or depend on JavaScript on the referring site.

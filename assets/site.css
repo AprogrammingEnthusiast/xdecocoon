@@ -231,6 +231,13 @@ footer,
   font-variant-numeric: tabular-nums;
   gap: 7px 16px;
 }
+.stats [data-main-history] {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 32px;
+  font-weight: 650;
+}
 .stats b {
   color: var(--ink);
   font-weight: 650;

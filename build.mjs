@@ -367,14 +367,16 @@ for (const en of [false, true]) {
       "</time></div>"
     );
   };
-  const stats = (a) =>
-    '<div class="stats"><b>' +
-    t("收藏 ", "Bookmarks ") +
-    num(a.bookmarks) +
-    "</b><span>" +
-    t("曝光 ", "Views ") +
-    num(a.views) +
-    "</span></div>";
+  // List readers can follow the number directly to the dated observations
+  // for this exact post. The article title still opens the archive summary.
+  const stats = (a, listing) => {
+    const label = t("收藏 ", "Bookmarks ") + num(a.bookmarks);
+    const title = t("在 X破茧查看收藏与曝光记录", "See bookmark and view history on xdeCocoon");
+    const count = listing
+      ? `<a data-main-history="" href="${liveHome}trends/${a.id}/" aria-label="${e(label + " · " + title + " · " + displayTitle(a))}">${e(label)} <span aria-hidden="true">↗</span></a>`
+      : `<b>${e(label)}</b>`;
+    return `<div class="stats">${count}<span>${t("曝光 ", "Views ")}${num(a.views)}</span></div>`;
+  };
   const dailyLabel = t("每日收藏变化", "Daily changes");
   const authorsLabel = t("作者索引", "Authors"),
     topicLabel = t("行业索引", "Industries");
@@ -431,13 +433,13 @@ for (const en of [false, true]) {
     return `<img alt="${e(purpose)}" width="640" height="360" decoding="async" ${priority ? 'fetchpriority="high"' : immediate ? "" : 'loading="lazy"'} ${img ? "" : 'class="placeholder"'} src="${e(img || site + "assets/xdeCocoon.svg")}">`;
   };
   const displayTitle = (a) => readerCopy(a, en).heading;
-  const cards = (rows, firstRow = false) =>
+  const cards = (rows, listing = false) =>
     `<div class="grid">${rows
       .map((a, i) => {
         const url = base + post(a);
-        return `<article class="card"><a class="image" aria-hidden="true" tabindex="-1" href="${url}">${coverMedia(a, firstRow && i === 0, firstRow && i < 3)}</a>
+        return `<article class="card"><a class="image" aria-hidden="true" tabindex="-1" href="${url}">${coverMedia(a, listing && i === 0, listing && i < 3)}</a>
     <div class="copy">${meta(a)}<h3><a href="${url}">${e(displayTitle(a))}</a></h3>
-    <p>${textOf(a)}</p>${stats(a)}${badges(a)}</div></article>`;
+    <p>${textOf(a)}</p>${stats(a, listing)}${badges(a)}</div></article>`;
       })
       .join("")}</div>`;
   function page(
