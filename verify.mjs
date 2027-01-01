@@ -151,6 +151,24 @@ for (const file of files) {
   assert.equal(html.includes('<script data-home-routing>'), homePage, "Home-only detection "+url);
   assert.ok(html.includes('class="brand" href="'+homepage(en)+'"'),"Header home "+url);
   assert.ok(html.includes('class="cta" href="'+publisherUrl+(en?"":"zh/")+'"'),"Main site home "+url);
+  // Followers of an author should reach that same author's public collection,
+  // even if only the archive is indexed. These URLs do not create a new
+  // crawlable query page or depend on JavaScript on the referring site.
+  const authorLanding = /^authors\/([a-z0-9_]{1,15})\/$/.exec(key);
+  if (authorLanding) {
+    const handle = authorLanding[1];
+    const destination = publisherUrl + (en ? "" : "zh/");
+    const authorAction = single(/<nav class="buttons" data-author-live=""[^>]*>([\s\S]*?)<\/nav>/g);
+    const paths = [...authorAction.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(paths.length,3,url);
+    assert.equal(paths[0],destination+"#q="+encodeURIComponent("from:"+handle),url);
+    assert.ok(paths[1].startsWith(destination+"trends/"),url);
+    const article = paths[1].slice((destination+"trends/").length);
+    assert.match(article,/^[1-9]\d{0,23}\/$/,url);
+    assert.ok(html.includes('href="'+root+(en?"en/":"")+"articles/"+article+'"'),url);
+    assert.equal(paths[2].toLowerCase(),"https://x.com/"+handle,url);
+    assert.ok(!authorAction.includes("noreferrer")&&!authorAction.includes("onclick"),url);
+  }
   if(homePage) {
     assert.ok(html.includes('data-home-locale="'+(en?"zh":"en")+'"'));
     assert.ok(html.includes('href="'+homepage(!en)+'" hreflang='));

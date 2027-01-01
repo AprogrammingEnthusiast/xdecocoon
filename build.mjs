@@ -934,6 +934,16 @@ ${main}
       </section>`
       : "";
     const profileUrl = "https://x.com/" + a.handle;
+    // Match the exact handle on the interactive site. An @ prefix alone
+    // would also find other authors as the reader types. The public post
+    // URL is a separate, direct link for readers who want the history.
+    const authorFeed = liveHome + "#q=" + encodeURIComponent("from:" + a.handle.toLowerCase());
+    const topHistory = liveHome + "trends/" + a.id + "/";
+    const authorActions =
+      `<nav class="buttons" data-author-live="" aria-label="${t("作者与收藏数据", "Author and bookmark data")}">` +
+      `<a class="cta" href="${authorFeed}">${t("在 X破茧看这位作者的长文", "See this author on xdeCocoon")} ↗</a>` +
+      `<a href="${topHistory}">${t("收藏最多一篇的趋势", "Track the most bookmarked article")} ↗</a>` +
+      `<a href="${profileUrl}">${t("查看 X 主页", "Profile on X")} ↗</a></nav>`;
     publishList(
       author(a),
       selection ? selection.title + " | " + idName
@@ -941,7 +951,7 @@ ${main}
       selection?.intro ?? desc,
       crumbFor(handle) +
         hero(t("作者合集", "Author archive"), label, selection?.intro ?? desc) +
-        `<a href="${profileUrl}">${t("查看 X 主页 ↗", "Profile on X ↗")}</a>` +
+        authorActions +
         route +
         guidesFor([...new Set(rows.flatMap(r => citedBy.get(r.id) || []))]) +
         context(rows),
